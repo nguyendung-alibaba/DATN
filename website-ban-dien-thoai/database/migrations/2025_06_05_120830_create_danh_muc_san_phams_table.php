@@ -11,8 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('san_phams', function (Blueprint $table) {
-            $table->id();
+        Schema::create('danh_muc_san_pham', function (Blueprint $table) {
+            $table->id('category_id');
+            $table->string('ten_danh_muc', 100)->unique();
+            $table->text('mo_ta')->nullable();
             $table->timestamps();
         });
     }
@@ -22,6 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('san_phams');
+        Schema::dropIfExists('danh_muc_san_pham');
     }
 };
