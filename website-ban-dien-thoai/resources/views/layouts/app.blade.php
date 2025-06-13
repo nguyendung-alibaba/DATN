@@ -87,10 +87,10 @@
                     <li class="nav-item"><a class="nav-link" href="#">Tài khoản</a></li>
 
                     @auth
-                    <li class="nav-item">
-                        <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                    <li class="nav-item d-flex align-items-center">
+                        <form action="{{ route('logout') }}" method="POST" class="m-0 p-0">
                             @csrf
-                            <button type="submit" class="nav-link btn btn-link p-0 text-decoration-none">Đăng xuất</button>
+                            <button class="nav-link btn btn-link text-warning text-decoration-none" type="submit" style="padding: 0.5rem 1rem;">Đăng xuất</button>
                         </form>
                     </li>
                     @endauth
