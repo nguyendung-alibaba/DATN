@@ -29,7 +29,7 @@ public function postRegister(RegisterRequest $request)
     // Đăng nhập người dùng sau khi đăng ký thành công
     auth()->login($user);
 
-    return redirect('/')->with('success', 'Đăng ký thành công!');
+    return redirect('login')->with('success', 'Đăng ký thành công!');
 }
 public function login()
 {
@@ -49,6 +49,6 @@ public function postLogin(LoginRequest $request){
 public function logout()
 {
     auth()->logout();
-    return redirect('/')->with('success', 'Đăng xuất thành công!');
+    return redirect('login')->with('success', 'Đăng xuất thành công!');
 }
 }

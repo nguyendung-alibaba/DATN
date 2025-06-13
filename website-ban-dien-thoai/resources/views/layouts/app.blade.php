@@ -90,7 +90,7 @@
                     <li class="nav-item d-flex align-items-center">
                         <form action="{{ route('logout') }}" method="POST" class="m-0 p-0">
                             @csrf
-                            <button class="nav-link btn btn-link text-warning text-decoration-none" type="submit" style="padding: 0.5rem 1rem;">Đăng xuất</button>
+                            <button class="nav-link btn btn-link text-warning text-decoration-none" type="submit" style="padding: 0.5rem 1rem;" onclick="return confirm('Bạn có chắc chắn muốn đăng xuất?')">Đăng xuất</button>
                         </form>
                     </li>
                     @endauth
