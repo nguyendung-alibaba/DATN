@@ -1,6 +1,7 @@
 <div class="variant-item mb-3 border p-3">
     <div class="row">
-        <div class="col-md-4">
+        <input type="hidden" name="variants[{{$index}}][variant_id]" value="{{$variant->id}}">
+        <div class="col-md-6">
             <div class="form-group">
                 <label>Màu sắc</label>
                 <select class="form-control" name="variants[{{$index}}][color_id]">
@@ -13,7 +14,7 @@
                 </select>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-6">
             <div class="form-group">
                 <label>Kích thước</label>
                 <select class="form-control" name="variants[{{$index}}][size_id]">
@@ -26,18 +27,24 @@
                 </select>
             </div>
         </div>
-        <div class="col-md-2">
+        <div class="col-md-3">
             <div class="form-group">
                 <label>Giá</label>
                 <input type="number" class="form-control" name="variants[{{$index}}][price]"
                     value="{{ $variant->price ?? '' }}">
             </div>
         </div>
-        <div class="col-md-2">
+        <div class="col-md-3">
             <div class="form-group">
                 <label>Số lượng</label>
                 <input type="number" class="form-control" name="variants[{{$index}}][quantity]"
                     value="{{ $variant->quantity ?? '' }}">
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label>Hình ảnh</label>
+                <input type="file" class="form-control" name="variants[{{$index}}][thumbnail]">
             </div>
         </div>
     </div>

@@ -6,6 +6,7 @@ Route::get('/', function() {
 
     return view('welcome')->with('title', 'Trang chủ');
 });
+
 Route::resource('sanpham', SanPhamController::class);
 
 // Giao diện đăng nhập (không nằm trong group admin)
@@ -15,3 +16,4 @@ Route::get('/login', function() {
 Route::get('sanpham/variant-template', [SanPhamController::class, 'variantTemplate'])
     ->name('sanpham.variantTemplate');
 // Giao diện quản trị
+

@@ -58,7 +58,7 @@
                     </a>
                 </li>
                 <li class="nav-item mb-2">
-                    <a class="nav-link @if(request()->is('admin/sanpham*')) active @endif" href="/admin/sanpham">
+                    <a class="nav-link href="{{ Route('sanpham.index') }}">
                         <i class="bi bi-box-seam"></i> Quản lý Sản phẩm
                     </a>
                 </li>
