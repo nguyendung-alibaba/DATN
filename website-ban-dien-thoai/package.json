@@ -13,9 +13,12 @@
         "laravel-vite-plugin": "^1.2.0",
         "tailwindcss": "^4.0.0",
         "vite": "^6.2.4"
+<<<<<<< HEAD
     },
     "dependencies": {
         "react": "^19.1.0",
         "react-dom": "^19.1.0"
+=======
+>>>>>>> 45fabc7b97d9e9bdf61aa387c8dc17efe33339eb
     }
 }

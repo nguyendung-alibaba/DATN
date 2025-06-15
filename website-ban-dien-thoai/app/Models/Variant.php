@@ -16,12 +16,20 @@ class Variant extends Model
 
     protected $fillable = [
         'product_id',   // Khóa ngoại liên kết tới bảng san_pham
+<<<<<<< HEAD
         'color_id',        // Màu sắc biến thể
         'size_id',         // Kích cỡ biến thể
         'price',        // Giá biến thể
         'quantity',     // Số lượng tồn kho
         // Thêm các trường khác nếu có, ví dụ: 'image'
         'thumbnail',
+=======
+        'color',        // Màu sắc biến thể
+        'size',         // Kích cỡ biến thể
+        'price',        // Giá biến thể
+        'quantity',     // Số lượng tồn kho
+        // Thêm các trường khác nếu có, ví dụ: 'image'
+>>>>>>> 45fabc7b97d9e9bdf61aa387c8dc17efe33339eb
     ];
 
     /**
