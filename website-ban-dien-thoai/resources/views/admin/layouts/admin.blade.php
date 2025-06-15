@@ -200,12 +200,14 @@
 
     <div class="admin-wrapper">
         <!-- Include Sidebar -->
-        @include('partials.sidebar')
+        @include('admin.partials.sidebar')
+
         
         <!-- Main Content Area -->
         <div class="main-content">
             <!-- Include Navbar -->
-            @include('partials.navbar')
+            @include('admin.partials.navbar')
+
             
             <!-- Breadcrumb -->
             @if(isset($breadcrumbs) && count($breadcrumbs) > 0)
@@ -249,7 +251,7 @@
     </div>
 
     <!-- Include Footer -->
-    @include('partials.footer')
+    @include('admin.partials.footer')
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

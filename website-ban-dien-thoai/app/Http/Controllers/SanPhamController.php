@@ -17,7 +17,7 @@ class SanPhamController extends Controller
     public function index()
     {
         $sanphams = SanPham::with(['danhMuc', 'thuongHieu'])->get();
-        return view('sanpham.index', compact('sanphams'));
+        return view('admin.sanpham.index', compact('sanphams'));
     }
 
     public function create()
@@ -26,7 +26,7 @@ class SanPhamController extends Controller
         $thuonghieus = ThuongHieu::all();
         $colors = Color::all();
         $sizes = Size::all();
-        return view('sanpham.create', compact('danhmucs', 'thuonghieus', 'colors', 'sizes'));
+        return view('admin.sanpham.create', compact('danhmucs', 'thuonghieus', 'colors', 'sizes'));
     }
 
     public function store(Request $request)
@@ -97,7 +97,7 @@ class SanPhamController extends Controller
             'variants.size'
         ])->findOrFail($id);
 
-        return view('sanpham.show', compact('sanpham'));
+        return view('admin.sanpham.show', compact('sanpham'));
     }
 
     public function edit($id)
@@ -107,7 +107,7 @@ class SanPhamController extends Controller
         $thuonghieus = ThuongHieu::all();
         $colors = Color::all();
         $sizes = Size::all();
-        return view('sanpham.edit', compact('sanpham', 'danhmucs', 'thuonghieus', 'colors', 'sizes'));
+        return view('admin.sanpham.edit', compact('sanpham', 'danhmucs', 'thuonghieus', 'colors', 'sizes'));
     }
 
     public function update(Request $request, $id)

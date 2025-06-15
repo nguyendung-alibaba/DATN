@@ -513,8 +513,7 @@
     };
     return icons[type] || 'search';
   }
-</script>="/admin/thongbao">
-Xem tất cả thông báo
+</script>
 </a>
 </div>
 </div>
