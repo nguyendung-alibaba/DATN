@@ -15,3 +15,14 @@ Route::get('/login', function() {
 Route::get('sanpham/variant-template', [SanPhamController::class, 'variantTemplate'])
     ->name('sanpham.variantTemplate');
 // Giao diện quản trị
+Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function() {
+    Route::get('/dashboard', function() {
+        return view('admin.dashboard')->with('title', 'Dashboard');
+    })->name('admin.dashboard');
+
+    // Quản lý sản phẩm
+    Route::resource('sanpham', SanPhamController::class);
+
+    // Quản lý biến thể sản phẩm
+    Route::resource('variant', VariantController::class);
+});

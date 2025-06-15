@@ -27,3 +27,15 @@ Route::get('login', [AuthController::class, 'login'])
 Route::post('login', [AuthController::class, 'postLogin'])
     ->name('login.post');
 Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function() {
+    Route::get('/dashboard', function() {
+        return view('admin.dashboard')->with('title', 'Dashboard');
+    })->name('admin.dashboard');
+
+    // Quản lý sản phẩm
+    Route::resource('sanpham', SanPhamController::class);
+
+    // Quản lý biến thể sản phẩm
+    Route::resource('variant', VariantController::class);
+});
