@@ -84,7 +84,7 @@ class SanPhamController extends Controller
             }
         }
 
-        return redirect()->route('admin.sanpham.show', $sanpham->product_id)
+        return redirect()->route('sanpham.show', $sanpham->product_id)
             ->with('success', 'Đã thêm sản phẩm thành công!');
     }
 
@@ -130,7 +130,7 @@ class SanPhamController extends Controller
 
     $sanpham->update($data);
 
-    return redirect()->route('admin.sanpham.index')->with('success', 'Cập nhật thành công.');
+    return redirect()->route('sanpham.index')->with('success', 'Cập nhật thành công.');
 }
 
 
@@ -142,6 +142,6 @@ class SanPhamController extends Controller
             Storage::disk('public')->delete($sanpham->image);
         }
         $sanpham->delete();
-        return redirect()->route('admin.sanpham.index')->with('success', 'Đã xóa sản phẩm!');
+        return redirect()->route('sanpham.index')->with('success', 'Đã xóa sản phẩm!');
     }
 }

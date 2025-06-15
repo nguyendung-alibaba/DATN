@@ -34,6 +34,9 @@
             background: var(--secondary-color);
             color: var(--text-dark);
             overflow-x: hidden;
+            margin: 0 !important;
+            padding: 0 !important;
+            position: relative !important;
         }
 
         /* Loading Animation */
@@ -64,22 +67,75 @@
             100% { transform: rotate(360deg); }
         }
 
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: var(--sidebar-width) !important;
+            height: 100vh !important;
+            background: #1e293b !important;
+            color: white !important;
+            z-index: 1000 !important;
+            transition: all 0.3s ease !important;
+            overflow-y: auto !important;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1) !important;
+        }
+
+        .sidebar.collapsed {
+            width: 70px !important;
+        }
+
+        /* Navbar Styles */
+        .admin-navbar,
+        .navbar-top {
+            position: fixed !important;
+            top: 0 !important;
+            left: var(--sidebar-width) !important;
+            right: 0 !important;
+            height: var(--navbar-height) !important;
+            background: white !important;
+            border-bottom: 1px solid var(--border-color) !important;
+            z-index: 999 !important;
+            transition: left 0.3s ease !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+            display: flex !important;
+            align-items: center !important;
+            padding: 0 1rem !important;
+        }
+
+        .sidebar.collapsed ~ .admin-wrapper .admin-navbar,
+        .sidebar.collapsed ~ .admin-wrapper .navbar-top {
+            left: 70px !important;
+        }
+
         /* Main Layout */
         .admin-wrapper {
             display: flex;
-            min-height: 100vh;
+            /* min-height: 100vh; */
+            position: relative;
         }
 
         .main-content {
             flex: 1;
-            margin-left: var(--sidebar-width);
-            padding-top: var(--navbar-height);
+            margin-left: var(--sidebar-width) !important;
+            padding-top: var(--navbar-height) !important;
             transition: margin-left 0.3s ease;
+            min-height: 100vh;
+            width: calc(100% - var(--sidebar-width)) !important;
+            position: relative !important;
+        }
+
+        .main-content.expanded {
+            margin-left: 70px !important;
+            width: calc(100% - 70px) !important;
         }
 
         .content-area {
-            padding: 2rem;
-            min-height: calc(100vh - var(--navbar-height));
+            padding: 2rem !important;
+            min-height: calc(100vh - var(--navbar-height)) !important;
+            position: relative !important;
+            z-index: 1 !important;
         }
 
         /* Breadcrumb */
@@ -147,16 +203,48 @@
 
         /* Responsive */
         @media (max-width: 768px) {
+            .sidebar {
+                width: 70px !important;
+            }
+            
             .main-content {
-                margin-left: 0;
+                margin-left: 70px !important;
+                width: calc(100% - 70px) !important;
+            }
+            
+            .admin-navbar,
+            .navbar-top {
+                left: 70px !important;
             }
             
             .content-area {
-                padding: 1rem;
+                padding: 1rem !important;
             }
             
             .page-header {
                 padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .sidebar {
+                width: 0 !important;
+                transform: translateX(-100%) !important;
+            }
+            
+            .sidebar.show {
+                width: var(--sidebar-width) !important;
+                transform: translateX(0) !important;
+            }
+            
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+            
+            .admin-navbar,
+            .navbar-top {
+                left: 0 !important;
             }
         }
 
@@ -187,6 +275,22 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #a8a8a8;
         }
+
+        /* Overlay for mobile */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
     </style>
     
     @yield('css')
@@ -198,17 +302,18 @@
         <div class="loading-spinner"></div>
     </div>
 
-    <div class="admin-wrapper">
-        <!-- Include Sidebar -->
-        @include('admin.partials.sidebar')
+    <!-- Sidebar Overlay for mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-        
+    <!-- Include Sidebar -->
+    @include('admin.partials.sidebar')
+
+    <div class="admin-wrapper">
+        <!-- Include Navbar -->
+        @include('admin.partials.navbar')
+
         <!-- Main Content Area -->
         <div class="main-content">
-            <!-- Include Navbar -->
-            @include('admin.partials.navbar')
-
-            
             <!-- Breadcrumb -->
             @if(isset($breadcrumbs) && count($breadcrumbs) > 0)
             <div class="breadcrumb-container">
@@ -259,42 +364,107 @@
     <script>
         // Hide loading screen
         window.addEventListener('load', function() {
-            document.getElementById('loading').style.display = 'none';
+            const loading = document.getElementById('loading');
+            if (loading) {
+                loading.style.display = 'none';
+            }
         });
 
         // Sidebar toggle functionality
         function toggleSidebar() {
             const sidebar = document.querySelector('.sidebar');
             const mainContent = document.querySelector('.main-content');
+            const overlay = document.getElementById('sidebarOverlay');
             
-            sidebar.classList.toggle('collapsed');
-            mainContent.classList.toggle('expanded');
+            if (!sidebar || !mainContent) {
+                console.warn('Sidebar or main content not found');
+                return;
+            }
+            
+            // For mobile
+            if (window.innerWidth <= 576) {
+                sidebar.classList.toggle('show');
+                if (overlay) {
+                    overlay.classList.toggle('show');
+                }
+            } else {
+                // For desktop/tablet
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            }
         }
 
-        // Active link highlighting
+        // Initialize when DOM is loaded
         document.addEventListener('DOMContentLoaded', function() {
+            // Close sidebar when clicking overlay
+            const overlay = document.getElementById('sidebarOverlay');
+            if (overlay) {
+                overlay.addEventListener('click', function() {
+                    toggleSidebar();
+                });
+            }
+
+            // Active link highlighting
             const currentPath = window.location.pathname;
             const sidebarLinks = document.querySelectorAll('.sidebar-nav .nav-link');
             
             sidebarLinks.forEach(link => {
-                if (link.getAttribute('href') === currentPath) {
+                if (link && link.getAttribute('href') === currentPath) {
                     link.classList.add('active');
                 }
             });
+
+            // Smooth scrolling
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            const sidebar = document.querySelector('.sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            if (window.innerWidth > 576) {
+                if (sidebar) {
+                    sidebar.classList.remove('show');
+                }
+                if (overlay) {
+                    overlay.classList.remove('show');
+                }
+            }
         });
 
         // Toast notifications
         function showToast(message, type = 'success') {
-            Swal.fire({
-                toast: true,
-                position: 'top-end',
-                showConfirmButton: false,
-                timer: 3000,
-                timerProgressBar: true,
-                icon: type,
-                title: message
-            });
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true,
+                    icon: type,
+                    title: message
+                });
+            } else {
+                console.log(`${type.toUpperCase()}: ${message}`);
+            }
         }
+
+        // Make toggleSidebar globally available
+        window.toggleSidebar = toggleSidebar;
+        window.showToast = showToast;
     </script>
     
     @yield('js')

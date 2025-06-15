@@ -8,8 +8,6 @@ Route::get('/', function() {
 
     return view('welcome')->with('title', 'Trang chủ');
 }) ->name('home');
-Route::resource('sanpham', SanPhamController::class);
-
 // Giao diện đăng nhập (không nằm trong group admin)
 Route::get('/login', function() {
     return view('login'); // resources/views/login.blade.php
