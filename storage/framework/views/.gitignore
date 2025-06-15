@@ -1,2 +1,9 @@
 *
 !.gitignore
+# Comment lại các dòng này:
+#/storage/*
+!/storage/app/
+!/storage/framework/views/
+
+#/bootstrap/cache/*
+!/bootstrap/cache/
