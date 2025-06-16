@@ -19,7 +19,7 @@
                     <th>Tên</th>
                     <th>Danh mục</th>
                     <th>Thương hiệu</th>
-                    <th>Ảnh</th>
+                    <th>Ảnh Sản Phẩm Chính</th> {{-- Changed label for clarity --}}
                     <th>Giá gốc</th>
                     <th>Giá bán</th>
                     <th>Tồn kho</th>
@@ -36,7 +36,7 @@
                     <td>{{ $sp->thuongHieu->ten_thuong_hieu ?? '-' }}</td>
                     <td class="text-center">
                         @if($sp->image)
-                            <img src="{{ asset('storage/' . $sp->image) }}" alt="Ảnh" style="width: 70px; height: auto;">
+                            <img src="{{ asset('storage/' . $sp->image) }}" alt="Ảnh chính" style="width: 70px; height: auto; object-fit: cover;">
                         @else
                             <small>Không có ảnh</small>
                         @endif
@@ -45,10 +45,11 @@
                     <td>{{ number_format($sp->gia_ban) }}₫</td>
                     <td class="text-center">{{ $sp->so_luong_ton }}</td>
                     <td>
-                        <div style="max-height: 120px; overflow-y: auto;">
+                        <div style="max-height: 200px; overflow-y: auto;"> {{-- Increased max-height for variants section --}}
                             <table class="table table-sm table-bordered mb-0">
                                 <thead class="table-secondary text-center">
                                     <tr>
+                                        <th>Ảnh</th> {{-- New column for variant thumbnail --}}
                                         <th>Màu</th>
                                         <th>Size</th>
                                         <th>Giá</th>
@@ -58,12 +59,24 @@
                                 <tbody>
                                     @foreach($sp->variants as $v)
                                     <tr>
+                                        <td class="text-center">
+                                            @if($v->thumbnail)
+                                                <img src="{{ asset('storage/' . $v->thumbnail) }}" alt="Ảnh biến thể" style="width: 50px; height: auto; object-fit: cover;">
+                                            @else
+                                                <small>Không có</small>
+                                            @endif
+                                        </td>
                                         <td>{{ $v->color->name ?? '' }}</td>
                                         <td>{{ $v->size->name ?? '' }}</td>
                                         <td>{{ number_format($v->price) }}₫</td>
                                         <td>{{ $v->quantity }}</td>
                                     </tr>
                                     @endforeach
+                                    @if($sp->variants->isEmpty())
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted">Không có biến thể nào.</td>
+                                        </tr>
+                                    @endif
                                 </tbody>
                             </table>
                         </div>
