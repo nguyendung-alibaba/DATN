@@ -49,37 +49,45 @@ class SanPhamController extends Controller
         }
 
         // Chuẩn bị dữ liệu sản phẩm
-        $data = $request->all();
-        $data['slug'] = $slug;
+        $productData = $request->all();
+        $productData['slug'] = $slug;
 
-        // Xử lý ảnh
         if ($request->hasFile('image')) {
             $image = $request->file('image');
             $path = $image->store('uploads/sanpham', 'public');
-            $data['image'] = $path;
+            $productData['image'] = $path;
         }
 
-        $data['gia_goc']        = $request->gia_goc ?? 0;
-        $data['so_luong_ton']   = $request->so_luong_ton ?? 0;
-        $data['mo_ta_ngan']     = $request->mo_ta_ngan ?? '';
-        $data['mo_ta_chi_tiet'] = $request->mo_ta_chi_tiet ?? '';
-        $data['is_featured'] = $request->has('is_featured') ? 1 : 0;
-        $data['is_bestseller'] = $request->has('is_bestseller') ? 1 : 0;
-        $data['trang_thai']     = $request->trang_thai ?? 1;
+        $productData['gia_goc']        = $request->gia_goc ?? 0;
+        $productData['so_luong_ton']   = $request->so_luong_ton ?? 0;
+        $productData['mo_ta_ngan']     = $request->mo_ta_ngan ?? '';
+        $productData['mo_ta_chi_tiet'] = $request->mo_ta_chi_tiet ?? '';
+        $productData['is_featured']    = $request->has('is_featured') ? 1 : 0;
+        $productData['is_bestseller']  = $request->has('is_bestseller') ? 1 : 0;
+        $productData['trang_thai']     = $request->trang_thai ?? 1;
 
-        $sanpham = SanPham::create($data);
+        $sanpham = SanPham::create($productData);
 
-        // Xử lý biến thể
+        // ✅ Xử lý biến thể
         if ($request->has('variants')) {
-            foreach ($request->variants as $variant) {
+            foreach ($request->variants as $index => $variant) {
                 if (!empty($variant['color_id']) && !empty($variant['size_id'])) {
-                    Variant::create([
+                    $variantData = [
                         'product_id' => $sanpham->product_id,
                         'color_id'   => $variant['color_id'],
                         'size_id'    => $variant['size_id'],
                         'price'      => $variant['price'] ?? 0,
                         'quantity'   => $variant['quantity'] ?? 0,
-                    ]);
+                    ];
+
+                    // ✅ Nếu có ảnh riêng cho biến thể
+                    if ($request->hasFile("variants.$index.image")) {
+                        $imageFile = $request->file("variants.$index.image");
+                        $path = $imageFile->store('uploads/variants', 'public');
+                        $variantData['image'] = $path;
+                    }
+
+                    Variant::create($variantData);
                 }
             }
         }
@@ -87,6 +95,7 @@ class SanPhamController extends Controller
         return redirect()->route('sanpham.show', $sanpham->product_id)
             ->with('success', 'Đã thêm sản phẩm thành công!');
     }
+
 
     public function show($id)
     {
@@ -111,27 +120,27 @@ class SanPhamController extends Controller
     }
 
     public function update(Request $request, $id)
-{
-    $sanpham = SanPham::findOrFail($id);
+    {
+        $sanpham = SanPham::findOrFail($id);
 
-    $data = $request->except(['_token', '_method']);
+        $data = $request->except(['_token', '_method']);
 
-    if ($request->hasFile('image')) {
-        $image = $request->file('image');
-        $imageName = uniqid(). '.' . $image->getClientOriginalExtension();
-        $image->move(public_path('uploads/sanpham'), $imageName);
-        $data['image'] = 'uploads/sanpham/' . $imageName;
-    } else {
-        $data['image'] = $sanpham->image; // Giữ ảnh cũ nếu không upload ảnh mới
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $imageName = uniqid() . '.' . $image->getClientOriginalExtension();
+            $image->move(public_path('uploads/sanpham'), $imageName);
+            $data['image'] = 'uploads/sanpham/' . $imageName;
+        } else {
+            $data['image'] = $sanpham->image; // Giữ ảnh cũ nếu không upload ảnh mới
+        }
+
+        $data['is_featured'] = $request->has('is_featured') ? 1 : 0;
+        $data['is_bestseller'] = $request->has('is_bestseller') ? 1 : 0;
+
+        $sanpham->update($data);
+
+        return redirect()->route('sanpham.index')->with('success', 'Cập nhật thành công.');
     }
-
-    $data['is_featured'] = $request->has('is_featured') ? 1 : 0;
-    $data['is_bestseller'] = $request->has('is_bestseller') ? 1 : 0;
-
-    $sanpham->update($data);
-
-    return redirect()->route('sanpham.index')->with('success', 'Cập nhật thành công.');
-}
 
 
     public function destroy($id)

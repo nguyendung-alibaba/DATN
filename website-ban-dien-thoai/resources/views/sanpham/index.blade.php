@@ -44,6 +44,7 @@
                             <th>Kích cỡ</th>
                             <th>Giá</th>
                             <th>Số lượng</th>
+                            <th>Hình Ảnh</th>
                         </tr>
                         @foreach($sp->variants as $v)
                         <tr>
@@ -51,6 +52,18 @@
                             <td>{{ $v->size->name ?? '' }}</td>
                             <td>{{ number_format($v->price) }}</td>
                             <td>{{ $v->quantity }}</td>
+                            <td>
+                                <div style="font-size: 12px">
+                                    Raw path: {{ $v->image ?? 'NULL' }}
+                                </div>
+                                @if ($v->image)
+                                    <img src="{{ asset('storage/' . $v->image) }}" width="60">
+                                @else
+                                    Không có ảnh
+                                @endif
+                            </td>
+                            
+                            
                         </tr>
                         @endforeach
                     </table>

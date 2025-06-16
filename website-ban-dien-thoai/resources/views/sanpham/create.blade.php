@@ -88,6 +88,7 @@
                 </select>
                 <input type="number" name="variants[0][price]" placeholder="Giá" min="0">
                 <input type="number" name="variants[0][quantity]" placeholder="Số lượng" min="0">
+                <input type="file" name="variants[0][image]" accept="image/*" placeholder="Ảnh"> 
                 <button type="button" onclick="this.parentElement.remove()">Xóa</button>
             </div>
         </div>
@@ -148,6 +149,7 @@
         </select>
         <input type="number" name="variants[${variantIndex}][price]" placeholder="Giá" min="0" class="form-control d-inline w-auto me-2">
         <input type="number" name="variants[${variantIndex}][quantity]" placeholder="Số lượng" min="0" class="form-control d-inline w-auto me-2">
+        <input type="file" name="variants[${variantIndex}][image]" class="form-control d-inline w-auto me-2" accept="image/*">
         <button type="button" onclick="this.parentElement.remove()" class="btn btn-danger btn-sm">Xóa</button>
     `;
         wrapper.appendChild(row);
