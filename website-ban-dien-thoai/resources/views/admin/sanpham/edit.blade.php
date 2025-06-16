@@ -103,7 +103,7 @@
                     <div class="card-body">
                         <div id="variants-container">
                             @foreach($sanpham->variants as $index => $variant)
-                                @include('sanpham._variant_item', [
+                                @include('admin.sanpham._variant_item', [
                                     'index' => $index,
                                     'variant' => $variant,
                                     'colors' => $colors,
