@@ -9,9 +9,10 @@
         <a href="{{ route('sanpham.index') }}" class="btn btn-outline-secondary">Quay lại danh sách</a>
     </div>
 
+    {{-- HIỂN THỊ MỘT KHỐI TỔNG HỢP LỖI (NẾU CÓ) --}}
     @if ($errors->any())
         <div class="alert alert-danger">
-            <strong>Đã có lỗi xảy ra:</strong>
+            <strong>Rất tiếc, đã có lỗi xảy ra:</strong>
             <ul>
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -36,17 +37,26 @@
                     <div class="card-body">
                         <div class="form-group mb-3">
                             <label for="ten_san_pham" class="form-label fw-bold">Tên sản phẩm *</label>
-                            <input type="text" name="ten_san_pham" class="form-control" id="ten_san_pham" value="{{ old('ten_san_pham', $sanpham->ten_san_pham) }}" required>
+                            <input type="text" name="ten_san_pham" class="form-control @error('ten_san_pham') is-invalid @enderror" id="ten_san_pham" value="{{ old('ten_san_pham', $sanpham->ten_san_pham) }}" required>
+                            @error('ten_san_pham')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="form-group mb-3">
                             <label for="mo_ta_ngan" class="form-label fw-bold">Mô tả ngắn</label>
-                            <textarea name="mo_ta_ngan" class="form-control" id="mo_ta_ngan">{{ old('mo_ta_ngan', $sanpham->mo_ta_ngan) }}</textarea>
+                            <textarea name="mo_ta_ngan" class="form-control @error('mo_ta_ngan') is-invalid @enderror" id="mo_ta_ngan">{{ old('mo_ta_ngan', $sanpham->mo_ta_ngan) }}</textarea>
+                             @error('mo_ta_ngan')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="form-group mb-3">
                             <label for="mo_ta_chi_tiet" class="form-label fw-bold">Mô tả chi tiết</label>
-                            <textarea name="mo_ta_chi_tiet" class="form-control" id="mo_ta_chi_tiet" rows="5">{{ old('mo_ta_chi_tiet', $sanpham->mo_ta_chi_tiet) }}</textarea>
+                            <textarea name="mo_ta_chi_tiet" class="form-control @error('mo_ta_chi_tiet') is-invalid @enderror" id="mo_ta_chi_tiet" rows="5">{{ old('mo_ta_chi_tiet', $sanpham->mo_ta_chi_tiet) }}</textarea>
+                             @error('mo_ta_chi_tiet')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                     </div>
                 </div>
@@ -61,13 +71,19 @@
                             <div class="col-md-6">
                                 <div class="form-group mb-3">
                                     <label for="gia_goc" class="form-label fw-bold">Giá gốc</label>
-                                    <input type="number" name="gia_goc" min="0" class="form-control" id="gia_goc" value="{{ old('gia_goc', $sanpham->gia_goc) }}">
+                                    <input type="number" name="gia_goc" min="0" class="form-control @error('gia_goc') is-invalid @enderror" id="gia_goc" value="{{ old('gia_goc', $sanpham->gia_goc) }}">
+                                     @error('gia_goc')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group mb-3">
                                     <label for="gia_ban" class="form-label fw-bold">Giá bán *</label>
-                                    <input type="number" name="gia_ban" min="0" required class="form-control" id="gia_ban" value="{{ old('gia_ban', $sanpham->gia_ban) }}">
+                                    <input type="number" name="gia_ban" min="0" required class="form-control @error('gia_ban') is-invalid @enderror" id="gia_ban" value="{{ old('gia_ban', $sanpham->gia_ban) }}">
+                                     @error('gia_ban')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             </div>
                         </div>
@@ -84,48 +100,62 @@
                     </div>
                     <div class="card-body">
                         <div id="variants-container">
-                            {{-- =================================================================================== --}}
-                            {{-- ====== PHẦN QUAN TRỌNG: HIỂN THỊ BIẾN THỂ ĐÃ CÓ VÀ SỬA LỖI MẤT ẢNH ====== --}}
-                            {{-- =================================================================================== --}}
                             @foreach($sanpham->variants as $index => $variant)
                                 <div class="variant-item mb-3 border p-3 bg-light position-relative">
-                                    {{-- ID của biến thể để Controller biết cần update biến thể nào --}}
                                     <input type="hidden" name="variants[{{ $index }}][id]" value="{{ $variant->id }}">
                                     <div class="row">
+                                        {{-- MÀU SẮC --}}
                                         <div class="col-md-6 mb-2">
                                             <label class="form-label">Màu sắc</label>
-                                            <select class="form-select" name="variants[{{ $index }}][color_id]">
+                                            <select class="form-select @error('variants.'.$index.'.color_id') is-invalid @enderror" name="variants[{{ $index }}][color_id]">
                                                 @foreach($colors as $color)
                                                     <option value="{{ $color->id }}" @selected($variant->color_id == $color->id)>
                                                         {{ $color->name }}
                                                     </option>
                                                 @endforeach
                                             </select>
+                                            @error('variants.'.$index.'.color_id')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
                                         </div>
+                                        {{-- KÍCH THƯỚC --}}
                                         <div class="col-md-6 mb-2">
                                             <label class="form-label">Kích thước</label>
-                                            <select class="form-select" name="variants[{{ $index }}][size_id]">
+                                            <select class="form-select @error('variants.'.$index.'.size_id') is-invalid @enderror" name="variants[{{ $index }}][size_id]">
                                                 @foreach($sizes as $size)
                                                     <option value="{{ $size->id }}" @selected($variant->size_id == $size->id)>
                                                         {{ $size->name }}
                                                     </option>
                                                 @endforeach
                                             </select>
+                                             @error('variants.'.$index.'.size_id')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
                                         </div>
+                                        {{-- GIÁ --}}
                                         <div class="col-md-6 mb-2">
                                             <label class="form-label">Giá</label>
-                                            <input type="number" class="form-control" name="variants[{{ $index }}][price]" value="{{ $variant->price }}">
+                                            <input type="number" class="form-control @error('variants.'.$index.'.price') is-invalid @enderror" name="variants[{{ $index }}][price]" value="{{ old('variants.'.$index.'.price', $variant->price) }}">
+                                             @error('variants.'.$index.'.price')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
                                         </div>
+                                        {{-- SỐ LƯỢNG --}}
                                         <div class="col-md-6 mb-2">
                                             <label class="form-label">Số lượng</label>
-                                            <input type="number" class="form-control" name="variants[{{ $index }}][quantity]" value="{{ $variant->quantity }}">
+                                            <input type="number" class="form-control @error('variants.'.$index.'.quantity') is-invalid @enderror" name="variants[{{ $index }}][quantity]" value="{{ old('variants.'.$index.'.quantity', $variant->quantity) }}">
+                                             @error('variants.'.$index.'.quantity')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
                                         </div>
+                                        {{-- HÌNH ẢNH --}}
                                         <div class="col-12">
                                             <label class="form-label">Hình ảnh biến thể</label>
-                                            <input type="file" class="form-control" name="variants[{{ $index }}][thumbnail]" accept="image/*">
-                                            
-                                            {{-- [QUAN TRỌNG] Trường hidden để lưu lại đường dẫn ảnh cũ --}}
+                                            <input type="file" class="form-control @error('variants.'.$index.'.thumbnail') is-invalid @enderror" name="variants[{{ $index }}][thumbnail]" accept="image/*">
                                             <input type="hidden" name="variants[{{ $index }}][current_thumbnail]" value="{{ $variant->thumbnail }}">
+                                             @error('variants.'.$index.'.thumbnail')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
 
                                             @if($variant->thumbnail)
                                                 <div class="mt-2">
@@ -157,7 +187,7 @@
                     <div class="card-body">
                         <div class="form-group mb-3">
                             <label for="category_id" class="form-label fw-bold">Danh mục *</label>
-                            <select name="category_id" id="category_id" class="form-select" required>
+                            <select name="category_id" id="category_id" class="form-select @error('category_id') is-invalid @enderror" required>
                                 <option value="">-- Chọn danh mục --</option>
                                 @foreach($danhmucs as $dm)
                                     <option value="{{ $dm->category_id }}" @selected(old('category_id', $sanpham->category_id) == $dm->category_id)>
@@ -165,10 +195,13 @@
                                     </option>
                                 @endforeach
                             </select>
+                             @error('category_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                         <div class="form-group mb-3">
                             <label for="brand_id" class="form-label fw-bold">Thương hiệu</label>
-                            <select name="brand_id" id="brand_id" class="form-select">
+                            <select name="brand_id" id="brand_id" class="form-select @error('brand_id') is-invalid @enderror">
                                 <option value="">-- Chọn thương hiệu --</option>
                                 @foreach($thuonghieus as $th)
                                     <option value="{{ $th->brand_id }}" @selected(old('brand_id', $sanpham->brand_id) == $th->brand_id)>
@@ -176,6 +209,9 @@
                                     </option>
                                 @endforeach
                             </select>
+                             @error('brand_id')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                     </div>
                 </div>
@@ -186,7 +222,10 @@
                         <h5 class="mb-0">Ảnh sản phẩm chính</h5>
                     </div>
                     <div class="card-body">
-                        <input type="file" class="form-control" id="image" name="image" accept="image/*" onchange="previewImage(event)">
+                        <input type="file" class="form-control @error('image') is-invalid @enderror" id="image" name="image" accept="image/*" onchange="previewImage(event)">
+                         @error('image')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                         <div class="mt-3 text-center">
                             @if($sanpham->image)
                                 <img id="image-preview" src="{{ asset('storage/' . $sanpham->image) }}" alt="Ảnh xem trước" style="max-width: 100%; max-height: 200px; border-radius: 5px;">
@@ -211,6 +250,9 @@
                             <input class="form-check-input" type="radio" name="trang_thai" id="status_inactive" value="0" @checked(old('trang_thai', $sanpham->trang_thai) == 0)>
                             <label class="form-check-label" for="status_inactive">Ẩn</label>
                         </div>
+                        @error('trang_thai')
+                           <div class="text-danger small mt-1">{{ $message }}</div>
+                       @enderror
                         <hr>
                         <div class="d-grid">
                             <button type="submit" class="btn btn-primary">
@@ -228,10 +270,15 @@
 @push('styles')
 <style>
     .variant-item:last-child { margin-bottom: 0 !important; }
+    /* Giúp invalid-feedback hiển thị đúng ngay cả khi input nằm trong group */
+    .form-group .invalid-feedback {
+        display: block;
+    }
 </style>
 @endpush
 
 @section('js')
+{{-- JavaScript không cần thay đổi --}}
 <script>
     // Hàm xem trước ảnh chính
     function previewImage(event) {
@@ -256,7 +303,6 @@
     // Thêm biến thể mới
     document.getElementById('add-variant-btn').addEventListener('click', function() {
         const container = document.getElementById('variants-container');
-        // Sử dụng timestamp để tạo index duy nhất, tránh xung đột
         const index = 'new_' + Date.now(); 
 
         const variantTemplate = `
