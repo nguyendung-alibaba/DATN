@@ -60,6 +60,7 @@ class SanPhamController extends Controller
             $data['image'] = $path;
         }
 
+
         $data['gia_goc'] = $request->gia_goc ?? 0;
         $data['so_luong_ton'] = $request->so_luong_ton ?? 0;
         $data['mo_ta_ngan'] = $request->mo_ta_ngan ?? '';
@@ -127,12 +128,12 @@ class SanPhamController extends Controller
         $data = $request->except(['_token', '_method']);
 
         if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $imageName = uniqid() . '.' . $image->getClientOriginalExtension();
-            $image->move(public_path('uploads/sanpham'), $imageName);
-            $data['image'] = 'uploads/sanpham/' . $imageName;
+            // Nếu có ảnh mới, dùng store chuẩn Laravel
+            $path = $request->file('image')->store('uploads/sanpham', 'public');
+            $data['image'] = $path;
         } else {
-            $data['image'] = $sanpham->image; // Giữ ảnh cũ nếu không upload ảnh mới
+            // Không có ảnh mới → giữ nguyên ảnh cũ
+            $data['image'] = $sanpham->image;
         }
 
         $data['is_featured'] = $request->has('is_featured') ? 1 : 0;
@@ -192,7 +193,6 @@ class SanPhamController extends Controller
                         ]);
                         $variantUpdatedId[] = $variantCreated->id;
                     }
-
                 }
             }
         }
@@ -212,7 +212,7 @@ class SanPhamController extends Controller
         if ($sanpham->image && Storage::disk('public')->exists($sanpham->image)) {
             Storage::disk('public')->delete($sanpham->image);
         }
-         //start update create variant
+        //start update create variant
         $variants = $sanpham->variants;
 
         if (!empty($variants)) {
