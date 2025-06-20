@@ -37,7 +37,7 @@
                 <!-- Form thêm vào giỏ hàng -->
                 <form action="{{ route('cart.store') }}" method="POST">
                     @csrf
-                    <input type="hidden" name="product_id" value="{{ $product->id }}">
+                    <input type="hidden" name="product_id" value="{{ $product->product_id }}">
 
                     <div class="mb-3">
                         <label for="quantity" class="form-label fw-bold">Số lượng</label>

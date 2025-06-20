@@ -55,23 +55,29 @@ class CartController extends Controller
         ]);
 
         $cart = $this->getOrCreateCart();
-        $product = SanPham::findOrFail($request->product_id);
+        $product = SanPham::findOrFail($request->product_id); // Nếu đã đặt primaryKey = product_id thì sẽ ok
+
+        $productId = $product->product_id; // Dùng thống nhất
         $variantId = $request->variant_id;
 
         // Kiểm tra biến thể nếu có
+        $donGia = $product->gia_ban;
+
         if ($variantId) {
             $variant = Variant::where('id', $variantId)
-                ->where('product_id', $product->id)
+                ->where('product_id', $productId)
                 ->first();
 
             if (!$variant) {
                 return back()->withErrors(['variant_id' => 'Biến thể không hợp lệ.']);
             }
+
+            $donGia = $variant->gia_ban ?? $donGia;
         }
 
-        // Kiểm tra xem đã có sản phẩm trong giỏ chưa
+        // Kiểm tra sản phẩm đã có trong giỏ chưa
         $item = ChiTietGioHang::where('cart_id', $cart->cart_id)
-            ->where('product_id', $product->id)
+            ->where('product_id', $productId)
             ->where('variant_id', $variantId)
             ->first();
 
@@ -80,11 +86,11 @@ class CartController extends Controller
             $item->updated_at = now();
             $item->save();
         } else {
-            $cart->chiTietGioHang()->create([ // Thay thế ChiTietGioHang::create
-                'product_id' => $product->product_id,
+            $cart->chiTietGioHang()->create([
+                'product_id' => $productId,
                 'variant_id' => $variantId,
                 'so_luong'   => $request->quantity,
-                'don_gia'    => $product->gia_ban ?? 0,
+                'don_gia'    => $donGia,
                 'status'     => 'active',
                 'selected'   => true,
             ]);
@@ -92,6 +98,7 @@ class CartController extends Controller
 
         return redirect()->route('cart.index')->with('success', 'Đã thêm sản phẩm vào giỏ hàng!');
     }
+
 
     /**
      * Cập nhật số lượng sản phẩm trong giỏ
