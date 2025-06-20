@@ -4,6 +4,11 @@ use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SanPhamController;
 use App\Http\Controllers\VariantController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\CheckoutController;
+
 Route::get('/', function() {
 
     return view('welcome')->with('title', 'Trang chủ');
@@ -37,3 +42,12 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function() {
     // Quản lý biến thể sản phẩm
     Route::resource('variant', VariantController::class);
 });
+
+//client routes
+
+Route::resource('products', ProductController::class);
+// Route::resource('cart', CartController::class);
+Route::delete('/cart-clear', [CartController::class, 'clear'])->name('cart.clear');
+Route::resource('cart', CartController::class);
+Route::get('/search', [SearchController::class, 'index'])->name('search');
+Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');

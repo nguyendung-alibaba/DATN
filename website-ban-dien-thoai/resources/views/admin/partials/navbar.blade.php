@@ -106,7 +106,7 @@
                     <li><a class="dropdown-item" href="/admin/settings"><i class="bi bi-gear me-2"></i>Cài đặt tài khoản</a></li>
                     <li><a class="dropdown-item" href="/admin/activity"><i class="bi bi-clock-history me-2"></i>Lịch sử hoạt động</a></li>
                     <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="/" target="_blank"><i class="bi bi-box-arrow-up-right me-2"></i>Xem trang web</a></li>
+                    <li><a class="dropdown-item" href="{{ route('products.index') }}" target="_blank"><i class="bi bi-box-arrow-up-right me-2"></i>Xem trang web</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <form action="{{ route('logout') }}" method="POST" class="m-0">
