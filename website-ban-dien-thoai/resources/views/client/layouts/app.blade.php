@@ -81,8 +81,8 @@
 
     <!-- Main Content -->
     @if(session('success'))
-    <div class="container mt-4">
-        <div class="alert alert-success">
+    <div class="container mt-4" >
+        <div class="alert alert-success" >
             {{ session('success') }}
         </div>
     </div>
@@ -167,5 +167,28 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     @stack('scripts')
 </body>
+@if (session('success'))
+    <div id="toast-success" style="
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 250px;
+    ">
+        <div class="alert alert-success mb-0">
+            {{ session('success') }}
+        </div>
+    </div>
+    <script>
+        setTimeout(function() {
+            let toast = document.getElementById('toast-success');
+            if(toast) toast.style.display = 'none';
+        }, 3000); // 3 giây
+    </script>
+@endif
+
+
+
+
 
 </html>
