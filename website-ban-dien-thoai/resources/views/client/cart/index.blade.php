@@ -1,21 +1,49 @@
-<?php $__env->startSection('content'); ?>
+@extends('client.layouts.app')
+
+@section('title', 'Giỏ hàng của bạn - SmartPhone Pro')
+
+{{-- Nếu bạn không có CSS riêng, có thể xoá phần này --}}
+@section('styles')
+{{-- Thêm CSS riêng ở đây nếu có --}}
+@endsection
+
+@section('content')
 <div class="container mt-4">
     <h2 class="mb-4">🛒 Giỏ hàng của bạn</h2>
 
-    <!-- <?php if($message = session()->pull('success')): ?>
-        <div class="alert alert-success"><?php echo e($message); ?></div>
-    <?php endif; ?> -->
+    {{-- THÔNG BÁO --}}
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
 
-    <?php if($items->isEmpty()): ?>
-        <div class="alert alert-info">Bạn chưa có sản phẩm nào trong giỏ hàng.</div>
-    <?php else: ?>
-        <form method="POST" action="<?php echo e(route('cart.clear')); ?>">
-            <?php echo csrf_field(); ?>
-            <?php echo method_field('DELETE'); ?>
-            <button type="submit" class="btn btn-danger mb-3">🗑 Xóa toàn bộ giỏ hàng</button>
-        </form>
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
 
-        <div class="table-responsive">
+    @if($items->isEmpty())
+        <div class="alert alert-info">Bạn chưa có sản phẩm nào trong giỏ hàng. <a href="{{ route('products.index') }}">Tiếp tục mua sắm</a>.</div>
+    @else
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <form method="POST" action="{{ route('cart.clear') }}" onsubmit="return confirm('Bạn có chắc chắn muốn xóa toàn bộ giỏ hàng?');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-danger">🗑 Xóa toàn bộ giỏ hàng</button>
+            </form>
+
+            <a href="{{ route('checkout.index') }}" class="btn btn-success">🧾 Tiến hành thanh toán</a>
+        </div>
+
+        {{-- FORM CẬP NHẬT GIỎ --}}
+        <form method="POST" action="{{ route('cart.update_all') }}">
+            @csrf
+            @method('PUT')
+
             <table class="table table-bordered align-middle">
                 <thead class="table-dark text-center">
                     <tr>
@@ -29,51 +57,56 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    @foreach($items as $item)
                     <tr>
-                        <td class="text-center"><?php echo e($loop->iteration); ?></td>
-                        <td><?php echo e($item->product->ten_san_pham ?? '[SP đã xóa]'); ?></td>
+                        <td class="text-center">{{ $loop->iteration }}</td>
+                        <td>{{ $item->product->ten_san_pham ?? '[Đã xóa]' }}</td>
                         <td>
-                            <?php if($item->variant): ?>
-                                Màu: <?php echo e($item->variant->color->ten_mau ?? ''); ?>,
-                                Size: <?php echo e($item->variant->size->ten_size ?? ''); ?>
-                            <?php else: ?>
-                                -
-                            <?php endif; ?>
+                            Màu: {{ $item->variant->color->ten_mau ?? 'N/A' }},
+                            Size: {{ $item->variant->size->ten_size ?? 'N/A' }}
                         </td>
-                        <td class="text-end"><?php echo e(number_format($item->don_gia, 0, ',', '.')); ?> đ</td>
+                        <td class="text-end">{{ number_format($item->don_gia, 0, ',', '.') }} đ</td>
                         <td class="text-center">
-                            <form method="POST" action="<?php echo e(route('cart.update', $item->cart_item_id)); ?>" class="d-inline-block">
-                                <?php echo csrf_field(); ?>
-                                <?php echo method_field('PUT'); ?>
-                                <div class="d-flex justify-content-center align-items-center gap-2">
-                                    <input type="number" name="so_luong" value="<?php echo e($item->so_luong); ?>" min="1" class="form-control text-center" style="width: 80px;">
-                                    <button class="btn btn-sm btn-primary">Cập nhật</button>
-                                </div>
-</form>
+                            <input type="number" name="quantities[{{ $item->cart_item_id }}]" value="{{ $item->so_luong }}"
+                                min="1" class="form-control text-center" style="width: 80px;">
                         </td>
-                        <td class="text-end"><?php echo e(number_format($item->don_gia * $item->so_luong, 0, ',', '.')); ?> đ</td>
+                        <td class="text-end">{{ number_format($item->don_gia * $item->so_luong, 0, ',', '.') }} đ</td>
                         <td class="text-center">
-                            <form method="POST" action="<?php echo e(route('cart.destroy', $item->cart_item_id)); ?>">
-                                <?php echo csrf_field(); ?>
-                                <?php echo method_field('DELETE'); ?>
-                                <button class="btn btn-sm btn-danger" onclick="return confirm('Xóa sản phẩm này khỏi giỏ hàng?')">Xóa</button>
-                            </form>
+                            <button type="submit" form="delete-form-{{ $item->cart_item_id }}" class="btn btn-sm btn-danger"
+                                onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')">Xóa</button>
                         </td>
                     </tr>
-                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    @endforeach
 
                     <tr class="fw-bold bg-light">
                         <td colspan="5" class="text-end">Tổng tiền:</td>
-                        <td colspan="2" class="text-end"><?php echo e(number_format($tong_tien, 0, ',', '.')); ?> đ</td>
+                        <td colspan="2" class="text-end text-danger">{{ number_format($tong_tien, 0, ',', '.') }} đ</td>
                     </tr>
                 </tbody>
             </table>
-        </div>
 
-        <a href="<?php echo e(route('checkout.index')); ?>" class="btn btn-success float-end">🧾 Tiến hành thanh toán</a>
-    <?php endif; ?>
+            <div class="d-flex justify-content-between mt-4">
+                <button type="submit" class="btn btn-primary">🔄 Cập nhật giỏ hàng</button>
+
+                <div>
+                    <a href="{{ route('products.index') }}" class="btn btn-secondary me-2">❮ Tiếp tục mua sắm</a>
+                    <a href="{{ route('checkout.index') }}" class="btn btn-success">🧾 Tiến hành thanh toán</a>
+                </div>
+            </div>
+        </form>
+
+        {{-- FORM XÓA RIÊNG --}}
+        @foreach($items as $item)
+        <form id="delete-form-{{ $item->cart_item_id }}" method="POST" action="{{ route('cart.destroy', $item->cart_item_id) }}">
+            @csrf
+            @method('DELETE')
+        </form>
+        @endforeach
+    @endif
 </div>
-<?php $__env->stopSection(); ?>
+@endsection
 
-<?php echo $__env->make('client.layouts.app', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
+{{-- Nếu có script riêng cho giỏ hàng (tùy chọn) --}}
+@section('scripts')
+{{-- JS riêng nếu cần --}}
+@endsection

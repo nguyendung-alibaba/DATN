@@ -146,4 +146,30 @@ class CartController extends Controller
 
         return redirect()->route('cart.index')->with('success', 'Đã xóa toàn bộ giỏ hàng!');
     }
+    /**
+     * Cập nhật số lượng hàng loạt trong giỏ hàng
+     */
+    public function updateAll(Request $request)
+    {
+        $request->validate([
+            'quantities' => 'required|array',
+            'quantities.*' => 'required|integer|min:1',
+        ]);
+
+        $cart = $this->getOrCreateCart();
+
+        foreach ($request->quantities as $cartItemId => $quantity) {
+            $item = ChiTietGioHang::where('cart_id', $cart->cart_id)
+                ->where('cart_item_id', $cartItemId)
+                ->first();
+
+            if ($item) {
+                $item->so_luong = $quantity;
+                $item->updated_at = now();
+                $item->save();
+            }
+        }
+
+        return redirect()->route('cart.index')->with('success', 'Đã cập nhật giỏ hàng thành công!');
+    }
 }

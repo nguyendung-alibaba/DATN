@@ -28,13 +28,13 @@ class ProductController extends Controller
         }
         $featuredProducts = array_slice($products, 0, 4);
 
-        return view('sanpham.home', compact('products', 'featuredProducts'));
+        return view('client.sanpham.home', compact('products', 'featuredProducts'));
     }
 
     public function show($slug)
     {
         $product = SanPham::where('slug', $slug)->first();
         $relatedProducts = SanPham::where('category_id', $product->danhMuc)->where('product_id', '!=', $product->product_id)->get();
-        return view('sanpham.show', compact('product', 'relatedProducts'));
+        return view('client.sanpham.show', compact('product', 'relatedProducts'));
     }
 }
