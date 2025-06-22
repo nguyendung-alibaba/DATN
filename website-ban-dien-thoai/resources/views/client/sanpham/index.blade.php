@@ -1,7 +1,7 @@
-@extends('layouts.app') {{-- Kế thừa layout master --}}
+@extends('client.layouts.app') {{-- Kế thừa layout master --}}
 
 @section('title', 'Trang chủ - SmartPhone Pro') {{-- Đặt tiêu đề riêng cho trang này --}}
-
+@section('styles')
 @section('content') {{-- Bắt đầu phần nội dung chính --}}
     <section id="home" class="hero-section">
         <div class="container">

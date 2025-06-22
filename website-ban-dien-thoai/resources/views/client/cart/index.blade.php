@@ -62,8 +62,8 @@
                         <td class="text-center">{{ $loop->iteration }}</td>
                         <td>{{ $item->product->ten_san_pham ?? '[Đã xóa]' }}</td>
                         <td>
-                            Màu: {{ $item->variant->color->ten_mau ?? 'N/A' }},
-                            Size: {{ $item->variant->size->ten_size ?? 'N/A' }}
+                            Màu: {{ $item->variant->color->name ?? 'N/A' }},
+                            Size: {{ $item->variant->size->name ?? 'N/A' }}
                         </td>
                         <td class="text-end">{{ number_format($item->don_gia, 0, ',', '.') }} đ</td>
                         <td class="text-center">

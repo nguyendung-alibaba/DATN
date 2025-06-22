@@ -10,97 +10,134 @@
         <div class="swiper-wrapper">
 
             <!-- Slide 1 -->
-            <div class="swiper-slide" style="background-image: url('https://cdn2.cellphones.com.vn/media/wysiwyg/Phone/Apple/iPhone-16/iPhone-16-Pro-Max-12.jpg');">
+            <div class="swiper-slide" style="background-image: url('https://cdn2.cellphones.com.vn/media/wysiwyg/Phone/Apple/iPhone-16/iPhone-16-Pro-Max-12.jpg'); background-size: cover; background-position: center;">
                 <div class="slide-overlay"></div>
                 <div class="container">
-                    <div class="content animate__animated animate__fadeInLeft">
-                        <span class="badge bg-light text-dark mb-3">Hàng Mới Về</span>
-                        <h1 class="display-4 fw-bold">Smartphone Mới Nhất - Giá Cực Tốt</h1>
-                        <p class="lead">Khám phá các mẫu iPhone và Samsung mới nhất với ưu đãi hấp dẫn và miễn phí vận chuyển.</p>
-                        <a href="#" class="btn btn-light btn-lg me-2">Mua Ngay</a>
-                        <a href="#" class="btn btn-outline-light btn-lg">So Sánh</a>
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <div class="content animate__animated animate__fadeInLeft">
+                                <span class="badge bg-warning text-dark mb-3 px-3 py-2 fs-6 shadow-sm">🔥 Đang Gây Sốt</span>
+                                <h1 class="display-5 fw-bold mb-3">iPhone 16 Pro Max - Đỉnh Cao Công Nghệ</h1>
+                                <p class="lead mb-4">Trải nghiệm hiệu năng vượt trội, camera đỉnh cao và thiết kế sang trọng. Mua ngay kẻo lỡ!</p>
+                                <div class="d-flex flex-column flex-md-row gap-3">
+                                    <a href="#" class="btn btn-light btn-lg px-4 shadow">Mua Ngay</a>
+                                    <a href="#" class="btn btn-outline-light btn-lg px-4">Chi Tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 text-center mt-4 mt-lg-0">
+                            <img src="{{ asset('images/iphone/iphone-16-pro-max-sa-mac-thumb-1-600x600.jpg') }}" alt="iPhone 16 Pro Max"
+                                 class="img-fluid hero-phone shadow-lg rounded-4 animate__animated animate__zoomIn" style="max-height: 400px;">
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Slide 2 -->
-            <div class="swiper-slide" style="background-image: url('https://cdn.tgdd.vn/Products/Images/42/319658/iphone-16-pro-max-titan-xanh-thumb-600x600.jpg');">
+            <div class="swiper-slide" style="background-image: url('https://cdn2.cellphones.com.vn/media/wysiwyg/Phone/Apple/iPhone-16/iPhone-16-Pro-Max-12.jpg'); background-size: cover; background-position: center;">
                 <div class="slide-overlay"></div>
                 <div class="container">
-                    <div class="content animate__animated animate__fadeInRight">
-                        <span class="badge bg-warning text-dark mb-3">Ưu Đãi Hot</span>
-                        <h1 class="display-4 fw-bold">Nâng Cấp Lên iPhone 16 Pro</h1>
-                        <p class="lead">Sở hữu công nghệ mới nhất từ Apple với giá ưu đãi đặc biệt.</p>
-                        <a href="#" class="btn btn-warning btn-lg me-2">Mua Ngay</a>
-                        <a href="#" class="btn btn-outline-warning btn-lg">Tìm Hiểu</a>
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <div class="content animate__animated animate__fadeInLeft">
+                                <span class="badge bg-pink text-dark mb-3 px-3 py-2 fs-6 shadow-sm">🎀 Phiên Bản Mới</span>
+                                <h1 class="display-5 fw-bold mb-3">iPhone 16 Hồng Ngọt Ngào</h1>
+                                <p class="lead mb-4">Dành riêng cho phái đẹp – tinh tế, hiện đại và đầy quyến rũ.</p>
+                                <div class="d-flex flex-column flex-md-row gap-3">
+                                    <a href="#" class="btn btn-light btn-lg px-4 shadow">Khám Phá</a>
+                                    <a href="#" class="btn btn-outline-light btn-lg px-4">So Sánh</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 text-center mt-4 mt-lg-0">
+                            <img src="{{ asset('images/iphone/iphone-16-pink-600x600.png') }}" alt="iPhone 16 Pink"
+                                 class="img-fluid hero-phone shadow-lg rounded-4 animate__animated animate__zoomIn" style="max-height: 400px;">
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Slide 3 -->
-            <div class="swiper-slide" style="background-image: url('https://cdn2.cellphones.com.vn/x/media/catalog/product/g/a/galaxy-s24-ultra-xam-1_1.jpg');">
+            <div class="swiper-slide" style="background-image: url('https://cdn2.cellphones.com.vn/media/wysiwyg/Phone/Apple/iPhone-16/iPhone-16-Pro-Max-12.jpg'); background-size: cover; background-position: center;">
                 <div class="slide-overlay"></div>
                 <div class="container">
-                    <div class="content animate__animated animate__fadeInLeft">
-                        <span class="badge bg-primary mb-3">Samsung Galaxy</span>
-                        <h1 class="display-4 fw-bold">Trải Nghiệm Galaxy S24 Ultra</h1>
-                        <p class="lead">Hiệu năng mạnh mẽ, camera đỉnh cao – hoàn hảo cho mọi nhu cầu.</p>
-                        <a href="#" class="btn btn-primary btn-lg me-2">Khám Phá</a>
-                        <a href="#" class="btn btn-outline-primary btn-lg">Chi Tiết</a>
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <div class="content animate__animated animate__fadeInLeft">
+                                <span class="badge bg-success text-white mb-3 px-3 py-2 fs-6 shadow-sm">✨ Gập Mở Tương Lai</span>
+                                <h1 class="display-5 fw-bold mb-3">Galaxy Z Fold6 - Đột Phá Thiết Kế</h1>
+                                <p class="lead mb-4">Màn hình gập siêu mượt, đa nhiệm mạnh mẽ – hoàn hảo cho công việc & giải trí.</p>
+                                <div class="d-flex flex-column flex-md-row gap-3">
+                                    <a href="#" class="btn btn-light btn-lg px-4 shadow">Xem Ngay</a>
+                                    <a href="#" class="btn btn-outline-light btn-lg px-4">Chi Tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 text-center mt-4 mt-lg-0">
+                            <img src="{{ asset('images/samsung/samsung-galaxy-z-fold6-(80).jpg') }}" alt="Galaxy Z Fold6"
+                                 class="img-fluid hero-phone shadow-lg rounded-4 animate__animated animate__zoomIn" style="max-height: 400px;">
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Slide 4 -->
-            <div class="swiper-slide" style="background-image: url('https://cdn.tgdd.vn/Products/Images/42/281570/iphone-15-pink-thumb-600x600.jpg');">
+            <div class="swiper-slide" style="background-image: url('https://cdn2.cellphones.com.vn/media/wysiwyg/Phone/Apple/iPhone-16/iPhone-16-Pro-Max-12.jpg'); background-size: cover; background-position: center;">
                 <div class="slide-overlay"></div>
                 <div class="container">
-                    <div class="content animate__animated animate__fadeInRight">
-                        <span class="badge bg-success mb-3">Giảm Giá</span>
-                        <h1 class="display-4 fw-bold">iPhone 15 Giảm Sốc Cuối Tuần</h1>
-                        <p class="lead">Săn ngay iPhone 15 chính hãng với giá tốt nhất thị trường.</p>
-                        <a href="#" class="btn btn-success btn-lg me-2">Xem Ngay</a>
-                        <a href="#" class="btn btn-outline-success btn-lg">Chi Tiết</a>
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <div class="content animate__animated animate__fadeInLeft">
+                                <span class="badge bg-primary text-white mb-3 px-3 py-2 fs-6 shadow-sm">📸 Camera Siêu Chất</span>
+                                <h1 class="display-5 fw-bold mb-3">Xiaomi 15 Ultra - Vượt Mọi Giới Hạn</h1>
+                                <p class="lead mb-4">Ống kính Leica, pin trâu, cấu hình siêu mạnh. Giá cực hời hôm nay!</p>
+                                <div class="d-flex flex-column flex-md-row gap-3">
+                                    <a href="#" class="btn btn-light btn-lg px-4 shadow">Mua Ngay</a>
+                                    <a href="#" class="btn btn-outline-light btn-lg px-4">Chi Tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 text-center mt-4 mt-lg-0">
+                            <img src="{{ asset('images/xiaomi/xiaomi-15-ultra-trang-(22).jpg') }}" alt="Xiaomi 15 Ultra"
+                                 class="img-fluid hero-phone shadow-lg rounded-4 animate__animated animate__zoomIn" style="max-height: 400px;">
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Slide 5 -->
-            <div class="swiper-slide" style="background-image: url('https://cdn2.cellphones.com.vn/x/media/catalog/product/i/p/iphone-15-plus_3.png');">
+            <div class="swiper-slide" style="background-image: url('https://cdn2.cellphones.com.vn/media/wysiwyg/Phone/Apple/iPhone-16/iPhone-16-Pro-Max-12.jpg'); background-size: cover; background-position: center;">
                 <div class="slide-overlay"></div>
                 <div class="container">
-                    <div class="content animate__animated animate__fadeInLeft">
-                        <span class="badge bg-danger mb-3">Đặc Biệt</span>
-                        <h1 class="display-4 fw-bold">Mua Smartphone Trả Góp 0%</h1>
-                        <p class="lead">Dễ dàng sở hữu điện thoại yêu thích với chính sách trả góp linh hoạt.</p>
-                        <a href="#" class="btn btn-danger btn-lg me-2">Đăng Ký Ngay</a>
-                        <a href="#" class="btn btn-outline-danger btn-lg">Tư Vấn</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Slide 6 -->
-            <div class="swiper-slide" style="background-image: url('https://cdn2.cellphones.com.vn/x/media/catalog/product/v/i/vivo-v30e-tim-1_1.jpg');">
-                <div class="slide-overlay"></div>
-                <div class="container">
-                    <div class="content animate__animated animate__fadeInRight">
-                        <span class="badge bg-info text-dark mb-3">Tư Vấn Miễn Phí</span>
-                        <h1 class="display-4 fw-bold">Chọn Điện Thoại Phù Hợp Với Bạn</h1>
-                        <p class="lead">Đội ngũ tư vấn chuyên nghiệp sẽ giúp bạn chọn sản phẩm phù hợp nhất.</p>
-                        <a href="#" class="btn btn-info btn-lg me-2">Liên Hệ</a>
-                        <a href="#" class="btn btn-outline-info btn-lg">Tư Vấn Ngay</a>
+                    <div class="row align-items-center">
+                        <div class="col-lg-6">
+                            <div class="content animate__animated animate__fadeInLeft">
+                                <span class="badge bg-info text-dark mb-3 px-3 py-2 fs-6 shadow-sm">⚡ Siêu Giá Trị</span>
+                                <h1 class="display-5 fw-bold mb-3">Xiaomi 14T Pro 5G - Mạnh Mẽ Vượt Trội</h1>
+                                <p class="lead mb-4">Chip Dimensity, 144Hz – hiệu năng xứng tầm flagship chỉ từ 9.9 triệu!</p>
+                                <div class="d-flex flex-column flex-md-row gap-3">
+                                    <a href="#" class="btn btn-light btn-lg px-4 shadow">Khám Phá</a>
+                                    <a href="#" class="btn btn-outline-light btn-lg px-4">So Sánh</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 text-center mt-4 mt-lg-0">
+                            <img src="{{ asset('images/xiaomi/xiaomi-14t-pro-5g-12gb-256gb-(76).jpg') }}" alt="Xiaomi 14T Pro"
+                                 class="img-fluid hero-phone shadow-lg rounded-4 animate__animated animate__zoomIn" style="max-height: 400px;">
+                        </div>
                     </div>
                 </div>
             </div>
 
         </div>
 
-        <!-- Nút điều hướng và phân trang -->
+        <!-- Swiper navigation -->
         <div class="swiper-button-next"></div>
         <div class="swiper-button-prev"></div>
         <div class="swiper-pagination"></div>
     </div>
 </section>
+
 
 
 

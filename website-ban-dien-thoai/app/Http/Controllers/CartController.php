@@ -33,7 +33,7 @@ class CartController extends Controller
         // dd($request->all());
         $cart = $this->getOrCreateCart();
         $items = ChiTietGioHang::where('cart_id', $cart->cart_id)
-            ->with(['product', 'variant'])
+            ->with(['product', 'variant.color', 'variant.size'])
             ->get();
 
         $tong_tien = $items->sum(function ($item) {
@@ -46,57 +46,72 @@ class CartController extends Controller
     /**
      * Thêm sản phẩm vào giỏ
      */
-    public function store(Request $request)
+public function store(Request $request)
     {
         $request->validate([
-            'product_id' => 'required|exists:san_pham,product_id',
-            'variant_id' => 'nullable|exists:variants,id',
+            'product_id' => 'required|exists:san_pham,product_id', // Kiểm tra lại tên bảng: 'san_phams' hay 'san_pham'?
+            'variant_id' => 'nullable|exists:variants,id', // 'nullable' cho phép variant_id là null nếu không có biến thể
             'quantity'   => 'required|integer|min:1',
         ]);
 
         $cart = $this->getOrCreateCart();
-        $product = SanPham::findOrFail($request->product_id); // Nếu đã đặt primaryKey = product_id thì sẽ ok
+        $product = SanPham::findOrFail($request->product_id);
 
-        $productId = $product->product_id; // Dùng thống nhất
+        $productId = $product->product_id;
+        // Lấy variant_id từ request. Nếu không có, nó sẽ là null.
         $variantId = $request->variant_id;
 
-        // Kiểm tra biến thể nếu có
-        $donGia = $product->gia_ban;
+        $donGia = $product->gia_ban; // Mặc định giá sản phẩm chính
 
+        // Nếu có variant_id được gửi lên
         if ($variantId) {
-            $variant = Variant::where('id', $variantId)
+            // Tìm biến thể và kiểm tra xem nó có thuộc sản phẩm này không
+            // Tải sẵn color và size ngay tại đây để có thể sử dụng nếu cần
+            $variant = Variant::with(['color', 'size'])
+                ->where('id', $variantId)
                 ->where('product_id', $productId)
                 ->first();
 
             if (!$variant) {
-                return back()->withErrors(['variant_id' => 'Biến thể không hợp lệ.']);
+                // Nếu biến thể không tồn tại hoặc không thuộc sản phẩm này,
+                // có thể báo lỗi hoặc quyết định không thêm dưới dạng biến thể.
+                // Hiện tại, chúng ta sẽ báo lỗi để đảm bảo tính đúng đắn.
+                return back()->withErrors(['variant_id' => 'Biến thể không hợp lệ hoặc không thuộc sản phẩm này.'])
+                             ->withInput(); // Giữ lại dữ liệu đã nhập
             }
-
-            $donGia = $variant->gia_ban ?? $donGia;
+            // Lấy giá từ biến thể. Đảm bảo tên cột `price` (hoặc `gia_ban`) khớp với database của bạn.
+            $donGia = $variant->price ?? $product->gia_ban;
+            // Nếu bạn dùng cột 'gia_ban' trong model Variant, thì dùng:
+            // $donGia = $variant->gia_ban ?? $product->gia_ban;
         }
 
-        // Kiểm tra sản phẩm đã có trong giỏ chưa
+        // Tìm mục trong giỏ hàng. QUAN TRỌNG: Tìm theo cả product_id và variant_id
+        // Nếu variant_id là NULL, nó sẽ khớp với các mục không có biến thể.
+        // Nếu variant_id có giá trị, nó sẽ khớp với mục có biến thể cụ thể đó.
         $item = ChiTietGioHang::where('cart_id', $cart->cart_id)
             ->where('product_id', $productId)
-            ->where('variant_id', $variantId)
+            ->where('variant_id', $variantId) // KHẮC PHỤC CHÍNH Ở ĐÂY: Sử dụng $variantId để tìm đúng mục
             ->first();
 
         if ($item) {
             $item->so_luong += $request->quantity;
             $item->updated_at = now();
             $item->save();
+            $message = 'Đã cập nhật số lượng sản phẩm trong giỏ hàng!';
         } else {
+            // Tạo mới ChiTietGioHang nếu chưa tồn tại
             $cart->chiTietGioHang()->create([
                 'product_id' => $productId,
-                'variant_id' => $variantId,
+                'variant_id' => $variantId, // KHẮC PHỤC CHÍNH Ở ĐÂY: Đảm bảo variant_id được lưu
                 'so_luong'   => $request->quantity,
                 'don_gia'    => $donGia,
                 'status'     => 'active',
                 'selected'   => true,
             ]);
+            $message = 'Đã thêm sản phẩm vào giỏ hàng!';
         }
 
-        return redirect()->route('cart.index')->with('success', 'Đã thêm sản phẩm vào giỏ hàng!');
+        return redirect()->route('cart.index')->with('success', $message);
     }
 
 

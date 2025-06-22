@@ -23,13 +23,13 @@
         }
 
         .hero-section {
-            height: 100vh;
+            height: 80vh;
             overflow: hidden;
         }
 
         .swiper-slide {
             position: relative;
-            height: 100vh;
+            height: 80vh;
             display: flex;
             align-items: center;
             justify-content: flex-start;
@@ -89,6 +89,18 @@
             position: relative;
             z-index: 1;
         }
+
+        .hero-phone {
+            animation-duration: 1.5s;
+            animation-delay: 0.3s;
+            transition: transform 0.3s ease;
+            max-width: 100%;
+        }
+
+        .hero-phone:hover {
+            transform: scale(1.05);
+        }
+
 
         @keyframes float {
             0% {
@@ -392,7 +404,7 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="#home">Trang chủ</a>
+                        <a class="nav-link active" aria-current="page" href="{{ route('products.index') }}">Trang chủ</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="#products">Sản phẩm</a>
@@ -572,6 +584,9 @@
                 disableOnInteraction: false,
             },
             effect: "fade",
+            fadeEffect: {
+                crossFade: true
+            },
             pagination: {
                 el: ".swiper-pagination",
                 clickable: true,

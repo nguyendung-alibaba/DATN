@@ -4,14 +4,13 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\SanPham; // Đảm bảo model SanPham được import
+use App\Models\Variant; // Có thể cần nếu bạn muốn thao tác trực tiếp với Variant ở đây, nhưng không bắt buộc cho fix này
+use App\Models\Color;   // Có thể cần
+use App\Models\Size;    // Có thể cần
 
 class ProductController extends Controller
 {
-    /**
-     * Hiển thị danh sách sản phẩm.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    // ... (phương thức index giữ nguyên)
     public function index()
     {
         // Lấy tất cả dữ liệu từ model SanPham
@@ -31,8 +30,8 @@ class ProductController extends Controller
             $products[] = [
                 'id' => $data->product_id,
                 'name' => $data->ten_san_pham,
-                'price' => $data->gia_ban,
-                'original_price' => $data->gia_goc,
+                'price' => $data->gia_ban, // Giá sau khuyến mãi
+                'original_price' => $data->gia_goc, // Giá gốc
                 'image' => $data->image,
                 'slug' => $data->slug,
                 'category_id' => $data->danh_muc_san_pham,
@@ -42,6 +41,9 @@ class ProductController extends Controller
                 // Đặc điểm được hardcode, bạn có thể lấy từ DB nếu có cột 'features'
                 'features' => ['Màn hình OLED', 'Camera 48MP', 'Thiết kế cao cấp'],
                 'badge' => $badge, // Thêm badge vào dữ liệu sản phẩm
+                'description' => $data->mo_ta_chi_tiet ?? 'Chưa có mô tả chi tiết cho sản phẩm này.', // Giả sử 'mo_ta' là cột mô tả của bạn
+                'price_after_discount' => $data->gia_ban, // Giả sử gia_ban là giá cuối cùng
+                'discount' => ($data->gia_goc && $data->gia_goc > $data->gia_ban) ? round((($data->gia_goc - $data->gia_ban) / $data->gia_goc) * 100) : 0,
             ];
         }
 
@@ -61,14 +63,32 @@ class ProductController extends Controller
      */
     public function show($slug)
     {
-        $product = SanPham::where('slug', $slug)->firstOrFail(); // Sử dụng firstOrFail để trả về 404 nếu không tìm thấy
-        
+        // Lấy sản phẩm chính cùng với các biến thể, màu sắc và kích thước của chúng
+        $sanPham = SanPham::with(['variants.color', 'variants.size'])
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        // Chuyển đổi dữ liệu sản phẩm chính sang định dạng mà view mong đợi
+        $product = [
+            'product_id' => $sanPham->product_id,
+            'name' => $sanPham->ten_san_pham,
+            'image' => $sanPham->image,
+            'rating' => round(rand(35, 50) / 10, 1),
+            'price_after_discount' => $sanPham->gia_ban,
+            'original_price' => $sanPham->gia_goc,
+            'discount' => ($sanPham->gia_goc && $sanPham->gia_goc > $sanPham->gia_ban) ? round(abs($sanPham->gia_goc - $sanPham->gia_ban) / $sanPham->gia_goc * 100) : 0,
+            'description' => $sanPham->mo_ta_chi_tiet ?? 'Chưa có mô tả chi tiết cho sản phẩm này.',
+            // THAY ĐỔI DÒNG NÀY: Truyền trực tiếp Eloquent Collection của variants
+            'variants' => $sanPham->variants,
+        ];
+
         // Lấy các sản phẩm liên quan (cùng danh mục, không phải sản phẩm hiện tại)
-        $relatedProducts = SanPham::where('category_id', $product->danh_muc_san_pham)
-                                  ->where('product_id', '!=', $product->product_id)
-                                  ->get();
-        
-        // Chuyển đổi sản phẩm liên quan sang định dạng mong muốn nếu cần
+        $relatedProducts = SanPham::where('category_id', $sanPham->danh_muc_san_pham)
+            ->where('product_id', '!=', $sanPham->product_id)
+            ->limit(4)
+            ->get();
+
+        // Chuyển đổi sản phẩm liên quan sang định dạng mong muốn
         $transformedRelatedProducts = [];
         foreach ($relatedProducts as $data) {
             $badge = null;
@@ -91,7 +111,7 @@ class ProductController extends Controller
             ];
         }
 
-        // Truyền sản phẩm và các sản phẩm liên quan đến view
+        // Truyền sản phẩm đã được chuyển đổi và các sản phẩm liên quan đến view
         return view('client.sanpham.show', compact('product', 'transformedRelatedProducts'));
     }
 }
