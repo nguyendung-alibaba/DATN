@@ -99,7 +99,7 @@
                 <!-- Quản lý Voucher -->
                 <li class="nav-item">
                     <a class="nav-link @if(request()->is('admin/voucher*')) active @endif" 
-                       href="/admin/voucher">
+                       href="{{ route('vouchers.index') ?? '/admin/vouchers' }}">
                         <i class="bi bi-ticket-perforated"></i>
                         <span class="nav-text">Voucher</span>
                         <div class="nav-indicator"></div>

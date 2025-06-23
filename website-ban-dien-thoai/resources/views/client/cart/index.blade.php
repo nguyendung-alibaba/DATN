@@ -2,11 +2,6 @@
 
 @section('title', 'Giỏ hàng của bạn - SmartPhone Pro')
 
-{{-- Nếu bạn không có CSS riêng, có thể xoá phần này --}}
-@section('styles')
-{{-- Thêm CSS riêng ở đây nếu có --}}
-@endsection
-
 @section('content')
 <div class="container mt-4">
     <h2 class="mb-4">🛒 Giỏ hàng của bạn</h2>
@@ -15,14 +10,14 @@
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
     @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
             {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
@@ -39,7 +34,6 @@
             <a href="{{ route('checkout.index') }}" class="btn btn-success">🧾 Tiến hành thanh toán</a>
         </div>
 
-        {{-- FORM CẬP NHẬT GIỎ --}}
         <form method="POST" action="{{ route('cart.update_all') }}">
             @csrf
             @method('PUT')
@@ -78,10 +72,37 @@
                     </tr>
                     @endforeach
 
+                    {{-- tổng tiền và voucher --}}
+
+                    {{-- <tr class="fw-bold bg-light">
+                        <td colspan="5" class="text-end">Tổng tiền:</td>
+                        <td colspan="2" class="text-end text-danger">
+                            @if(isset($voucher))
+                                <del class="me-2">{{ number_format($tong_tien, 0, ',', '.') }} đ</del>
+                                <span class="text-success fw-bold">
+                                    {{ number_format($tong_tien * (1 - $voucher->discount / 100), 0, ',', '.') }} đ
+                                </span>
+                            @else
+                                {{ number_format($tong_tien, 0, ',', '.') }} đ
+                            @endif
+                        </td>
+                    </tr> --}}
+
+                    {{-- nếu huỷ voucher cập nhật lại số tiền sau khi huỷ --}}
                     <tr class="fw-bold bg-light">
                         <td colspan="5" class="text-end">Tổng tiền:</td>
-                        <td colspan="2" class="text-end text-danger">{{ number_format($tong_tien, 0, ',', '.') }} đ</td>
+                        <td colspan="2" class="text-end text-danger">
+                            @if(isset($voucher))
+                                <del class="me-2">{{ number_format($tong_tien, 0, ',', '.') }} đ</del>
+                                <span class="text-success fw-bold">
+                                    {{ number_format($tien_sau_giam, 0, ',', '.') }} đ
+                                </span>
+                            @else
+                                {{ number_format($tong_tien, 0, ',', '.') }} đ
+                            @endif
+                        </td>
                     </tr>
+                    
                 </tbody>
             </table>
 
@@ -95,18 +116,28 @@
             </div>
         </form>
 
-        {{-- FORM XÓA RIÊNG --}}
-        @foreach($items as $item)
-        <form id="delete-form-{{ $item->cart_item_id }}" method="POST" action="{{ route('cart.destroy', $item->cart_item_id) }}">
+            {{-- FORM ÁP DỤNG MÃ GIẢM GIÁ --}}
+        <form action="{{ route('cart.applyVoucher') }}" method="POST" class="d-flex mb-3">
             @csrf
-            @method('DELETE')
+            <input type="text" name="voucher_code" class="form-control me-2" placeholder="Nhập mã giảm giá" required>
+            <button type="submit" class="btn btn-outline-primary">Áp dụng mã</button>
         </form>
+
+        {{-- Hiển thị mã giảm giá nếu đã áp dụng --}}
+        @if(session('voucher_code'))
+            <div class="alert alert-info">
+                ✅ Đã áp dụng mã <strong>{{ session('voucher_code') }}</strong>             
+            </div>
+        @endif
+
+
+        {{-- FORM XÓA TỪNG ITEM --}}
+        @foreach($items as $item)
+            <form id="delete-form-{{ $item->cart_item_id }}" method="POST" action="{{ route('cart.destroy', $item->cart_item_id) }}">
+                @csrf
+                @method('DELETE')
+            </form>
         @endforeach
     @endif
 </div>
-@endsection
-
-{{-- Nếu có script riêng cho giỏ hàng (tùy chọn) --}}
-@section('scripts')
-{{-- JS riêng nếu cần --}}
 @endsection

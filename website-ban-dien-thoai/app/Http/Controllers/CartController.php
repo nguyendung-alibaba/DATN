@@ -8,6 +8,7 @@ use App\Models\GioHang;
 use App\Models\ChiTietGioHang;
 use App\Models\SanPham;
 use App\Models\Variant;
+use App\Models\Voucher;
 
 class CartController extends Controller
 {
@@ -30,7 +31,6 @@ class CartController extends Controller
      */
     public function index(Request $request)
     {
-        // dd($request->all());
         $cart = $this->getOrCreateCart();
         $items = ChiTietGioHang::where('cart_id', $cart->cart_id)
             ->with(['product', 'variant.color', 'variant.size'])
@@ -40,13 +40,39 @@ class CartController extends Controller
             return $item->don_gia * $item->so_luong;
         });
 
-        return view('client.cart.index', compact('items', 'tong_tien'));
+        // ================= VOUCHER =================
+        $voucher = null;
+        $voucher_code = session('voucher_code');
+
+        if ($voucher_code) {
+            $voucher = Voucher::where('code', $voucher_code)
+                ->where('is_active', 1)
+                ->where('expired_at', '>', now())
+                ->first();
+
+            if (!$voucher) {
+                // Tự động xoá nếu mã không hợp lệ hoặc hết hạn
+                session()->forget('voucher_code');
+            }
+        }
+
+        // ================= GIẢM GIÁ =================
+        // nếu có voucher hợp lệ tính lại giá tiền 
+        if ($voucher) {
+            $giam_phan_tram = $voucher->discount; // ví dụ 30%
+            $tien_sau_giam = round($tong_tien * (1 - $giam_phan_tram / 100));
+        } else {
+            $tien_sau_giam = $tong_tien;
+        }
+
+        return view('client.cart.index', compact('items', 'tong_tien', 'tien_sau_giam', 'voucher'));
     }
+
 
     /**
      * Thêm sản phẩm vào giỏ
      */
-public function store(Request $request)
+    public function store(Request $request)
     {
         $request->validate([
             'product_id' => 'required|exists:san_pham,product_id', // Kiểm tra lại tên bảng: 'san_phams' hay 'san_pham'?
@@ -77,7 +103,7 @@ public function store(Request $request)
                 // có thể báo lỗi hoặc quyết định không thêm dưới dạng biến thể.
                 // Hiện tại, chúng ta sẽ báo lỗi để đảm bảo tính đúng đắn.
                 return back()->withErrors(['variant_id' => 'Biến thể không hợp lệ hoặc không thuộc sản phẩm này.'])
-                             ->withInput(); // Giữ lại dữ liệu đã nhập
+                    ->withInput(); // Giữ lại dữ liệu đã nhập
             }
             // Lấy giá từ biến thể. Đảm bảo tên cột `price` (hoặc `gia_ban`) khớp với database của bạn.
             $donGia = $variant->price ?? $product->gia_ban;
@@ -148,6 +174,9 @@ public function store(Request $request)
 
         $item->delete();
 
+        // Xóa voucher khỏi session khi giỏ hàng trống
+        session()->forget('voucher_code');
+
         return redirect()->route('cart.index')->with('success', 'Đã xóa sản phẩm khỏi giỏ hàng!');
     }
 
@@ -159,8 +188,12 @@ public function store(Request $request)
         $cart = $this->getOrCreateCart();
         ChiTietGioHang::where('cart_id', $cart->cart_id)->delete();
 
+        // Xóa voucher khỏi session khi giỏ hàng trống
+        session()->forget('voucher_code');
+
         return redirect()->route('cart.index')->with('success', 'Đã xóa toàn bộ giỏ hàng!');
     }
+
     /**
      * Cập nhật số lượng hàng loạt trong giỏ hàng
      */
@@ -186,5 +219,31 @@ public function store(Request $request)
         }
 
         return redirect()->route('cart.index')->with('success', 'Đã cập nhật giỏ hàng thành công!');
+    }
+    //   ================================VOUCHER===========================================
+    // áp dụng voucher trong giỏ hàng
+    public function applyVoucher(Request $request)
+    {
+        $code = $request->input('voucher_code');
+
+        $voucher = Voucher::where('code', $code)
+            ->where('is_active', 1)
+            ->where('expired_at', '>', now())
+            ->first();
+
+        if (!$voucher) {
+            return back()->with('error', 'Mã giảm giá không hợp lệ hoặc đã hết hạn.');
+        }
+
+        // session(['voucher' => [
+        //     'code' => $voucher->code,
+        //     'discount' => $voucher->discount
+        // ]]);
+
+        // lưu mã vào tạm session
+        session(['voucher_code' => $voucher->code]);
+
+
+        return back()->with('success', 'Áp dụng mã giảm giá thành công!');
     }
 }

@@ -467,6 +467,23 @@
         window.showToast = showToast;
     </script>
     
+    
+    
     @yield('js')
+
 </body>
+<script>
+    @if(session('success'))
+        showToast("{{ session('success') }}", 'success');
+    @endif
+
+    @if(session('error'))
+        showToast("{{ session('error') }}", 'error');
+    @endif
+
+    @if($errors->any())
+        showToast("{{ $errors->first() }}", 'error');
+    @endif
+</script>
+
 </html>

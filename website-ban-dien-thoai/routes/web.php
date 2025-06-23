@@ -8,6 +8,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\VoucherController;
 
 // ==================== TRANG CHỦ ====================
 Route::get('/',  function () {
@@ -29,7 +30,9 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
 
     Route::resource('sanpham', SanPhamController::class);
     Route::resource('variant', VariantController::class);
-    
+    Route::resource('vouchers', VoucherController::class);
+
+
     Route::get('sanpham/variant-template', [SanPhamController::class, 'variantTemplate'])
         ->name('sanpham.variantTemplate');
 });
@@ -48,6 +51,17 @@ Route::resource('cart', CartController::class)->except(['update']);
 Route::put('/cart/update-all', [CartController::class, 'updateAll'])->name('cart.update_all');
 Route::delete('/cart-clear', [CartController::class, 'clear'])->name('cart.clear');
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+
+Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+
+
+//  ROUTE ÁP DỤNG / HUỶ VOUCHER
+Route::post('/cart/apply-voucher', [CartController::class, 'applyVoucher'])->name('cart.applyVoucher');
+
+
+
+
 
 // ==================== SEARCH ====================
 Route::get('/search', [SearchController::class, 'index'])->name('search');
