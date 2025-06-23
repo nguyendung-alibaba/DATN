@@ -208,7 +208,7 @@
 
                         <div class="mt-auto">
                             <a href="{{ route('products.show', $product['slug']) }}" class="btn btn-outline-primary w-100">
-                                View Details
+                                Xem Chi Tiết
                             </a>
                         </div>
                     </div>

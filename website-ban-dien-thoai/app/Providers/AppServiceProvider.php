@@ -3,6 +3,7 @@
 namespace App\Providers;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Support\Facades\Route;
+use Carbon\Carbon;
 
 use Illuminate\Support\ServiceProvider;
 
@@ -20,8 +21,8 @@ class AppServiceProvider extends ServiceProvider
      * Bootstrap any application services.
      */
     public function boot(): void
-
     {
+        Carbon::setLocale('vi');
         Route::middleware('role', RoleMiddleware::class);
         view()->composer('client.layouts.app', function ($view) {
         $cartCount = 0;

@@ -8,6 +8,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\MaGiamGiaController;
 
 // ==================== TRANG CHỦ ====================
 Route::get('/',  function () {
@@ -28,6 +29,7 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
     })->name('admin.dashboard');
 
     Route::resource('sanpham', SanPhamController::class);
+    Route::resource('ma-giam-gia', MaGiamGiaController::class);
     Route::resource('variant', VariantController::class);
     
     Route::get('sanpham/variant-template', [SanPhamController::class, 'variantTemplate'])
@@ -35,19 +37,34 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
 });
 
 // ==================== CLIENT (auth + role:client) ====================
+
+
 Route::prefix('client')->middleware(['auth', 'role:client,admin'])->group(function () {
     Route::get('/dashboard', function () {
         return redirect()->route('home');
     })->name('client.dashboard');
-
     Route::resource('products', ProductController::class);
+    // Route::resource('checkout', CheckoutController::class)->only(['show']);
 });
 
 // ==================== CART & CHECKOUT ====================
 Route::resource('cart', CartController::class)->except(['update']);
 Route::put('/cart/update-all', [CartController::class, 'updateAll'])->name('cart.update_all');
 Route::delete('/cart-clear', [CartController::class, 'clear'])->name('cart.clear');
-Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+// Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
 
 // ==================== SEARCH ====================
 Route::get('/search', [SearchController::class, 'index'])->name('search');
+// Route::post('/checkout/apply-discount', [CheckoutController::class, 'applyDiscount'])->name('checkout.applyDiscount');
+Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+Route::post('/checkout/apply-discount', [CheckoutController::class, 'applyDiscount'])->name('checkout.applyDiscount');
+Route::post('/checkout/remove-discount', [CheckoutController::class, 'removeDiscount'])->name('checkout.removeDiscount');
+
+Route::middleware(['auth', 'role:client,admin'])->prefix('client')->group(function () {
+    // Trang hiển thị form thanh toán
+    Route::get('/thanh-toan', [CheckoutController::class, 'paymentForm'])->name('checkout.payment');
+
+    // Xử lý đơn hàng sau khi xác nhận
+    Route::post('/thanh-toan', [CheckoutController::class, 'processPayment'])->name('checkout.process');
+});
+

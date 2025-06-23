@@ -63,7 +63,7 @@
 
                 @if(!empty($product['variants']) && count($product['variants']) > 0)
                     <div class="mb-4">
-                        <label class="form-label fw-bold text-dark d-block mb-2">Chọn biến thể:</label>
+                        <label class="form-label fw-bold text-dark d-block mb-2">Chọn phiên bản:</label>
                         <div class="d-flex flex-wrap gap-2" id="variant-options">
                             @foreach($product['variants'] as $variant)
                                 <div class="form-check form-check-inline border p-2 rounded">

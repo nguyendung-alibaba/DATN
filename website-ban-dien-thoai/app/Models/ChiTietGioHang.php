@@ -14,8 +14,13 @@ class ChiTietGioHang extends Model
     public $timestamps = true;
 
     protected $fillable = [
-        'cart_id', 'product_id', 'variant_id', 'so_luong',
-        'status', 'don_gia', 'selected',
+        'cart_id',
+        'product_id',
+        'variant_id',
+        'so_luong',
+        'status',
+        'don_gia',
+        'selected',
     ];
 
     public function gioHang()
@@ -35,5 +40,8 @@ class ChiTietGioHang extends Model
         // Giả sử 'id' là khóa chính của bảng 'variants'
         return $this->belongsTo(Variant::class, 'variant_id', 'id');
     }
-
+    public function sanPham()
+    {
+        return $this->belongsTo(\App\Models\SanPham::class, 'product_id');
+    }
 }

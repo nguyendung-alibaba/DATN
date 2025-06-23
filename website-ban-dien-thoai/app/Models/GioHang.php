@@ -36,4 +36,9 @@ class GioHang extends Model
     {
         return $this->hasOne(PhienGioHang::class, 'cart_id', 'cart_id');
     }
+    public function chiTiet()
+{
+    return $this->hasMany(\App\Models\ChiTietGioHang::class, 'cart_id', 'cart_id');
+}
+
 }
