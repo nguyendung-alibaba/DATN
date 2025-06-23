@@ -27,7 +27,7 @@
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li><a class="dropdown-item" href="{{ route('sanpham.create') ?? '#' }}"><i class="bi bi-box me-2"></i>Sản phẩm</a></li>
                     <li><a class="dropdown-item" href="/admin/danhmuc/create"><i class="bi bi-tags me-2"></i>Danh mục</a></li>
-                    <li><a class="dropdown-item" href="/admin/voucher/create"><i class="bi bi-ticket me-2"></i>Voucher</a></li>
+                    <li><a class="dropdown-item" href="{{ route('ma-giam-gia.create') ?? '#' }}"><i class="bi bi-ticket me-2"></i>Voucher</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item" href="/admin/khachhang/create"><i class="bi bi-person-plus me-2"></i>Khách hàng</a></li>
                 </ul>

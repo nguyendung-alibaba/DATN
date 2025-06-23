@@ -17,6 +17,7 @@ class MaGiamGia extends Model
         'loai_giam_gia',
         'gia_tri_giam_gia',
         'gia_tri_don_hang_toi_thieu',
+        'gia_tri_don_hang_toi_da',
         'ngay_bat_dau',
         'ngay_ket_thuc',
         'so_luong_gioi_han',
@@ -29,27 +30,21 @@ class MaGiamGia extends Model
      */
     public function isValid($tongTien)
     {
-        $now = Carbon::now();
+        $now = now();
 
         return $this->trang_thai === 'active'
             && $this->so_luong_da_dung < $this->so_luong_gioi_han
             && $this->ngay_bat_dau <= $now
             && $this->ngay_ket_thuc >= $now
-            && $tongTien >= $this->gia_tri_don_hang_toi_thieu;
+            && $tongTien >= $this->gia_tri_don_hang_toi_thieu
+            && (
+                is_null($this->gia_tri_don_hang_toi_da) || $tongTien <= $this->gia_tri_don_hang_toi_da
+            );
     }
 
     /**
-     * Tính số tiền được giảm
+     * Trả về lý do tại sao mã không hợp lệ
      */
-    public function getDiscountAmount($tongTien)
-    {
-        if ($this->loai_giam_gia === 'percentage') {
-            return round($tongTien * $this->gia_tri_giam_gia / 100);
-        }
-
-        // fixed_amount
-        return min($this->gia_tri_giam_gia, $tongTien);
-    }
     public function getInvalidReason($tongTien)
     {
         $now = now();
@@ -74,6 +69,23 @@ class MaGiamGia extends Model
             return 'Đơn hàng chưa đủ giá trị tối thiểu để áp dụng mã.';
         }
 
+        if (!is_null($this->gia_tri_don_hang_toi_da) && $tongTien > $this->gia_tri_don_hang_toi_da) {
+            return 'Đơn hàng vượt quá giá trị tối đa cho phép để áp dụng mã.';
+        }
+
         return 'Mã không hợp lệ hoặc không đủ điều kiện.';
+    }
+
+    /**
+     * Tính số tiền được giảm
+     */
+    public function getDiscountAmount($tongTien)
+    {
+        if ($this->loai_giam_gia === 'percentage') {
+            return round($tongTien * $this->gia_tri_giam_gia / 100);
+        }
+
+        // fixed_amount
+        return min($this->gia_tri_giam_gia, $tongTien);
     }
 }

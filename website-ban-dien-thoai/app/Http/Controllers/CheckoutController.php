@@ -11,39 +11,35 @@ use Illuminate\Support\Facades\DB;
 
 class CheckoutController extends Controller
 {
+    protected function layGioHang()
+    {
+        $user = Auth::user();
+        return GioHang::with('chiTiet.sanPham')->where(function ($q) use ($user) {
+            $q->when($user, fn($q) => $q->where('user_id', $user->id))
+              ->when(!$user, fn($q) => $q->where('session_id', session()->getId()));
+        })->first();
+    }
+
     public function show()
     {
-        Carbon::setLocale('vi'); // Đặt locale tiếng Việt
-
-        $user = Auth::user();
-
-        $gioHang = GioHang::with('chiTiet.sanPham')->where(function ($q) use ($user) {
-            $q->when($user, fn($q) => $q->where('user_id', $user->id))
-                ->when(!$user, fn($q) => $q->where('session_id', session()->getId()));
-        })->first();
-
+        $gioHang = $this->layGioHang();
         $tongTien = $gioHang?->chiTiet->sum(fn($ct) => $ct->so_luong * $ct->don_gia) ?? 0;
 
-        // Nếu giỏ hàng trống thì xóa mã giảm giá
-        if ($tongTien <= 0) {
+        $discountCode = session('discount_code');
+        $voucher = $discountCode ? MaGiamGia::where('ma_code', $discountCode)->first() : null;
+        $giamGia = 0;
+
+        // Check nếu mã hiện tại không hợp lệ do thay đổi giỏ hàng
+        if (!$voucher || !$voucher->isValid($tongTien)) {
             session()->forget(['discount_code', 'discount_amount', 'voucher_id']);
+        } else {
+            $giamGia = $voucher->getDiscountAmount($tongTien);
+            session(['discount_amount' => $giamGia]); // Cập nhật lại giảm giá
         }
 
-        $giamGia = session('discount_amount', 0);
-        $discountCode = session('discount_code', null);
         $thanhToan = $tongTien - $giamGia;
 
-        // Lấy thông tin mã giảm giá nếu đang áp dụng
-        $voucher = $discountCode ? MaGiamGia::where('ma_code', $discountCode)->first() : null;
-
-        return view('client.checkout', compact(
-            'tongTien',
-            'giamGia',
-            'discountCode',
-            'thanhToan',
-            'gioHang',
-            'voucher'
-        ));
+        return view('client.checkout', compact('gioHang', 'tongTien', 'giamGia', 'discountCode', 'thanhToan', 'voucher'));
     }
 
     public function applyDiscount(Request $request)
@@ -52,13 +48,7 @@ class CheckoutController extends Controller
             'discount_code' => 'required|string'
         ]);
 
-        $user = Auth::user();
-
-        $gioHang = GioHang::with('chiTiet')->where(function ($q) use ($user) {
-            $q->when($user, fn($q) => $q->where('user_id', $user->id))
-                ->when(!$user, fn($q) => $q->where('session_id', session()->getId()));
-        })->first();
-
+        $gioHang = $this->layGioHang();
         $tongTien = $gioHang?->chiTiet->sum(fn($ct) => $ct->so_luong * $ct->don_gia) ?? 0;
 
         if ($tongTien <= 0) {
@@ -96,20 +86,29 @@ class CheckoutController extends Controller
         session()->forget(['discount_code', 'discount_amount', 'voucher_id']);
         return back()->with('discount_success', 'Đã hủy mã giảm giá.');
     }
+
     public function paymentForm()
     {
-        $user = Auth::user();
-        $gioHang = GioHang::with('chiTiet.sanPham')->where(function ($q) use ($user) {
-            $q->when($user, fn($q) => $q->where('user_id', $user->id))
-                ->when(!$user, fn($q) => $q->where('session_id', session()->getId()));
-        })->first();
+        $gioHang = $this->layGioHang();
 
         if (!$gioHang || $gioHang->chiTiet->isEmpty()) {
             return redirect()->route('checkout.index')->withErrors(['checkout' => 'Giỏ hàng của bạn đang trống.']);
         }
 
         $tongTien = $gioHang->chiTiet->sum(fn($ct) => $ct->so_luong * $ct->don_gia);
-        $giamGia = session('discount_amount', 0);
+        $giamGia = 0;
+        $voucher = null;
+
+        if (session('discount_code')) {
+            $voucher = MaGiamGia::where('ma_code', session('discount_code'))->first();
+            if ($voucher && $voucher->isValid($tongTien)) {
+                $giamGia = $voucher->getDiscountAmount($tongTien);
+                session(['discount_amount' => $giamGia]);
+            } else {
+                session()->forget(['discount_code', 'discount_amount', 'voucher_id']);
+            }
+        }
+
         $thanhToan = $tongTien - $giamGia;
 
         return view('client.payment', compact('gioHang', 'tongTien', 'giamGia', 'thanhToan'));
@@ -125,27 +124,26 @@ class CheckoutController extends Controller
         ]);
 
         DB::beginTransaction();
+
         try {
-            // Lưu đơn hàng
             $user = Auth::user();
-            $gioHang = GioHang::with('chiTiet')->where('user_id', $user->id)->first();
+            $gioHang = $this->layGioHang();
 
             if (!$gioHang || $gioHang->chiTiet->isEmpty()) {
                 return back()->withErrors(['checkout' => 'Giỏ hàng rỗng!']);
             }
 
-            // Tính toán
             $tongTien = $gioHang->chiTiet->sum(fn($ct) => $ct->so_luong * $ct->don_gia);
             $giamGia = session('discount_amount', 0);
             $thanhToan = $tongTien - $giamGia;
 
-            // TODO: tạo bản ghi trong bảng DonHang & DonHangChiTiet (tùy cấu trúc của bạn)
+            // TODO: Thêm vào bảng đơn hàng tại đây (DonHang, DonHangChiTiet,...)
 
-            // Xóa giỏ hàng
+            // Xoá giỏ hàng
             $gioHang->chiTiet()->delete();
             $gioHang->delete();
 
-            // Xóa mã giảm giá
+            // Xoá session mã giảm giá
             session()->forget(['discount_code', 'discount_amount', 'voucher_id']);
 
             DB::commit();

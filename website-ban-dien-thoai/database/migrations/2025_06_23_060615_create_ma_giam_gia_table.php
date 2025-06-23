@@ -16,6 +16,7 @@ return new class extends Migration {
             $table->enum('loai_giam_gia', ['percentage', 'fixed_amount']);
             $table->decimal('gia_tri_giam_gia', 10, 2);
             $table->decimal('gia_tri_don_hang_toi_thieu', 15, 2)->default(0.00);
+            $table->decimal('gia_tri_don_hang_toi_da', 15, 2)->nullable()->after('gia_tri_don_hang_toi_thieu');
 
             $table->dateTime('ngay_bat_dau');
             $table->dateTime('ngay_ket_thuc');

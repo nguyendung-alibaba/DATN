@@ -5,26 +5,10 @@
             <div class="col-md-6">
                 <div class="footer-info">
                     <span class="text-muted">
-                        © {{ date('Y') }} <strong>Admin Panel</strong>. 
-                        Phiên bản 2.0.1 - Được phát triển với 
-                        <i class="bi bi-heart-fill text-danger"></i> bởi <strong>Your Company</strong>
+                        © {{ date('Y') }} <strong>Fona Panel</strong>.
+                        Phiên bản 2.0.1 - Được phát triển
+                        <i class="bi bi-heart-fill text-danger"></i> bởi <strong>Ndungz development</strong>
                     </span>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="footer-links text-end">
-                    <a href="/admin/help" class="footer-link">
-                        <i class="bi bi-question-circle me-1"></i>Trợ giúp
-                    </a>
-                    <a href="/admin/support" class="footer-link">
-                        <i class="bi bi-headset me-1"></i>Hỗ trợ
-                    </a>
-                    <a href="/admin/docs" class="footer-link">
-                        <i class="bi bi-book me-1"></i>Tài liệu
-                    </a>
-                    <a href="/admin/changelog" class="footer-link">
-                        <i class="bi bi-clock-history me-1"></i>Lịch sử cập nhật
-                    </a>
                 </div>
             </div>
         </div>
