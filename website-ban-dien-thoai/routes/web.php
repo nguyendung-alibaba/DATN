@@ -31,7 +31,7 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('sanpham', SanPhamController::class);
     Route::resource('ma-giam-gia', MaGiamGiaController::class);
     Route::resource('variant', VariantController::class);
-    
+
     Route::get('sanpham/variant-template', [SanPhamController::class, 'variantTemplate'])
         ->name('sanpham.variantTemplate');
 });
@@ -60,11 +60,16 @@ Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.sho
 Route::post('/checkout/apply-discount', [CheckoutController::class, 'applyDiscount'])->name('checkout.applyDiscount');
 Route::post('/checkout/remove-discount', [CheckoutController::class, 'removeDiscount'])->name('checkout.removeDiscount');
 
+// ==================== PAYMENT & VNPAY ====================
 Route::middleware(['auth', 'role:client,admin'])->prefix('client')->group(function () {
     // Trang hiển thị form thanh toán
     Route::get('/thanh-toan', [CheckoutController::class, 'paymentForm'])->name('checkout.payment');
-
     // Xử lý đơn hàng sau khi xác nhận
     Route::post('/thanh-toan', [CheckoutController::class, 'processPayment'])->name('checkout.process');
 });
 
+// Trang thanh toán thành công
+Route::get('/checkout/success/{order?}', [CheckoutController::class, 'paymentSuccess'])->name('checkout.success');
+
+// VNPay routes (không cần middleware vì VNPay sẽ redirect về)
+Route::get('/vnpay/return', [CheckoutController::class, 'vnpayReturn'])->name('vnpay.return');
