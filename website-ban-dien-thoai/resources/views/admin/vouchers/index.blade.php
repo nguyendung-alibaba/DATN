@@ -123,7 +123,7 @@
 </div>
 @endsection
 
-@push('scripts')
+@section('scripts')
 <script>
     // Khởi tạo tooltips của Bootstrap
     var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
@@ -131,4 +131,4 @@
         return new bootstrap.Tooltip(tooltipTriggerEl)
     });
 </script>
-@endpush
+@endsection

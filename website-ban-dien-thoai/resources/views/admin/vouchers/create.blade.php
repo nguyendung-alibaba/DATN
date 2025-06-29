@@ -226,7 +226,7 @@
 </div>
 @endsection
 
-@section('js')
+@section('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const selectElement = document.getElementById('loai_giam_gia');

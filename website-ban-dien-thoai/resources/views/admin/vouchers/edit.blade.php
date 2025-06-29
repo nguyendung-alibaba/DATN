@@ -243,7 +243,7 @@
 </div>
 @endsection
 
-@section('js')
+@section('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const loaiGiamGia = document.getElementById('loai_giam_gia');
