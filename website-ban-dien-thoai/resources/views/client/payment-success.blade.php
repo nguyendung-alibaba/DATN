@@ -32,7 +32,7 @@
             </div>
 
             @if(isset($donHang) && $donHang)
-                <!-- Order Information -->
+                <!--Thông tin đặt hàng -->
                 <div class="row mb-4">
                     <div class="col-md-6 mb-3">
                         <div class="card info-card">
@@ -103,7 +103,7 @@
                     </div>
                 </div>
 
-                <!-- Order Details -->
+                <!-- Chi tiết đặt hàng -->
                 <div class="card order-details-card mb-4">
                     <div class="card-header">
                         <h5 class="mb-0">
@@ -170,7 +170,6 @@
                     <div class="card-footer bg-light">
                         <div class="row">
                             <div class="col-md-6">
-                                <!-- Empty space for balance -->
                             </div>
                             <div class="col-md-6">
                                 <div class="order-summary">
@@ -217,7 +216,6 @@
                 </div>
             @endif
 
-            <!-- Next Steps -->
             <div class="card next-steps-card mb-4">
                 <div class="card-header">
                     <h5 class="mb-0">
