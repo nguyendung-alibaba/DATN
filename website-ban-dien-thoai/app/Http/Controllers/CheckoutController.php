@@ -29,12 +29,11 @@ class CheckoutController extends Controller
         $voucher = $discountCode ? MaGiamGia::where('ma_code', $discountCode)->first() : null;
         $giamGia = 0;
 
-        // Check nếu mã hiện tại không hợp lệ do thay đổi giỏ hàng
         if (!$voucher || !$voucher->isValid($tongTien)) {
             session()->forget(['discount_code', 'discount_amount', 'voucher_id']);
         } else {
             $giamGia = $voucher->getDiscountAmount($tongTien);
-            session(['discount_amount' => $giamGia]); // Cập nhật lại giảm giá
+            session(['discount_amount' => $giamGia]);
         }
 
         $thanhToan = $tongTien - $giamGia;
@@ -137,13 +136,21 @@ class CheckoutController extends Controller
             $giamGia = session('discount_amount', 0);
             $thanhToan = $tongTien - $giamGia;
 
-            // TODO: Thêm vào bảng đơn hàng tại đây (DonHang, DonHangChiTiet,...)
+            // TODO: Lưu vào bảng DonHang và DonHangChiTiet
 
-            // Xoá giỏ hàng
+            // Cập nhật số lượng mã đã dùng
+            if (session('voucher_id')) {
+                $voucher = MaGiamGia::find(session('voucher_id'));
+                if ($voucher) {
+                    $voucher->increment('so_luong_da_dung');
+                }
+            }
+
+            // Xóa giỏ hàng
             $gioHang->chiTiet()->delete();
             $gioHang->delete();
 
-            // Xoá session mã giảm giá
+            // Xóa session mã giảm giá
             session()->forget(['discount_code', 'discount_amount', 'voucher_id']);
 
             DB::commit();

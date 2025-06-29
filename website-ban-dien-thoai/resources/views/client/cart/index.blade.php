@@ -370,9 +370,9 @@
                     </button>
                 </form>
 
-                <a href="{{ route('checkout.show') }}" class="btn btn-success-modern btn-modern">
+                <!-- <a href="{{ route('checkout.show') }}" class="btn btn-success-modern btn-modern">
                     <i class="fas fa-credit-card me-2"></i>Tiến hành thanh toán
-                </a>
+                </a> -->
             </div>
         </div>
 

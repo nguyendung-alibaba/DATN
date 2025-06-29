@@ -56,8 +56,8 @@
                 </div>
                 <div class="col-md-6">
                     <p class="mb-2"><strong>Đơn hàng tối đa:</strong>
-                        @if ($voucher->gia_tri_don_hang_toi_da)
-                            <span class="fw-bold">{{ number_format($voucher->gia_tri_don_hang_toi_da, 0, ',', '.') }}đ</span>
+                        @if ($voucher->gia_tri_giam_toi_da)
+                            <span class="fw-bold">{{ number_format($voucher->gia_tri_giam_toi_da, 0, ',', '.') }}đ</span>
                         @else
                             <span class="text-muted">(Không giới hạn)</span>
                         @endif
