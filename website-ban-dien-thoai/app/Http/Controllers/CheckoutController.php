@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\OrderReceivedMail;
 
 class CheckoutController extends Controller
 {
@@ -19,7 +21,7 @@ class CheckoutController extends Controller
         $user = Auth::user();
         return GioHang::with('chiTiet.sanPham', 'chiTiet.variant.color', 'chiTiet.variant.size')->where(function ($q) use ($user) {
             $q->when($user, fn($q) => $q->where('user_id', $user->id))
-              ->when(!$user, fn($q) => $q->where('session_id', session()->getId()));
+                ->when(!$user, fn($q) => $q->where('session_id', session()->getId()));
         })->first();
     }
 
@@ -194,13 +196,27 @@ class CheckoutController extends Controller
                 return redirect()->route('checkout.success', ['order' => $donHang->ma_don_hang])
                     ->with('success', 'Đặt hàng thành công! Mã đơn hàng: ' . $maDonHang);
             }
-
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withErrors(['checkout' => 'Lỗi khi xử lý đơn hàng: ' . $e->getMessage()]);
         }
     }
 
+    // public function paymentSuccess($orderCode = null)
+    // {
+    //     $donHang = null;
+
+    //     if ($orderCode) {
+    //         $donHang = DonHang::with(['chiTiet.sanPham', 'chiTiet.variant.color', 'chiTiet.variant.size'])
+    //             ->where('ma_don_hang', $orderCode)
+    //             ->first();
+    //     }
+
+    //     return view('client.payment-success', compact('donHang'));
+    // }
+
+
+    // tích hợp gửi mail vào trong paymentSuccess thong báo khi đặt hàng
     public function paymentSuccess($orderCode = null)
     {
         $donHang = null;
@@ -209,10 +225,21 @@ class CheckoutController extends Controller
             $donHang = DonHang::with(['chiTiet.sanPham', 'chiTiet.variant.color', 'chiTiet.variant.size'])
                 ->where('ma_don_hang', $orderCode)
                 ->first();
+
+            // GỬI MAIL Ở ĐÂY
+            if ($donHang && $donHang->email) {
+                try {
+                    Mail::to($donHang->email)->send(new OrderReceivedMail($donHang));
+                } catch (\Exception $e) {
+                    \Log::error('Lỗi gửi mail xác nhận đơn hàng: ' . $e->getMessage());
+                }
+            }
         }
 
         return view('client.payment-success', compact('donHang'));
     }
+
+
 
     protected function createVNPayPayment($donHang)
     {
@@ -358,7 +385,6 @@ class CheckoutController extends Controller
             session()->forget(['discount_code', 'discount_amount', 'voucher_id']);
 
             DB::commit();
-
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
