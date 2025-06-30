@@ -206,8 +206,10 @@
                             <img id="image-preview" src="#" alt="Ảnh xem trước" style="display:none; max-width: 100%; max-height: 200px; border-radius: 5px;">
                         </div>
                     </div>
+                    
                 </div>
-
+                <label>Ảnh phụ:</label>
+                <input type="file" name="extra_images[]" multiple class="form-control" accept="image/*">
                 {{-- TRẠNG THÁI & LƯU --}}
                 <div class="card shadow-sm">
                     <div class="card-header bg-primary text-white">
@@ -252,7 +254,7 @@
 </style>
 @endpush
 
-@section('js')
+@section('scripts')
 <script>
     function previewImage(event) {
         const reader = new FileReader();

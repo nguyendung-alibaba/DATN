@@ -235,6 +235,8 @@
                         </div>
                     </div>
                 </div>
+                    <label>Ảnh phụ:</label>
+                <input type="file" name="extra_images[]" multiple class="form-control" accept="image/*">
 
                 {{-- TRẠNG THÁI & NÚT SUBMIT --}}
                 <div class="card shadow-sm">
@@ -267,7 +269,7 @@
 </div>
 @endsection
 
-@push('styles')
+@section('styles')
 <style>
     .variant-item:last-child { margin-bottom: 0 !important; }
     /* Giúp invalid-feedback hiển thị đúng ngay cả khi input nằm trong group */
@@ -275,9 +277,12 @@
         display: block;
     }
 </style>
-@endpush
+@endsection
 
-@section('js')
+@section('scripts')
+{{-- Thêm các thư viện cần thiết --}}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/js/all.min.js"></script>
 {{-- JavaScript không cần thay đổi --}}
 <script>
     // Hàm xem trước ảnh chính

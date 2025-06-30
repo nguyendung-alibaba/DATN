@@ -17,7 +17,8 @@ class MaGiamGia extends Model
         'loai_giam_gia',
         'gia_tri_giam_gia',
         'gia_tri_don_hang_toi_thieu',
-        'gia_tri_don_hang_toi_da',
+        'gia_tri_giam_toi_da',
+        'gioi_han_giam_co_dinh',
         'ngay_bat_dau',
         'ngay_ket_thuc',
         'so_luong_gioi_han',
@@ -36,10 +37,7 @@ class MaGiamGia extends Model
             && $this->so_luong_da_dung < $this->so_luong_gioi_han
             && $this->ngay_bat_dau <= $now
             && $this->ngay_ket_thuc >= $now
-            && $tongTien >= $this->gia_tri_don_hang_toi_thieu
-            && (
-                is_null($this->gia_tri_don_hang_toi_da) || $tongTien <= $this->gia_tri_don_hang_toi_da
-            );
+            && $tongTien >= $this->gia_tri_don_hang_toi_thieu;
     }
 
     /**
@@ -69,10 +67,6 @@ class MaGiamGia extends Model
             return 'Đơn hàng chưa đủ giá trị tối thiểu để áp dụng mã.';
         }
 
-        if (!is_null($this->gia_tri_don_hang_toi_da) && $tongTien > $this->gia_tri_don_hang_toi_da) {
-            return 'Đơn hàng vượt quá giá trị tối đa cho phép để áp dụng mã.';
-        }
-
         return 'Mã không hợp lệ hoặc không đủ điều kiện.';
     }
 
@@ -82,10 +76,11 @@ class MaGiamGia extends Model
     public function getDiscountAmount($tongTien)
     {
         if ($this->loai_giam_gia === 'percentage') {
-            return round($tongTien * $this->gia_tri_giam_gia / 100);
+            $giam = round($tongTien * $this->gia_tri_giam_gia / 100);
+            return min($giam, $this->gia_tri_giam_toi_da ?? $giam);
         }
 
         // fixed_amount
-        return min($this->gia_tri_giam_gia, $tongTien);
+        return min($this->gia_tri_giam_gia, $this->gioi_han_giam_co_dinh ?? $this->gia_tri_giam_gia, $tongTien);
     }
 }

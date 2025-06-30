@@ -34,12 +34,11 @@ class CheckoutController extends Controller
         $voucher = $discountCode ? MaGiamGia::where('ma_code', $discountCode)->first() : null;
         $giamGia = 0;
 
-        // Check nếu mã hiện tại không hợp lệ do thay đổi giỏ hàng
         if (!$voucher || !$voucher->isValid($tongTien)) {
             session()->forget(['discount_code', 'discount_amount', 'voucher_id']);
         } else {
             $giamGia = $voucher->getDiscountAmount($tongTien);
-            session(['discount_amount' => $giamGia]); // Cập nhật lại giảm giá
+            session(['discount_amount' => $giamGia]);
         }
 
         $thanhToan = $tongTien - $giamGia;
@@ -144,6 +143,7 @@ class CheckoutController extends Controller
             $giamGia = session('discount_amount', 0);
             $thanhToan = $tongTien - $giamGia;
 
+<<<<<<< HEAD
             // Tạo mã đơn hàng unique
             $maDonHang = 'DH' . date('YmdHis') . rand(100, 999);
 
@@ -368,18 +368,30 @@ class CheckoutController extends Controller
             // Cập nhật số lượng đã sử dụng voucher
             if ($donHang->ma_giam_gia) {
                 $voucher = MaGiamGia::where('ma_code', $donHang->ma_giam_gia)->first();
+=======
+            // TODO: Lưu vào bảng DonHang và DonHangChiTiet
+
+            // Cập nhật số lượng mã đã dùng
+            if (session('voucher_id')) {
+                $voucher = MaGiamGia::find(session('voucher_id'));
+>>>>>>> voucher-fix
                 if ($voucher) {
                     $voucher->increment('so_luong_da_dung');
                 }
             }
 
             // Xóa giỏ hàng
+<<<<<<< HEAD
             $user = Auth::user();
             $gioHang = GioHang::where('user_id', $user->id)->first();
             if ($gioHang) {
                 $gioHang->chiTiet()->delete();
                 $gioHang->delete();
             }
+=======
+            $gioHang->chiTiet()->delete();
+            $gioHang->delete();
+>>>>>>> voucher-fix
 
             // Xóa session mã giảm giá
             session()->forget(['discount_code', 'discount_amount', 'voucher_id']);

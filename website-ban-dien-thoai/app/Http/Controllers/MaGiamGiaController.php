@@ -27,7 +27,8 @@ class MaGiamGiaController extends Controller
             'loai_giam_gia' => 'required|in:percentage,fixed_amount',
             'gia_tri_giam_gia' => 'required|numeric|min:0',
             'gia_tri_don_hang_toi_thieu' => 'nullable|numeric|min:0',
-            'gia_tri_don_hang_toi_da' => 'nullable|numeric|min:0',
+            'gia_tri_giam_toi_da' => 'nullable|numeric|min:0',
+            'gioi_han_giam_co_dinh' => 'nullable|numeric|min:0',
             'ngay_bat_dau' => 'required|date',
             'ngay_ket_thuc' => 'required|date|after_or_equal:ngay_bat_dau',
             'so_luong_gioi_han' => 'required|integer|min:1',
@@ -64,7 +65,8 @@ class MaGiamGiaController extends Controller
             'loai_giam_gia' => 'required|in:percentage,fixed_amount',
             'gia_tri_giam_gia' => 'required|numeric|min:0',
             'gia_tri_don_hang_toi_thieu' => 'nullable|numeric|min:0',
-            'gia_tri_don_hang_toi_da' => 'nullable|numeric|min:0',
+            'gia_tri_giam_toi_da' => 'nullable|numeric|min:0',
+            'gioi_han_giam_co_dinh' => 'nullable|numeric|min:0',
             'ngay_bat_dau' => 'required|date',
             'ngay_ket_thuc' => 'required|date|after_or_equal:ngay_bat_dau',
             'so_luong_gioi_han' => 'required|integer|min:1',
@@ -84,4 +86,3 @@ class MaGiamGiaController extends Controller
         return redirect()->route('ma-giam-gia.index')->with('success', 'Xóa mã giảm giá thành công!');
     }
 }
-

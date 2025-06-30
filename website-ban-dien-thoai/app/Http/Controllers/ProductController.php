@@ -1,106 +1,115 @@
-<?php
+<?php 
 
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\SanPham; // Đảm bảo model SanPham được import
-use App\Models\Variant; // Có thể cần nếu bạn muốn thao tác trực tiếp với Variant ở đây, nhưng không bắt buộc cho fix này
-use App\Models\Color;   // Có thể cần
-use App\Models\Size;    // Có thể cần
+use App\Models\SanPham;
+use App\Models\Variant;
+use App\Models\Color;
+use App\Models\Size;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Log;
 
 class ProductController extends Controller
 {
-    // ... (phương thức index giữ nguyên)
     public function index()
     {
-        // Lấy tất cả dữ liệu từ model SanPham
-        $datas = SanPham::all();
+        $datas = SanPham::with('images')->get(); // Load kèm ảnh phụ
         $products = [];
 
-        // Chuyển đổi dữ liệu từ SanPham thành định dạng mà view mong đợi
         foreach ($datas as $data) {
-            // Xác định badge dựa trên logic của bạn (ví dụ: có giá gốc là Sale)
             $badge = null;
             if ($data->gia_goc && $data->gia_goc > $data->gia_ban) {
                 $badge = 'Sale';
             }
-            // Bạn có thể thêm các điều kiện khác cho 'New' hoặc 'Popular' ở đây
-            // Ví dụ: if (now()->diffInDays($data->created_at) < 30) { $badge = 'New'; }
+
+            // Lấy tất cả ảnh (ảnh chính + ảnh phụ)
+            $images = [$data->image]; // Ảnh chính
+            if ($data->images && $data->images->count() > 0) {
+                foreach ($data->images as $img) {
+                    $images[] = $img->image_path;
+                }
+            }
 
             $products[] = [
                 'id' => $data->product_id,
                 'name' => $data->ten_san_pham,
-                'price' => $data->gia_ban, // Giá sau khuyến mãi
-                'original_price' => $data->gia_goc, // Giá gốc
-                'image' => $data->image,
+                'price' => $data->gia_ban,
+                'original_price' => $data->gia_goc,
+                'image' => $data->image, // Ảnh chính
+                'images' => $images, // Tất cả ảnh
                 'slug' => $data->slug,
                 'category_id' => $data->danh_muc_san_pham,
                 'brand_id' => $data->thuongHieu,
-                'rating' => round(rand(35, 50) / 10, 1), // Tạo rating ngẫu nhiên từ 3.5 đến 5.0
-                'reviews' => rand(100, 1000), // Số lượng review ngẫu nhiên
-                // Đặc điểm được hardcode, bạn có thể lấy từ DB nếu có cột 'features'
+                'rating' => round(rand(35, 50) / 10, 1),
+                'reviews' => rand(100, 1000),
                 'features' => ['Màn hình OLED', 'Camera 48MP', 'Thiết kế cao cấp'],
-                'badge' => $badge, // Thêm badge vào dữ liệu sản phẩm
-                'description' => $data->mo_ta_chi_tiet ?? 'Chưa có mô tả chi tiết cho sản phẩm này.', // Giả sử 'mo_ta' là cột mô tả của bạn
-                'price_after_discount' => $data->gia_ban, // Giả sử gia_ban là giá cuối cùng
+                'badge' => $badge,
+                'description' => $data->mo_ta_chi_tiet ?? 'Chưa có mô tả chi tiết cho sản phẩm này.',
+                'price_after_discount' => $data->gia_ban,
                 'discount' => ($data->gia_goc && $data->gia_goc > $data->gia_ban) ? round((($data->gia_goc - $data->gia_ban) / $data->gia_goc) * 100) : 0,
             ];
         }
 
-        // Lấy 4 sản phẩm đầu tiên từ danh sách đã chuyển đổi để làm sản phẩm nổi bật
-        // Bạn có thể thay đổi logic này để lấy sản phẩm nổi bật thực sự từ DB
         $featuredProducts = array_slice($products, 0, 4);
-
-        // Truyền cả sản phẩm nổi bật và tất cả sản phẩm đến view
         return view('client.sanpham.home', compact('products', 'featuredProducts'));
     }
 
-    /**
-     * Hiển thị chi tiết một sản phẩm cụ thể.
-     *
-     * @param  string  $slug
-     * @return \Illuminate\Http\Response
-     */
     public function show($slug)
     {
-        // Lấy sản phẩm chính cùng với các biến thể, màu sắc và kích thước của chúng
-        $sanPham = SanPham::with(['variants.color', 'variants.size'])
+        $sanPham = SanPham::with(['variants.color', 'variants.size', 'images'])
             ->where('slug', $slug)
             ->firstOrFail();
 
-        // Chuyển đổi dữ liệu sản phẩm chính sang định dạng mà view mong đợi
+        // Lấy tất cả ảnh (ảnh chính + ảnh phụ)
+        $images = [$sanPham->image]; // Ảnh chính
+        if ($sanPham->images && $sanPham->images->count() > 0) {
+            foreach ($sanPham->images as $img) {
+                $images[] = $img->image_path;
+            }
+        }
+
         $product = [
             'product_id' => $sanPham->product_id,
             'name' => $sanPham->ten_san_pham,
-            'image' => $sanPham->image,
+            'image' => $sanPham->image, // Ảnh chính
+            'images' => $images, // Tất cả ảnh
             'rating' => round(rand(35, 50) / 10, 1),
             'price_after_discount' => $sanPham->gia_ban,
             'original_price' => $sanPham->gia_goc,
             'discount' => ($sanPham->gia_goc && $sanPham->gia_goc > $sanPham->gia_ban) ? round(abs($sanPham->gia_goc - $sanPham->gia_ban) / $sanPham->gia_goc * 100) : 0,
             'description' => $sanPham->mo_ta_chi_tiet ?? 'Chưa có mô tả chi tiết cho sản phẩm này.',
-            // THAY ĐỔI DÒNG NÀY: Truyền trực tiếp Eloquent Collection của variants
             'variants' => $sanPham->variants,
         ];
 
-        // Lấy các sản phẩm liên quan (cùng danh mục, không phải sản phẩm hiện tại)
-        $relatedProducts = SanPham::where('category_id', $sanPham->danh_muc_san_pham)
+        $relatedProducts = SanPham::with('images')
+            ->where('category_id', $sanPham->danh_muc_san_pham)
             ->where('product_id', '!=', $sanPham->product_id)
             ->limit(4)
             ->get();
 
-        // Chuyển đổi sản phẩm liên quan sang định dạng mong muốn
         $transformedRelatedProducts = [];
         foreach ($relatedProducts as $data) {
             $badge = null;
             if ($data->gia_goc && $data->gia_goc > $data->gia_ban) {
                 $badge = 'Sale';
             }
+
+            // Lấy tất cả ảnh cho sản phẩm liên quan
+            $relatedImages = [$data->image]; // Ảnh chính
+            if ($data->images && $data->images->count() > 0) {
+                foreach ($data->images as $img) {
+                    $relatedImages[] = $img->image_path;
+                }
+            }
+
             $transformedRelatedProducts[] = [
                 'id' => $data->product_id,
                 'name' => $data->ten_san_pham,
                 'price' => $data->gia_ban,
                 'original_price' => $data->gia_goc,
-                'image' => $data->image,
+                'image' => $data->image, // Ảnh chính
+                'images' => $relatedImages, // Tất cả ảnh
                 'slug' => $data->slug,
                 'category_id' => $data->danh_muc_san_pham,
                 'brand_id' => $data->thuongHieu,
@@ -111,7 +120,54 @@ class ProductController extends Controller
             ];
         }
 
-        // Truyền sản phẩm đã được chuyển đổi và các sản phẩm liên quan đến view
         return view('client.sanpham.show', compact('product', 'transformedRelatedProducts'));
+    }
+
+    /**
+     * Thêm sản phẩm vào giỏ hàng với validate chặt chẽ
+     */
+    public function addToCart(Request $request)
+    {
+        $request->validate([
+            'product_id' => ['required', 'exists:san_pham,product_id'],
+            'variant_id' => [
+                'required',
+                Rule::exists('variants', 'id')->where(function ($query) use ($request) {
+                    $query->where('product_id', $request->product_id);
+                }),
+            ],
+            'quantity' => 'required|integer|min:1',
+        ]);
+
+        // Kiểm tra sản phẩm có hoạt động không (nếu có cột trạng thái)
+        $sanPham = SanPham::where('product_id', $request->product_id)->first();
+        if (!$sanPham || $sanPham->trang_thai == 0) {
+            Log::warning('Cố gắng thêm sản phẩm không hợp lệ', ['product_id' => $request->product_id]);
+            return back()->withErrors(['product_id' => 'Sản phẩm đã ngừng kinh doanh.'])->withInput();
+        }
+
+        // Kiểm tra biến thể hợp lệ
+        $variant = Variant::where('id', $request->variant_id)
+            ->where('product_id', $request->product_id)
+            ->first();
+
+        if (!$variant || $variant->trang_thai == 0) {
+            Log::warning('Cố gắng chọn biến thể sai hoặc đã tắt', [
+                'variant_id' => $request->variant_id,
+                'product_id' => $request->product_id,
+            ]);
+            return back()->withErrors(['variant_id' => 'Biến thể không hợp lệ hoặc đã bị tắt.'])->withInput();
+        }
+
+        // Kiểm tra tồn kho
+        if ($variant->so_luong < $request->quantity) {
+            return back()->withErrors(['quantity' => 'Không đủ số lượng tồn kho.'])->withInput();
+        }
+
+        // ✅ Tại đây, bạn có thể thêm sản phẩm vào giỏ (session hoặc DB)
+        // Ví dụ với session:
+        // session()->push('cart', [...]);
+
+        return redirect()->route('cart.index')->with('success', 'Sản phẩm đã được thêm vào giỏ hàng.');
     }
 }
