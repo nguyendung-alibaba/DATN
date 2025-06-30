@@ -76,7 +76,7 @@
                        href="/admin/donhang">
                         <i class="bi bi-cart-check"></i>
                         <span class="nav-text">Đơn hàng</span>
-                        <span class="nav-badge badge bg-danger">12</span>
+                        <span class="nav-badge badge bg-danger">{{ App\Models\DonHang::count() }}</span>
                         <div class="nav-indicator"></div>
                     </a>
                 </li>

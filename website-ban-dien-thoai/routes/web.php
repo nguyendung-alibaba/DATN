@@ -9,6 +9,9 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\MaGiamGiaController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CustomerController;
 
 // ==================== TRANG CHỦ ====================
 Route::get('/',  function () {
@@ -34,6 +37,11 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('sanpham/variant-template', [SanPhamController::class, 'variantTemplate'])
         ->name('sanpham.variantTemplate');
+
+    Route::resource('donhang', OrderController::class);
+    Route::put('donhang/{id}/update-status', [OrderController::class, 'updateStatus'])->name('donhang.updateStatus');
+    Route::resource('danhmuc', CategoryController::class);
+    Route::resource('khachhang', CustomerController::class);
 });
 
 // ==================== CLIENT (auth + role:client) ====================
