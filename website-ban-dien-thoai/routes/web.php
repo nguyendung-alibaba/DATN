@@ -9,9 +9,15 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\MaGiamGiaController;
+<<<<<<< HEAD
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+=======
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CustomerController;
+>>>>>>> 1f7b48e9280c05fa93f454e70e47323c2827fb0e
 
 // ==================== TRANG CHỦ ====================
 Route::get('/',  function () {
@@ -37,6 +43,11 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('sanpham/variant-template', [SanPhamController::class, 'variantTemplate'])
         ->name('sanpham.variantTemplate');
+
+    Route::resource('donhang', OrderController::class);
+    Route::put('donhang/{id}/update-status', [OrderController::class, 'updateStatus'])->name('donhang.updateStatus');
+    Route::resource('danhmuc', CategoryController::class);
+    Route::resource('khachhang', CustomerController::class);
 });
 Route::post('/admin/upload-temp-image', function (Request $request) {
     // THÊM ĐOẠN XÁC THỰC NÀY

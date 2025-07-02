@@ -19,4 +19,11 @@ class DanhMucSanPham extends Model
     {
         return $this->hasMany(SanPham::class, 'category_id');
     }
+
+    public function scopeSearch($query, $search)
+    {
+        if ($search) {
+            return $query->where('ten_danh_muc', 'like', "%$search%");
+        }
+    }
 }
