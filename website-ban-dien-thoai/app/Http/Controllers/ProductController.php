@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 namespace App\Http\Controllers;
 
@@ -36,7 +36,7 @@ class ProductController extends Controller
                 'name' => $data->ten_san_pham,
                 'price' => $data->gia_ban,
                 'original_price' => $data->gia_goc,
-                'image' => $data->image, // Ảnh chính
+                'image' => $data->image, // Ảnh chính 
                 'images' => $images, // Tất cả ảnh
                 'slug' => $data->slug,
                 'category_id' => $data->danh_muc_san_pham,

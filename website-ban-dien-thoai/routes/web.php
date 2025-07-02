@@ -85,6 +85,8 @@ Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
 Route::post('/checkout/apply-discount', [CheckoutController::class, 'applyDiscount'])->name('checkout.applyDiscount');
 Route::post('/checkout/remove-discount', [CheckoutController::class, 'removeDiscount'])->name('checkout.removeDiscount');
+// hiển thị form địa chỉ thanh toán
+Route::get('/get-phuong-xa/{tinhId}', [CheckoutController::class, 'getPhuongXa'])->name('checkout.getPhuongXa');
 
 // ==================== PAYMENT & VNPAY ====================
 Route::middleware(['auth', 'role:client,admin'])->prefix('client')->group(function () {
@@ -93,3 +95,10 @@ Route::middleware(['auth', 'role:client,admin'])->prefix('client')->group(functi
     // Xử lý đơn hàng sau khi xác nhận
     Route::post('/thanh-toan', [CheckoutController::class, 'processPayment'])->name('checkout.process');
 });
+
+
+// Trang thanh toán thành công
+Route::get('/checkout/success/{order?}', [CheckoutController::class, 'paymentSuccess'])->name('checkout.success');
+
+// VNPay routes (không cần middleware vì VNPay sẽ redirect về)
+Route::get('/vnpay/return', [CheckoutController::class, 'vnpayReturn'])->name('vnpay.return');

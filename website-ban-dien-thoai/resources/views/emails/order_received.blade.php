@@ -21,7 +21,7 @@
             @endforeach
         </ul>
         <li><strong>Phương thức thanh toán:</strong> {{ $donHang->phuong_thuc_thanh_toan }}</li>
-        <li><strong>Tổng tiền:</strong> {{ number_format($donHang->tong_tien) }}₫</li>
+        <li><strong>Tổng tiền:</strong> {{ number_format($donHang->thanh_toan) }}₫</li>
     </ul>
 
     <p>Chúng tôi sẽ gọi xác nhận đơn hàng trước khi đóng gói và giao hàng.</p>

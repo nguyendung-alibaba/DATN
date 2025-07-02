@@ -138,6 +138,7 @@
                     </div>
                 </div>
 
+               
                 <div class="col-lg-5 mb-4">
                     <div class="card shipping-payment-card shadow">
                         <div class="card-header bg-success text-white">
@@ -179,13 +180,31 @@
                                         </div>
                                     </div>
 
+                                      {{-- sửa phần địa chỉ tự động hiện tỉnh, phường xã--}}
+                                      <div class="mb-3">
+                                        <label for="tinh" class="form-label fw-semibold">Tỉnh/Thành phố <span class="text-danger">*</span></label>
+                                        <select name="tinh" id="tinh" class="form-select" required>
+                                            <option value="">-- Chọn tỉnh/thành --</option>
+                                            @foreach ($tinhThanhs as $tinh)
+                                                <option value="{{ $tinh->id }}">{{ $tinh->ten_tinh }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    
                                     <div class="mb-3">
-                                        <label for="dia_chi" class="form-label fw-semibold">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+                                        <label for="phuong" class="form-label fw-semibold">Phường/Xã <span class="text-danger">*</span></label>
+                                        <select name="phuong" id="phuong" class="form-select" required>
+                                            <option value="">-- Chọn phường/xã --</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="dia_chi" class="form-label fw-semibold">Địa chỉ cụ thể <span class="text-danger">*</span></label>
                                         <div class="input-group">
                                             <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
-                                            <textarea name="dia_chi" id="dia_chi" rows="3" class="form-control" required placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố">{{ old('dia_chi') }}</textarea>
+                                            <textarea name="dia_chi" id="dia_chi" rows="2" class="form-control" required placeholder="Số nhà, tên đường">{{ old('dia_chi') }}</textarea>
                                         </div>
-                                    </div>
+                                    </div>                                    
                                 </div>
 
                                 <div class="mb-4">
@@ -596,4 +615,26 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+  
+ {{-- sử lý địa chỉ nhận hàng  --}}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $('#tinh').on('change', function () {
+        const tinhId = $(this).val();
+        $('#phuong').html('<option>Đang tải...</option>');
+
+        if (tinhId) {
+            $.get('/get-phuong-xa/' + tinhId, function (data) {
+                let html = '<option value="">-- Chọn phường/xã --</option>';
+                data.forEach(item => {
+                    html += `<option value="${item.id}">${item.ten_phuong_xa}</option>`;
+                });
+                $('#phuong').html(html);
+            });
+        } else {
+            $('#phuong').html('<option value="">-- Chọn phường/xã --</option>');
+        }
+    });
+</script>
+
 @endsection

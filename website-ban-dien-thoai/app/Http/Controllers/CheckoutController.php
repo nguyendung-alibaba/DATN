@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\OrderReceivedMail;
+use App\Models\TinhThanh;
+use App\Models\PhuongXa;
+
 
 class CheckoutController extends Controller
 {
@@ -34,11 +37,12 @@ class CheckoutController extends Controller
         $voucher = $discountCode ? MaGiamGia::where('ma_code', $discountCode)->first() : null;
         $giamGia = 0;
 
+        // Check nếu mã hiện tại không hợp lệ do thay đổi giỏ hàng
         if (!$voucher || !$voucher->isValid($tongTien)) {
             session()->forget(['discount_code', 'discount_amount', 'voucher_id']);
         } else {
             $giamGia = $voucher->getDiscountAmount($tongTien);
-            session(['discount_amount' => $giamGia]);
+            session(['discount_amount' => $giamGia]); // Cập nhật lại giảm giá
         }
 
         $thanhToan = $tongTien - $giamGia;
@@ -91,6 +95,7 @@ class CheckoutController extends Controller
         return back()->with('discount_success', 'Đã hủy mã giảm giá.');
     }
 
+
     public function paymentForm()
     {
         $gioHang = $this->layGioHang();
@@ -115,8 +120,19 @@ class CheckoutController extends Controller
 
         $thanhToan = $tongTien - $giamGia;
 
-        return view('client.payment', compact('gioHang', 'tongTien', 'giamGia', 'thanhToan'));
+        // return view('client.payment', compact('gioHang', 'tongTien', 'giamGia', 'thanhToan'));
+        $tinhThanhs = TinhThanh::all();
+        return view('client.payment', compact('gioHang', 'tongTien', 'giamGia', 'thanhToan', 'tinhThanhs'));
     }
+
+
+    // sử lý địa chỉ nhận hàng
+    public function getPhuongXa($tinhId)
+    {
+        $phuongXas = PhuongXa::where('ma_tinh', $tinhId)->get();
+        return response()->json($phuongXas);
+    }
+
 
     public function processPayment(Request $request)
     {
@@ -127,6 +143,8 @@ class CheckoutController extends Controller
             'so_dien_thoai' => 'required|string|regex:/^[0-9]{10,11}$/',
             'phuong_thuc' => 'required|in:cod,vnpay',
             'ghi_chu' => 'nullable|string|max:500',
+            'tinh' => 'required|exists:tinhthanh,id',
+            'phuong' => 'required|exists:phuong_xa,id',
         ]);
 
         DB::beginTransaction();
@@ -143,7 +161,13 @@ class CheckoutController extends Controller
             $giamGia = session('discount_amount', 0);
             $thanhToan = $tongTien - $giamGia;
 
-<<<<<<< HEAD
+            // Lấy tên tỉnh & xã từ ID
+            $tinh = TinhThanh::find($request->tinh);
+            $phuong = PhuongXa::find($request->phuong);
+
+            // Ghép chuỗi địa chỉ đầy đủ
+            $diaChiDayDu = $request->dia_chi . ', ' . $phuong->ten_phuong_xa . ', ' . $tinh->ten_tinh;
+
             // Tạo mã đơn hàng unique
             $maDonHang = 'DH' . date('YmdHis') . rand(100, 999);
 
@@ -154,7 +178,7 @@ class CheckoutController extends Controller
                 'ten_nguoi_nhan' => $request->ten_nguoi_nhan,
                 'email' => $request->email,
                 'so_dien_thoai' => $request->so_dien_thoai,
-                'dia_chi' => $request->dia_chi,
+                'dia_chi' => $diaChiDayDu, //lưu địa chỉ đầy đủ
                 'ghi_chu' => $request->ghi_chu,
                 'tong_tien' => $tongTien,
                 'giam_gia' => $giamGia,
@@ -226,7 +250,7 @@ class CheckoutController extends Controller
                 ->where('ma_don_hang', $orderCode)
                 ->first();
 
-            // GỬI MAIL Ở ĐÂY
+            // GỬI MAIL 
             if ($donHang && $donHang->email) {
                 try {
                     Mail::to($donHang->email)->send(new OrderReceivedMail($donHang));
@@ -368,30 +392,18 @@ class CheckoutController extends Controller
             // Cập nhật số lượng đã sử dụng voucher
             if ($donHang->ma_giam_gia) {
                 $voucher = MaGiamGia::where('ma_code', $donHang->ma_giam_gia)->first();
-=======
-            // TODO: Lưu vào bảng DonHang và DonHangChiTiet
-
-            // Cập nhật số lượng mã đã dùng
-            if (session('voucher_id')) {
-                $voucher = MaGiamGia::find(session('voucher_id'));
->>>>>>> voucher-fix
                 if ($voucher) {
                     $voucher->increment('so_luong_da_dung');
                 }
             }
 
             // Xóa giỏ hàng
-<<<<<<< HEAD
             $user = Auth::user();
             $gioHang = GioHang::where('user_id', $user->id)->first();
             if ($gioHang) {
                 $gioHang->chiTiet()->delete();
                 $gioHang->delete();
             }
-=======
-            $gioHang->chiTiet()->delete();
-            $gioHang->delete();
->>>>>>> voucher-fix
 
             // Xóa session mã giảm giá
             session()->forget(['discount_code', 'discount_amount', 'voucher_id']);
