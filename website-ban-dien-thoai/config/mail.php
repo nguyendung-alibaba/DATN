@@ -37,17 +37,31 @@ return [
 
     'mailers' => [
 
+        // 'smtp' => [
+        //     'transport' => 'smtp',
+        //     'scheme' => env('MAIL_SCHEME'),
+        //     'url' => env('MAIL_URL'),
+        //     'host' => env('MAIL_HOST', '127.0.0.1'),
+        //     'port' => env('MAIL_PORT', 2525),
+        //     'username' => env('MAIL_USERNAME'),
+        //     'password' => env('MAIL_PASSWORD'),
+        //     'timeout' => null,
+        //     'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        // ],
+
+
+        // sửa lại smtp để kết nối với sendGrid 
         'smtp' => [
             'transport' => 'smtp',
-            'scheme' => env('MAIL_SCHEME'),
-            'url' => env('MAIL_URL'),
-            'host' => env('MAIL_HOST', '127.0.0.1'),
-            'port' => env('MAIL_PORT', 2525),
-            'username' => env('MAIL_USERNAME'),
-            'password' => env('MAIL_PASSWORD'),
+            'host' => env('MAIL_HOST', 'smtp.sendgrid.net'),
+            'port' => env('MAIL_PORT', 587),
+            'encryption' => env('MAIL_ENCRYPTION', 'tls'),
+            'username' => env('MAIL_USERNAME', 'apikey'), // ← SendGrid yêu cầu luôn là 'apikey'
+            'password' => env('MAIL_PASSWORD', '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'),    // ← API key lấy từ SendGrid
             'timeout' => null,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
+
 
         'ses' => [
             'transport' => 'ses',

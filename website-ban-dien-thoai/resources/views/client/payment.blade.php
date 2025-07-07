@@ -29,6 +29,15 @@
                 </div>
             @endif
 
+            {{-- Hiển thị thông báo thành công --}}
+            @if (session('success'))
+                <div class="alert alert-success alert-dismissible fade show custom-alert" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
             <div class="row">
                 <div class="col-lg-7 mb-4">
                     <div class="card order-summary-card shadow-sm">
@@ -45,6 +54,7 @@
                                         <thead class="table-light">
                                             <tr>
                                                 <th class="border-0 ps-4">Sản phẩm</th>
+                                                <th class="border-0 text-center">Biến thể</th>
                                                 <th class="border-0 text-center">Giá</th>
                                                 <th class="border-0 text-center">Số lượng</th>
                                                 <th class="border-0 text-end pe-4">Thành tiền</th>
@@ -54,9 +64,31 @@
                                             @foreach ($gioHang->chiTiet as $ct)
                                                 <tr class="product-row">
                                                     <td class="ps-4 py-3">
-                                                        <div class="product-info">
-                                                            <h6 class="mb-0 fw-semibold">{{ $ct->sanPham->ten_san_pham ?? 'Không xác định' }}</h6>
+                                                        <div class="product-info d-flex align-items-center">
+                                                            @if($ct->sanPham->image)
+                                                                <img src="{{ asset('storage/' . $ct->sanPham->image) }}"
+                                                                     alt="{{ $ct->sanPham->ten_san_pham }}"
+                                                                     class="product-thumb me-3">
+                                                            @endif
+                                                            <div>
+                                                                <h6 class="mb-0 fw-semibold">{{ $ct->sanPham->ten_san_pham ?? 'Không xác định' }}</h6>
+                                                                <small class="text-muted">SKU: #{{ $ct->sanPham->product_id }}</small>
+                                                            </div>
                                                         </div>
+                                                    </td>
+                                                    <td class="text-center py-3">
+                                                        @if($ct->variant)
+                                                            <div class="variant-info">
+                                                                @if($ct->variant->color)
+                                                                    <span class="badge bg-secondary me-1">{{ $ct->variant->color->name }}</span>
+                                                                @endif
+                                                                @if($ct->variant->size)
+                                                                    <span class="badge bg-info">{{ $ct->variant->size->name }}</span>
+                                                                @endif
+                                                            </div>
+                                                        @else
+                                                            <span class="text-muted">Mặc định</span>
+                                                        @endif
                                                     </td>
                                                     <td class="text-center py-3">
                                                         <span class="price-text">{{ number_format($ct->don_gia) }}₫</span>
@@ -93,6 +125,10 @@
                                     <span class="fw-semibold text-danger">-{{ number_format($giamGia) }}₫</span>
                                 </div>
                             @endif
+                            <div class="d-flex justify-content-between align-items-center py-2">
+                                <span class="text-muted">Phí vận chuyển:</span>
+                                <span class="fw-semibold text-success">Miễn phí</span>
+                            </div>
                             <hr class="my-2">
                             <div class="d-flex justify-content-between align-items-center py-2">
                                 <span class="fs-5 fw-bold text-primary">Tổng cộng:</span>
@@ -111,65 +147,130 @@
                             </h5>
                         </div>
                         <div class="card-body">
-                            <form action="{{ route('checkout.process') }}" method="POST">
+                            <form action="{{ route('checkout.process') }}" method="POST" id="paymentForm">
                                 @csrf
-                                <div class="mb-3">
-                                    <label for="ten_nguoi_nhan" class="form-label fw-semibold">Tên người nhận <span class="text-danger">*</span></label>
-                                    <div class="input-group">
-                                        <span class="input-group-text"><i class="fas fa-user"></i></span>
-                                        <input type="text" name="ten_nguoi_nhan" id="ten_nguoi_nhan" class="form-control" required value="{{ old('ten_nguoi_nhan', Auth::user()->name) }}">
-                                    </div>
-                                </div>
 
-                                <div class="mb-3">
-                                    <label for="so_dien_thoai" class="form-label fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
-                                    <div class="input-group">
-                                        <span class="input-group-text"><i class="fas fa-phone"></i></span>
-                                        <input type="tel" name="so_dien_thoai" id="so_dien_thoai" class="form-control" required value="{{ old('so_dien_thoai') }}">
-                                    </div>
-                                </div>
+                                <div class="mb-4">
+                                    <h6 class="fw-bold text-primary mb-3">
+                                        <i class="fas fa-user-circle me-2"></i>Thông tin người nhận
+                                    </h6>
 
-                                <div class="mb-3">
-                                    <label for="dia_chi" class="form-label fw-semibold">Địa chỉ giao hàng <span class="text-danger">*</span></label>
-                                    <div class="input-group">
-                                        <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
-                                        <textarea name="dia_chi" id="dia_chi" rows="3" class="form-control" required placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố">{{ old('dia_chi') }}</textarea>
+                                    <div class="mb-3">
+                                        <label for="ten_nguoi_nhan" class="form-label fw-semibold">Tên người nhận <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                            <input type="text" name="ten_nguoi_nhan" id="ten_nguoi_nhan" class="form-control" required value="{{ old('ten_nguoi_nhan', Auth::user()->name) }}">
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                            <input type="email" name="email" id="email" class="form-control" required value="{{ old('email', Auth::user()->email) }}">
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="so_dien_thoai" class="form-label fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                            <input type="tel" name="so_dien_thoai" id="so_dien_thoai" class="form-control" required value="{{ old('so_dien_thoai') }}" pattern="[0-9]{10,11}" placeholder="0123456789">
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="dia_chi" class="form-label fw-semibold">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                                            <textarea name="dia_chi" id="dia_chi" rows="3" class="form-control" required placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố">{{ old('dia_chi') }}</textarea>
+                                        </div>
                                     </div>
                                 </div>
 
                                 <div class="mb-4">
-                                    <label class="form-label fw-semibold">Phương thức thanh toán <span class="text-danger">*</span></label>
-                                    <div class="form-check payment-option p-3 mb-2 rounded border">
+                                    <h6 class="fw-bold text-primary mb-3">
+                                        <i class="fas fa-credit-card me-2"></i>Phương thức thanh toán
+                                    </h6>
+
+                                    <div class="form-check payment-option p-3 mb-3 rounded border" data-payment="cod">
                                         <input class="form-check-input mt-2" type="radio" name="phuong_thuc" id="cod" value="cod" checked>
-                                        <label class="form-check-label d-flex align-items-center" for="cod">
-                                            <i class="fas fa-truck-loading me-2 fs-5 text-success"></i>
-                                            <div>
+                                        <label class="form-check-label d-flex align-items-center w-100" for="cod">
+                                            <i class="fas fa-truck-loading me-3 fs-4 text-success"></i>
+                                            <div class="flex-grow-1">
                                                 <strong class="d-block">Thanh toán khi nhận hàng (COD)</strong>
-                                                <small class="text-muted">An toàn và tiện lợi.</small>
+                                                <small class="text-muted">Thanh toán bằng tiền mặt khi nhận hàng. An toàn và tiện lợi.</small>
+                                            </div>
+                                            <div class="payment-fee text-end">
+                                                <small class="text-success fw-bold">Miễn phí</small>
                                             </div>
                                         </label>
                                     </div>
-                                    <div class="form-check payment-option p-3 rounded border">
-                                        <input class="form-check-input mt-2" type="radio" name="phuong_thuc" id="bank" value="bank">
-                                        <label class="form-check-label d-flex align-items-center" for="bank">
-                                            <i class="fas fa-university me-2 fs-5 text-info"></i>
-                                            <div>
-                                                <strong class="d-block">Chuyển khoản ngân hàng</strong>
-                                                <small class="text-muted">Chuyển khoản trực tiếp qua ngân hàng.</small>
+
+                                    <div class="form-check payment-option p-3 rounded border" data-payment="vnpay">
+                                        <input class="form-check-input mt-2" type="radio" name="phuong_thuc" id="vnpay" value="vnpay">
+                                        <label class="form-check-label d-flex align-items-center w-100" for="vnpay">
+                                            <div class="vnpay-logo me-3">
+                                                <img src="https://vnpay.vn/s1/statics.vnpay.vn/2023/9/06ncktiwd6dc1694418196384.png"
+                                                     alt="VNPay" class="vnpay-img">
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <strong class="d-block">Thanh toán VNPay</strong>
+                                                <small class="text-muted">Thanh toán online qua VNPay. Hỗ trợ thẻ ATM, Visa, MasterCard, QR Code.</small>
+                                            </div>
+                                            <div class="payment-fee text-end">
+                                                <small class="text-info fw-bold">An toàn</small>
                                             </div>
                                         </label>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="ghi_chu" class="form-label fw-semibold">Ghi chú đơn hàng</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-sticky-note"></i></span>
+                                        <textarea name="ghi_chu" id="ghi_chu" rows="2" class="form-control" placeholder="Ghi chú về đơn hàng, ví dụ: thời gian hay chỉ dẫn địa điểm giao hàng chi tiết hơn.">{{ old('ghi_chu') }}</textarea>
+                                    </div>
+                                </div>
+
+                                <div class="order-summary-mobile d-lg-none mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <span>Tổng cộng:</span>
+                                                <span class="fw-bold text-danger">{{ number_format($thanhToan) }}₫</span>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
                                 <div class="d-grid gap-2">
                                     <button type="submit" class="btn btn-success btn-lg confirm-order-btn">
-                                        <i class="fas fa-check-circle me-2"></i> Xác nhận đặt hàng
+                                        <i class="fas fa-check-circle me-2"></i>
+                                        <span class="btn-text">Xác nhận đặt hàng</span>
+                                        <span class="btn-amount ms-2">({{ number_format($thanhToan) }}₫)</span>
                                     </button>
                                     <a href="{{ route('cart.index') }}" class="btn btn-outline-secondary btn-lg back-to-cart-btn">
                                         <i class="fas fa-arrow-left me-2"></i> Quay lại giỏ hàng
                                     </a>
                                 </div>
                             </form>
+                        </div>
+                    </div>
+
+                    {{-- Thông tin bảo mật --}}
+                    <div class="card mt-3 security-info">
+                        <div class="card-body text-center py-3">
+                            <div class="d-flex justify-content-center align-items-center mb-2">
+                                <i class="fas fa-shield-alt text-success me-2"></i>
+                                <small class="fw-bold text-success">Thanh toán an toàn & bảo mật</small>
+                            </div>
+                            <div class="security-badges">
+                                <i class="fab fa-cc-visa text-primary me-2"></i>
+                                <i class="fab fa-cc-mastercard text-warning me-2"></i>
+                                <i class="fas fa-university text-info me-2"></i>
+                                <i class="fas fa-qrcode text-success"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -180,33 +281,33 @@
 
 <style>
     body {
-        background-color: #f4f7f6; /* Light background for the page */
+        background-color: #f4f7f6;
     }
 
     .checkout-header {
-        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); /* Blue gradient */
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
         padding: 2.5rem;
-        border-radius: 20px; /* More rounded corners */
+        border-radius: 20px;
         color: white;
         margin-bottom: 2.5rem;
-        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2); /* Stronger shadow */
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
     }
 
     .checkout-icon {
-        width: 70px; /* Slightly larger icon */
+        width: 70px;
         height: 70px;
-        background: rgba(255, 255, 255, 0.25); /* More visible background for icon */
+        background: rgba(255, 255, 255, 0.25);
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 2rem; /* Larger icon font size */
+        font-size: 2rem;
         box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
     }
 
     .custom-alert {
         border: none;
-        border-radius: 12px; /* Rounded alert corners */
+        border-radius: 12px;
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
         margin-bottom: 2rem;
     }
@@ -214,37 +315,37 @@
     .order-summary-card,
     .shipping-payment-card {
         border: none;
-        border-radius: 18px; /* Consistent rounded corners for cards */
+        border-radius: 18px;
         overflow: hidden;
         transition: all 0.3s ease;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); /* Subtle shadow for cards */
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
     }
 
     .order-summary-card:hover,
     .shipping-payment-card:hover {
-        transform: translateY(-3px); /* Lift cards on hover */
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); /* Enhanced shadow on hover */
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
     }
 
     .card-header {
-        border-bottom: none; /* Remove default border */
+        border-bottom: none;
         padding: 1.5rem;
         font-size: 1.1rem;
         font-weight: 600;
-        border-top-left-radius: 18px; /* Match card border-radius */
+        border-top-left-radius: 18px;
         border-top-right-radius: 18px;
     }
 
     .order-summary-card .card-header {
-        background: linear-gradient(135deg, #0d6efd 0%, #004085 100%); /* Primary blue gradient */
+        background: linear-gradient(135deg, #0d6efd 0%, #004085 100%);
     }
 
     .shipping-payment-card .card-header {
-        background: linear-gradient(135deg, #198754 0%, #0f5132 100%); /* Success green gradient */
+        background: linear-gradient(135deg, #198754 0%, #0f5132 100%);
     }
 
     .modern-table {
-        font-size: 0.9rem; /* Slightly smaller font for table */
+        font-size: 0.9rem;
     }
 
     .product-row {
@@ -252,31 +353,43 @@
     }
 
     .product-row:hover {
-        background-color: #e9f7ff; /* Light blue on hover */
-        transform: scale(1.01); /* Slight zoom effect */
+        background-color: #e9f7ff;
+        transform: scale(1.01);
+    }
+
+    .product-thumb {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 2px solid #e9ecef;
+    }
+
+    .variant-info .badge {
+        font-size: 0.7rem;
     }
 
     .price-text {
-        color: #495057; /* Darker gray for price */
+        color: #495057;
         font-weight: 500;
     }
 
     .quantity-badge {
-        background: #6c757d; /* Darker gray for quantity */
+        background: #6c757d;
         color: white;
-        padding: 5px 14px; /* Slightly larger padding */
-        border-radius: 25px; /* More pill-shaped */
+        padding: 5px 14px;
+        border-radius: 25px;
         font-size: 0.8rem;
-        font-weight: 700; /* Bolder quantity */
+        font-weight: 700;
     }
 
     .total-price {
-        color: #dc3545; /* Bootstrap danger color for total price */
-        font-size: 1.15rem; /* Slightly larger */
+        color: #dc3545;
+        font-size: 1.15rem;
     }
 
     .card-footer {
-        background-color: #f8f9fa; /* Lighter footer background */
+        background-color: #f8f9fa;
         border-top: 1px solid #e9ecef;
         border-bottom-left-radius: 18px;
         border-bottom-right-radius: 18px;
@@ -285,57 +398,74 @@
 
     .form-label {
         font-size: 0.95rem;
-        color: #343a40; /* Darker label color */
+        color: #343a40;
     }
 
     .input-group-text {
-        background-color: #e9ecef; /* Light gray for input group icon background */
+        background-color: #e9ecef;
         border-right: none;
         color: #495057;
-        border-radius: 0.375rem 0 0 0.375rem; /* Match form control border radius */
+        border-radius: 0.375rem 0 0 0.375rem;
     }
 
     .form-control {
         border-left: none;
-        border-radius: 0 0.375rem 0.375rem 0; /* Match input group */
+        border-radius: 0 0.375rem 0.375rem 0;
     }
 
     .form-control:focus {
-        border-color: #86b7fe; /* Bootstrap primary focus color */
+        border-color: #86b7fe;
         box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
     }
 
     .payment-option {
         cursor: pointer;
-        transition: all 0.2s ease;
-        border-color: #dee2e6 !important; /* Default border color */
+        transition: all 0.3s ease;
+        border: 2px solid #dee2e6 !important;
+        position: relative;
     }
 
     .payment-option:hover {
-        background-color: #f0f3f5; /* Light hover effect */
+        background-color: #f8f9fa;
+        border-color: #adb5bd !important;
     }
 
-    .payment-option .form-check-input:checked + .form-check-label .text-success {
-        color: #198754 !important; /* Ensure green color for checked COD */
-    }
-    .payment-option .form-check-input:checked + .form-check-label .text-info {
-        color: #0dcaf0 !important; /* Ensure info color for checked Bank */
+    .payment-option.selected {
+        border-color: #0d6efd !important;
+        background-color: #f0f7ff;
     }
 
-    .payment-option .form-check-input:checked {
-        border-color: #0d6efd; /* Primary border for checked radio */
-        background-color: #0d6efd; /* Primary background for checked radio */
+    .vnpay-logo {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+
+    .vnpay-img {
+        width: 40px;
+        height: auto;
+    }
+
+    .payment-fee {
+        min-width: 60px;
     }
 
     .confirm-order-btn {
-        background: linear-gradient(135deg, #28a745 0%, #17a2b8 100%); /* Green to teal gradient */
+        background: linear-gradient(135deg, #28a745 0%, #17a2b8 100%);
         border: none;
-        padding: 0.8rem 1.8rem;
+        padding: 1rem 2rem;
         font-size: 1.1rem;
         font-weight: 700;
-        border-radius: 10px;
+        border-radius: 12px;
         transition: all 0.3s ease;
         box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        position: relative;
+        overflow: hidden;
     }
 
     .confirm-order-btn:hover {
@@ -344,12 +474,16 @@
         background: linear-gradient(135deg, #17a2b8 0%, #28a745 100%);
     }
 
+    .confirm-order-btn:active {
+        transform: translateY(-1px);
+    }
+
     .back-to-cart-btn {
         border: 2px solid #6c757d;
         color: #6c757d;
         font-weight: 600;
-        border-radius: 10px;
-        padding: 0.8rem 1.8rem;
+        border-radius: 12px;
+        padding: 1rem 2rem;
         transition: all 0.3s ease;
     }
 
@@ -360,6 +494,21 @@
         box-shadow: 0 2px 8px rgba(108, 117, 125, 0.2);
     }
 
+    .security-info {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .security-badges i {
+        font-size: 1.2rem;
+    }
+
+    .order-summary-mobile {
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
     @media (max-width: 991.98px) {
         .checkout-header {
             text-align: center;
@@ -367,6 +516,10 @@
         }
         .checkout-icon {
             margin: 0 auto 1rem;
+        }
+        .product-thumb {
+            width: 40px;
+            height: 40px;
         }
     }
 
@@ -392,8 +545,55 @@
         .confirm-order-btn,
         .back-to-cart-btn {
             font-size: 0.95rem;
-            padding: 0.6rem 1.2rem;
+            padding: 0.8rem 1.5rem;
+        }
+        .payment-option {
+            padding: 1rem !important;
+        }
+        .vnpay-logo {
+            width: 40px;
+            height: 40px;
+        }
+        .vnpay-img {
+            width: 30px;
         }
     }
 </style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const paymentOptions = document.querySelectorAll('.payment-option');
+    const confirmBtn = document.querySelector('.confirm-order-btn .btn-text');
+
+    paymentOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            paymentOptions.forEach(opt => opt.classList.remove('selected'));
+            this.classList.add('selected');
+            const paymentMethod = this.dataset.payment;
+            if (paymentMethod === 'vnpay') {
+                confirmBtn.textContent = 'Thanh toán VNPay';
+            } else {
+                confirmBtn.textContent = 'Xác nhận đặt hàng';
+            }
+        });
+    });
+
+    const checkedOption = document.querySelector('input[name="phuong_thuc"]:checked');
+    if (checkedOption) {
+        const parentOption = checkedOption.closest('.payment-option');
+        parentOption.classList.add('selected');
+    }
+
+    const form = document.getElementById('paymentForm');
+    form.addEventListener('submit', function(e) {
+        const phone = document.getElementById('so_dien_thoai').value;
+        const phoneRegex = /^[0-9]{10,11}$/;
+        if (!phoneRegex.test(phone)) {
+            e.preventDefault();
+            alert('Số điện thoại không hợp lệ. Vui lòng nhập 10-11 chữ số.');
+            return false;
+        }
+    });
+});
+</script>
 @endsection

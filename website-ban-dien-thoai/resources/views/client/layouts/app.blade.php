@@ -416,6 +416,7 @@
                         <a class="nav-link" href="#contact">Liên hệ</a>
                     </li>
                 </ul>
+                <li><a href="{{ route('client.donhang.index') }}">Đơn hàng của tôi</a></li>
                 <div class="d-flex ms-lg-3">
                     <button class="btn btn-outline-secondary me-2" type="button" data-bs-toggle="modal"
                         data-bs-target="#authModal">

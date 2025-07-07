@@ -35,6 +35,37 @@ class MaGiamGiaController extends Controller
             'trang_thai' => 'required|in:active,inactive',
         ]);
 
+        // ✅ Kiểm tra logic giảm cố định
+        if ($validated['loai_giam_gia'] === 'fixed_amount') {
+            if (empty($validated['gioi_han_giam_co_dinh'])) {
+                return back()->withErrors([
+                    'gioi_han_giam_co_dinh' => 'Vui lòng nhập giới hạn giảm cố định khi chọn giảm cố định.'
+                ])->withInput();
+            }
+
+            if ($validated['gia_tri_giam_gia'] > $validated['gioi_han_giam_co_dinh']) {
+                return back()->withErrors([
+                    'gia_tri_giam_gia' => 'Giá trị giảm không được lớn hơn giới hạn giảm cố định.'
+                ])->withInput();
+            }
+        }
+
+        // ✅ Kiểm tra logic giữa giá trị giảm và đơn hàng tối thiểu
+        if (!empty($validated['gia_tri_don_hang_toi_thieu'])) {
+            if ($validated['gia_tri_giam_gia'] > $validated['gia_tri_don_hang_toi_thieu']) {
+                return back()->withErrors([
+                    'gia_tri_giam_gia' => 'Giá trị giảm không được lớn hơn giá trị đơn hàng tối thiểu.'
+                ])->withInput();
+            }
+
+            $minRequiredDiscount = $validated['gia_tri_don_hang_toi_thieu'] * 0.05;
+            if ($validated['gia_tri_giam_gia'] < $minRequiredDiscount) {
+                return back()->withErrors([
+                    'gia_tri_giam_gia' => 'Giá trị giảm nên lớn hơn tối thiểu 5% của đơn hàng tối thiểu (' . number_format($minRequiredDiscount, 0) . 'đ).'
+                ])->withInput();
+            }
+        }
+
         $validated['so_luong_da_dung'] = 0;
 
         MaGiamGia::create($validated);
@@ -72,6 +103,37 @@ class MaGiamGiaController extends Controller
             'so_luong_gioi_han' => 'required|integer|min:1',
             'trang_thai' => 'required|in:active,inactive',
         ]);
+
+        // ✅ Kiểm tra logic giảm cố định
+        if ($validated['loai_giam_gia'] === 'fixed_amount') {
+            if (empty($validated['gioi_han_giam_co_dinh'])) {
+                return back()->withErrors([
+                    'gioi_han_giam_co_dinh' => 'Vui lòng nhập giới hạn giảm cố định khi chọn giảm cố định.'
+                ])->withInput();
+            }
+
+            if ($validated['gia_tri_giam_gia'] > $validated['gioi_han_giam_co_dinh']) {
+                return back()->withErrors([
+                    'gia_tri_giam_gia' => 'Giá trị giảm không được lớn hơn giới hạn giảm cố định.'
+                ])->withInput();
+            }
+        }
+
+        // ✅ Kiểm tra logic giữa giá trị giảm và đơn hàng tối thiểu
+        if (!empty($validated['gia_tri_don_hang_toi_thieu'])) {
+            if ($validated['gia_tri_giam_gia'] > $validated['gia_tri_don_hang_toi_thieu']) {
+                return back()->withErrors([
+                    'gia_tri_giam_gia' => 'Giá trị giảm không được lớn hơn giá trị đơn hàng tối thiểu.'
+                ])->withInput();
+            }
+
+            $minRequiredDiscount = $validated['gia_tri_don_hang_toi_thieu'] * 0.05;
+            if ($validated['gia_tri_giam_gia'] < $minRequiredDiscount) {
+                return back()->withErrors([
+                    'gia_tri_giam_gia' => 'Giá trị giảm nên lớn hơn tối thiểu 5% của đơn hàng tối thiểu (' . number_format($minRequiredDiscount, 0) . 'đ).'
+                ])->withInput();
+            }
+        }
 
         $voucher->update($validated);
 
