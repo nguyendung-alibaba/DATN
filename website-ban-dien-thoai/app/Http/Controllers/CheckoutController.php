@@ -8,6 +8,9 @@ use App\Models\GioHang;
 use App\Models\DonHang;
 use App\Models\DonHangChiTiet;
 use Illuminate\Support\Facades\Auth;
+use App\Models\PhuongXa;
+use App\Models\TinhThanh;
+use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -16,7 +19,7 @@ use App\Mail\OrderReceivedMail;
 
 class CheckoutController extends Controller
 {
-    protected function layGioHang()
+protected function layGioHang()
     {
         $user = Auth::user();
         return GioHang::with('chiTiet.sanPham', 'chiTiet.variant.color', 'chiTiet.variant.size')->where(function ($q) use ($user) {
@@ -94,6 +97,8 @@ class CheckoutController extends Controller
     public function paymentForm()
     {
         $gioHang = $this->layGioHang();
+        $dsTinhThanh = \App\Models\TinhThanh::all();
+
 
         if (!$gioHang || $gioHang->chiTiet->isEmpty()) {
             return redirect()->route('checkout.show')->withErrors(['checkout' => 'Giỏ hàng của bạn đang trống.']);
@@ -115,14 +120,16 @@ class CheckoutController extends Controller
 
         $thanhToan = $tongTien - $giamGia;
 
-        return view('client.payment', compact('gioHang', 'tongTien', 'giamGia', 'thanhToan'));
+        return view('client.payment', compact('gioHang', 'tongTien', 'giamGia', 'thanhToan', 'dsTinhThanh'));
     }
+
     public function processPayment(Request $request)
     {
         $request->validate([
             'ten_nguoi_nhan' => 'required|string|max:255',
             'email' => 'required|email|max:255',
-            'dia_chi' => 'required|string',
+            'so_nha' => 'required|string|max:255',
+            'phuong_xa_id' => 'required|exists:phuong_xa,id',
             'so_dien_thoai' => 'required|string|regex:/^[0-9]{10,11}$/',
             'phuong_thuc' => 'required|in:cod,vnpay',
             'ghi_chu' => 'nullable|string|max:500',
@@ -142,6 +149,13 @@ class CheckoutController extends Controller
             $giamGia = session('discount_amount', 0);
             $thanhToan = $tongTien - $giamGia;
 
+            // Gộp địa chỉ đầy đủ
+            $xa = PhuongXa::with('tinhThanh')->find($request->phuong_xa_id);
+            if (!$xa) {
+                return back()->withErrors(['phuong_xa_id' => 'Không tìm thấy phường/xã.']);
+            }
+            $diaChi = $request->so_nha . ', ' . $xa->ten_phuong_xa . ', ' . $xa->tinhThanh->ten_tinh;
+
             // Tạo mã đơn hàng
             $maDonHang = 'DH' . date('YmdHis') . rand(100, 999);
 
@@ -152,7 +166,7 @@ class CheckoutController extends Controller
                 'ten_nguoi_nhan' => $request->ten_nguoi_nhan,
                 'email' => $request->email,
                 'so_dien_thoai' => $request->so_dien_thoai,
-                'dia_chi' => $request->dia_chi,
+                'dia_chi' => $diaChi,
                 'ghi_chu' => $request->ghi_chu,
                 'tong_tien' => $tongTien,
                 'giam_gia' => $giamGia,
@@ -161,9 +175,10 @@ class CheckoutController extends Controller
                 'trang_thai' => 'pending',
                 'ma_giam_gia' => session('discount_code'),
                 'ngay_dat' => now(),
+                'phuong_xa_id' => $xa->id,
+                'tinh_id' => $xa->tinhThanh->id,
             ]);
 
-            // Thêm chi tiết đơn hàng
             foreach ($gioHang->chiTiet as $ct) {
                 DonHangChiTiet::create([
                     'don_hang_id' => $donHang->id,
@@ -177,15 +192,12 @@ class CheckoutController extends Controller
             }
 
             if ($request->phuong_thuc === 'vnpay') {
-                // Đơn VNPay, chờ xác nhận
                 session(['pending_order_id' => $donHang->id]);
                 DB::commit();
                 return $this->createVNPayPayment($donHang);
             } else {
-                // Đơn COD, xử lý xong ngay
                 $this->xoaGioHangSauDatHang();
                 DB::commit();
-
                 return redirect()->route('checkout.success', ['order' => $donHang->ma_don_hang])
                     ->with('success', 'Đặt hàng thành công! Mã đơn hàng: ' . $maDonHang);
             }
@@ -194,6 +206,7 @@ class CheckoutController extends Controller
             return back()->withErrors(['checkout' => 'Lỗi khi xử lý đơn hàng: ' . $e->getMessage()]);
         }
     }
+
 
 
     // public function paymentSuccess($orderCode = null)
@@ -229,6 +242,7 @@ class CheckoutController extends Controller
     public function paymentSuccess($orderCode = null)
     {
         $donHang = null;
+        $dsTinhThanh = \App\Models\TinhThanh::all();
 
         if ($orderCode) {
             $donHang = DonHang::with(['chiTiet.sanPham', 'chiTiet.variant.color', 'chiTiet.variant.size'])
@@ -245,7 +259,7 @@ class CheckoutController extends Controller
             }
         }
 
-        return view('client.payment-success', compact('donHang'));
+        return view('client.payment-success', compact('donHang', 'dsTinhThanh'));
     }
 
 
