@@ -1,0 +1,281 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\DonHang;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class DonHangController extends Controller
+{
+    // ===================== ADMIN =====================
+
+    public function index(Request $request)
+    {
+        $query = DonHang::query();
+
+        if ($request->filled('trang_thai')) {
+            $query->where('trang_thai', $request->trang_thai);
+        }
+
+        $donHangs = $query->latest()->paginate(20);
+        return view('admin.donhang.index', compact('donHangs'));
+    }
+
+    public function show($id)
+    {
+        $donHang = DonHang::with('chiTiet', 'user')->findOrFail($id);
+        return view('admin.donhang.show', compact('donHang'));
+    }
+
+    public function xacNhan($id)
+    {
+        $donHang = DonHang::findOrFail($id);
+
+        if ($donHang->trang_thai !== 'pending') {
+            return back()->with('error', 'Không thể xác nhận đơn hàng này.');
+        }
+
+        $donHang->update([
+            'trang_thai' => 'confirmed',
+            'ngay_xac_nhan' => now(),
+        ]);
+
+        return back()->with('success', 'Đã xác nhận đơn hàng.');
+    }
+
+    public function giaoHang($id)
+    {
+        $donHang = DonHang::findOrFail($id);
+
+        if ($donHang->trang_thai !== 'confirmed') {
+            return back()->with('error', 'Chỉ có thể giao hàng với đơn đã xác nhận.');
+        }
+
+        $donHang->update([
+            'trang_thai' => 'shipping',
+            'ngay_giao_hang' => now(),
+        ]);
+
+        return back()->with('success', 'Đơn hàng đang được giao.');
+    }
+
+    public function hoanThanh($id)
+    {
+        $donHang = DonHang::findOrFail($id);
+
+        if ($donHang->trang_thai !== 'shipping') {
+            return back()->with('error', 'Chỉ có thể hoàn thành đơn đang giao.');
+        }
+
+        $donHang->update([
+            'trang_thai' => 'completed',
+            'ngay_hoan_thanh' => now(),
+        ]);
+
+        return back()->with('success', 'Đơn hàng đã hoàn thành.');
+    }
+
+    public function traHang($id)
+    {
+        $donHang = DonHang::findOrFail($id);
+
+        if ($donHang->trang_thai !== 'shipping') {
+            return back()->with('error', 'Chỉ xử lý trả hàng khi đơn đang giao.');
+        }
+
+        $donHang->so_lan_giao_that_bai += 1;
+
+        if ($donHang->so_lan_giao_that_bai >= 2) {
+            $donHang->trang_thai = 'returned';
+        } else {
+            $donHang->trang_thai = 'confirmed';
+        }
+
+        $donHang->save();
+
+        return back()->with('success', 'Xử lý trạng thái giao hàng thất bại thành công.');
+    }
+
+    public function huyDon($id)
+    {
+        $donHang = DonHang::findOrFail($id);
+
+        if (!in_array($donHang->trang_thai, ['pending', 'confirmed'])) {
+            return back()->with('error', 'Không thể hủy đơn hàng ở trạng thái hiện tại.');
+        }
+
+        $donHang->update(['trang_thai' => 'cancelled']);
+
+        return back()->with('success', 'Đã hủy đơn hàng.');
+    }
+
+    public function nhanVeKho($id)
+    {
+        $donHang = DonHang::findOrFail($id);
+
+        if ($donHang->trang_thai !== 'failed') {
+            return back()->with('error', 'Chỉ có thể nhận về kho khi đơn ở trạng thái giao hàng thất bại.');
+        }
+
+        $donHang->update([
+            'trang_thai' => 'failed_returned',
+            'updated_at' => now(),
+        ]);
+
+        return back()->with('success', 'Đơn hàng đã được chuyển về kho.');
+    }
+
+    public function destroy($id)
+    {
+        $donHang = DonHang::findOrFail($id);
+        $donHang->delete();
+
+        return redirect()->route('don-hang.index')->with('success', 'Đã xóa đơn hàng.');
+    }
+
+    public function giaoThatBai($id)
+    {
+        $donHang = DonHang::findOrFail($id);
+
+        if ($donHang->trang_thai !== 'shipping') {
+            return back()->with('error', 'Chỉ có thể đánh dấu thất bại khi đang giao hàng.');
+        }
+
+        $soLan = $donHang->so_lan_giao_that_bai + 1;
+
+        if ($soLan >= 2) {
+            $donHang->update([
+                'trang_thai' => 'returned',
+                'so_lan_giao_that_bai' => $soLan,
+            ]);
+            return back()->with('error', 'Đã quá 2 lần giao thất bại. Đơn hàng đã chuyển về kho.');
+        }
+
+        $donHang->update([
+            'so_lan_giao_that_bai' => $soLan,
+        ]);
+
+        return back()->with('error', 'Đã ghi nhận giao hàng thất bại lần ' . $soLan);
+    }
+
+    // ===================== CLIENT =====================
+
+    public function clientIndex()
+    {
+        $donHangs = DonHang::where('user_id', Auth::id())->latest()->paginate(10);
+        return view('client.donhang.index', compact('donHangs'));
+    }
+
+    public function clientShow($id)
+    {
+        $donHang = DonHang::where('user_id', Auth::id())
+            ->with([
+                'chiTiet.variant.color',
+                'chiTiet.variant.size'
+            ])
+            ->findOrFail($id);
+
+        return view('client.donhang.show', compact('donHang'));
+    }
+
+    public function hoanThanhClient($id)
+    {
+        $donHang = DonHang::where('user_id', Auth::id())
+            ->where('trang_thai', 'shipping')
+            ->findOrFail($id);
+
+        $donHang->update([
+            'trang_thai' => 'completed',
+            'ngay_hoan_thanh' => now(),
+        ]);
+
+        return back()->with('success', 'Đã xác nhận đã nhận hàng.');
+    }
+
+    public function huyClient($id)
+    {
+        $donHang = DonHang::where('user_id', Auth::id())->findOrFail($id);
+
+        if ($donHang->trang_thai !== 'pending') {
+            return back()->with('error', 'Chỉ có thể hủy đơn hàng đang chờ xác nhận.');
+        }
+
+        $donHang->update(['trang_thai' => 'cancelled']);
+
+        return back()->with('success', 'Đơn hàng đã được hủy.');
+    }
+
+    public function khieuNaiTraHangClient($id, Request $request)
+    {
+        $donHang = DonHang::where('user_id', Auth::id())
+            ->where('trang_thai', 'shipping')
+            ->findOrFail($id);
+
+        $donHang->update([
+            'trang_thai' => 'complaint',
+            'ly_do_khieu_nai' => $request->ly_do ?? 'Không rõ',
+            'ngay_khieu_nai' => now(),
+        ]);
+
+        return back()->with('success', 'Đã ghi nhận khiếu nại. Bộ phận hỗ trợ sẽ xử lý sớm nhất.');
+    }
+
+    public function hoanTien($id, Request $request)
+    {
+        $donHang = DonHang::findOrFail($id);
+
+        if ($donHang->trang_thai !== 'complaint') {
+            return back()->with('error', 'Đơn hàng không ở trạng thái khiếu nại.');
+        }
+
+        $donHang->update([
+            'trang_thai' => 'refunded',
+            'ngay_hoan_tien' => now(),
+            'phuong_thuc_hoan' => $request->phuong_thuc,
+            'stk_nguoi_nhan' => $request->stk,
+        ]);
+
+        return back()->with('success', 'Đã xử lý hoàn tiền cho khách.');
+    }
+
+    public function xacNhanHoanThanh($id)
+    {
+        $donHang = DonHang::findOrFail($id);
+        if ($donHang->trang_thai === 'shipping') {
+            $donHang->update([
+                'trang_thai' => 'completed',
+                'ngay_hoan_thanh' => now(),
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Xác nhận hoàn thành thành công!');
+    }
+
+    public function formKhieuNai($id)
+    {
+        $donHang = DonHang::findOrFail($id);
+        return view('client.donhang.khieunai', compact('donHang'));
+    }
+
+    public function submitKhieuNai(Request $request, $id)
+    {
+        $request->validate([
+            'ly_do_khieu_nai' => 'required|string|max:255',
+            'phuong_thuc_hoan' => 'nullable|string|max:50',
+            'stk_nguoi_nhan' => 'nullable|string|max:50',
+        ]);
+
+        $donHang = DonHang::findOrFail($id);
+        $donHang->update([
+            'trang_thai' => 'failed',
+            'ly_do_khieu_nai' => $request->ly_do_khieu_nai,
+            'ngay_khieu_nai' => now(),
+            'phuong_thuc_hoan' => $request->phuong_thuc_hoan,
+            'stk_nguoi_nhan' => $request->stk_nguoi_nhan,
+            'ngay_hoan_tien' => now(),
+        ]);
+
+        return redirect()->route('client.donhang.show', $id)->with('success', 'Khiếu nại đã được gửi.');
+    }
+}
