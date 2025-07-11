@@ -163,11 +163,23 @@ class DonHangController extends Controller
 
     // ===================== CLIENT =====================
 
-    public function clientIndex()
-    {
-        $donHangs = DonHang::where('user_id', Auth::id())->latest()->paginate(10);
-        return view('client.donhang.index', compact('donHangs'));
+    // public function clientIndex()
+    // {
+    //     $donHangs = DonHang::where('user_id', Auth::id())->latest()->paginate(10);
+    //     return view('client.donhang.index', compact('donHangs'));
+    // }
+    public function clientIndex(Request $request)
+{
+    $query = DonHang::where('user_id', Auth::id());
+
+    if ($request->filled('trang_thai')) {
+        $query->where('trang_thai', $request->trang_thai);
     }
+
+    $donHangs = $query->latest()->paginate(10);
+
+    return view('client.donhang.index', compact('donHangs'));
+}
 
     public function clientShow($id)
     {
@@ -275,4 +287,5 @@ class DonHangController extends Controller
 
         return redirect()->route('client.donhang.show', $id)->with('success', 'Khiếu nại đã được gửi.');
     }
+    
 }
