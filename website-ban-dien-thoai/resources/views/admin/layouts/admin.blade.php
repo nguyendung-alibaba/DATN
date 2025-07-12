@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Trang quản trị')</title>
-    
+
     <!-- CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-    
+
     <style>
         :root {
             --primary-color: #6366f1;
@@ -63,8 +64,13 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         /* Sidebar Styles */
@@ -104,8 +110,8 @@
             padding: 0 1rem !important;
         }
 
-        .sidebar.collapsed ~ .admin-wrapper .admin-navbar,
-        .sidebar.collapsed ~ .admin-wrapper .navbar-top {
+        .sidebar.collapsed~.admin-wrapper .admin-navbar,
+        .sidebar.collapsed~.admin-wrapper .navbar-top {
             left: 70px !important;
         }
 
@@ -206,21 +212,21 @@
             .sidebar {
                 width: 70px !important;
             }
-            
+
             .main-content {
                 margin-left: 70px !important;
                 width: calc(100% - 70px) !important;
             }
-            
+
             .admin-navbar,
             .navbar-top {
                 left: 70px !important;
             }
-            
+
             .content-area {
                 padding: 1rem !important;
             }
-            
+
             .page-header {
                 padding: 1.5rem;
             }
@@ -231,17 +237,17 @@
                 width: 0 !important;
                 transform: translateX(-100%) !important;
             }
-            
+
             .sidebar.show {
                 width: var(--sidebar-width) !important;
                 transform: translateX(0) !important;
             }
-            
+
             .main-content {
                 margin-left: 0 !important;
                 width: 100% !important;
             }
-            
+
             .admin-navbar,
             .navbar-top {
                 left: 0 !important;
@@ -254,8 +260,15 @@
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         /* Custom Scrollbar */
@@ -292,7 +305,7 @@
             display: block;
         }
     </style>
-    
+
     @yield('css')
 </head>
 
@@ -320,33 +333,33 @@
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
                         @foreach($breadcrumbs as $breadcrumb)
-                            @if($loop->last)
-                                <li class="breadcrumb-item active" aria-current="page">{{ $breadcrumb['title'] }}</li>
-                            @else
-                                <li class="breadcrumb-item">
-                                    <a href="{{ $breadcrumb['url'] }}">{{ $breadcrumb['title'] }}</a>
-                                </li>
-                            @endif
+                        @if($loop->last)
+                        <li class="breadcrumb-item active" aria-current="page">{{ $breadcrumb['title'] }}</li>
+                        @else
+                        <li class="breadcrumb-item">
+                            <a href="{{ $breadcrumb['url'] }}">{{ $breadcrumb['title'] }}</a>
+                        </li>
+                        @endif
                         @endforeach
                     </ol>
                 </nav>
             </div>
             @endif
-            
+
             <!-- Content Area -->
             <div class="content-area">
                 <!-- Page Header -->
                 @if(isset($pageTitle) || isset($pageSubtitle))
                 <div class="page-header fade-in">
                     @if(isset($pageTitle))
-                        <h1 class="page-title">{{ $pageTitle }}</h1>
+                    <h1 class="page-title">{{ $pageTitle }}</h1>
                     @endif
                     @if(isset($pageSubtitle))
-                        <p class="page-subtitle">{{ $pageSubtitle }}</p>
+                    <p class="page-subtitle">{{ $pageSubtitle }}</p>
                     @endif
                 </div>
                 @endif
-                
+
                 <!-- Main Content -->
                 <div class="fade-in">
                     @yield('content')
@@ -359,7 +372,9 @@
     @include('admin.partials.footer')
 
     <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script> -->
+    <!-- Bootstrap JS + Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script>
@@ -376,12 +391,12 @@
             const sidebar = document.querySelector('.sidebar');
             const mainContent = document.querySelector('.main-content');
             const overlay = document.getElementById('sidebarOverlay');
-            
+
             if (!sidebar || !mainContent) {
                 console.warn('Sidebar or main content not found');
                 return;
             }
-            
+
             // For mobile
             if (window.innerWidth <= 576) {
                 sidebar.classList.toggle('show');
@@ -408,7 +423,7 @@
             // Active link highlighting
             const currentPath = window.location.pathname;
             const sidebarLinks = document.querySelectorAll('.sidebar-nav .nav-link');
-            
+
             sidebarLinks.forEach(link => {
                 if (link && link.getAttribute('href') === currentPath) {
                     link.classList.add('active');
@@ -417,7 +432,7 @@
 
             // Smooth scrolling
             document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-                anchor.addEventListener('click', function (e) {
+                anchor.addEventListener('click', function(e) {
                     e.preventDefault();
                     const target = document.querySelector(this.getAttribute('href'));
                     if (target) {
@@ -435,7 +450,7 @@
             const sidebar = document.querySelector('.sidebar');
             const mainContent = document.querySelector('.main-content');
             const overlay = document.getElementById('sidebarOverlay');
-            
+
             if (window.innerWidth > 576) {
                 if (sidebar) {
                     sidebar.classList.remove('show');
@@ -468,5 +483,8 @@
         window.showToast = showToast;
     </script>
     @yield('scripts')
+    @yield('modals')
+
 </body>
+
 </html>

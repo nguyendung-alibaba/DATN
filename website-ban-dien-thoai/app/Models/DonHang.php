@@ -199,4 +199,11 @@ class DonHang extends Model
     {
         return $this->trang_thai === 'failed' && $this->so_lan_giao_that_bai >= 2;
     }
+    // app/Models/DonHang.php
+
+public function hoanTra()
+{
+    return $this->hasOne(HoanTraDonHang::class, 'don_hang_id');
+}
+
 }

@@ -36,28 +36,41 @@ $badgeClass = $badgeClasses[$donHang->trang_thai] ?? 'badge bg-light text-dark';
 
 <p>Ghi chú: {{ $donHang->ghi_chu }}</p>
 <p>Trạng thái: <span class="{{ $badgeClass }}">{{ $donHang->trang_thai }}</span></p>
-{{-- Thông tin khiếu nại --}}
-@if ($donHang->ly_do_khieu_nai)
-<div class="alert alert-warning mt-3">
-    <h5 class="mb-2">📢 Khiếu nại đã gửi</h5>
-    <p><strong>Thời gian:</strong> {{ \Carbon\Carbon::parse($donHang->ngay_khieu_nai)->format('d/m/Y H:i') }}</p>
-    <p><strong>Lý do:</strong> {{ $donHang->ly_do_khieu_nai }}</p>
+
+{{-- ======= Thông tin hoàn trả từ bảng hoan_tra_hang (nếu có) ======= --}}
+@if ($donHang->hoanTra)
+<div class="card mt-4 border-warning">
+    <div class="card-header bg-warning text-dark">
+        <strong>📢 Yêu cầu hoàn trả / khiếu nại</strong>
+    </div>
+    <div class="card-body">
+        <p><strong>Lý do:</strong> {{ $donHang->hoanTra->ly_do }}</p>
+        <p><strong>Phương thức hoàn tiền:</strong> {{ $donHang->hoanTra->phuong_thuc_hoan ?? 'Không cung cấp' }}</p>
+        <p><strong>Số tài khoản:</strong> {{ $donHang->hoanTra->stk_nguoi_nhan ?? 'Không cung cấp' }}</p>
+        <p><strong>Thời gian yêu cầu:</strong> {{ \Carbon\Carbon::parse($donHang->hoanTra->ngay_yeu_cau)->format('d/m/Y H:i') }}</p>
+        <p><strong>Trạng thái xử lý:</strong>
+            @switch($donHang->hoanTra->trang_thai)
+            @case('cho_xu_ly') <span class="badge bg-secondary">Chờ xử lý</span> @break
+            @case('dang_tra') <span class="badge bg-info text-dark">Đang xử lý</span> @break
+            @case('da_hoan_tra') <span class="badge bg-success">Đã hoàn trả</span> @break
+            @case('tu_choi') <span class="badge bg-danger">Đã từ chối</span> @break
+            @default <span class="badge bg-light text-dark">{{ $donHang->hoanTra->trang_thai }}</span>
+            @endswitch
+        </p>
+    </div>
 </div>
 @endif
 
-{{-- Thông tin hoàn tiền --}}
-@if ($donHang->ngay_hoan_tien)
-<div class="alert alert-info mt-3">
-    <h5 class="mb-2">💸 Đơn hàng đã hoàn tiền</h5>
-    <p><strong>Phương thức hoàn tiền:</strong> {{ strtoupper($donHang->phuong_thuc_hoan) }}</p>
-    @if ($donHang->stk_nguoi_nhan)
-    <p><strong>Số tài khoản nhận:</strong> {{ $donHang->stk_nguoi_nhan }}</p>
-    @endif
-    <p><strong>Thời gian hoàn tiền:</strong> {{ \Carbon\Carbon::parse($donHang->ngay_hoan_tien)->format('d/m/Y H:i') }}</p>
+@if ($donHang->hoanTra && $donHang->hoanTra->isRejected())
+<div class="alert alert-danger mt-3">
+    <h5>❌ Yêu cầu hoàn trả đã bị từ chối</h5>
+    <p><strong>Thời gian xử lý:</strong> {{ $donHang->hoanTra->updated_at->format('d/m/Y H:i') }}</p>
+    <p><strong>Lý do gửi yêu cầu:</strong> {{ $donHang->hoanTra->ly_do }}</p>
+    <p><strong>Lý do từ chối:</strong> {{ $donHang->hoanTra->ly_do_tu_choi ?? 'Không có ghi chú' }}</p>
 </div>
 @endif
 
-<h4>Sản phẩm:</h4>
+<h4 class="mt-4">Sản phẩm:</h4>
 <table class="table table-bordered">
     <thead>
         <tr>
@@ -66,7 +79,6 @@ $badgeClass = $badgeClasses[$donHang->trang_thai] ?? 'badge bg-light text-dark';
             <th>Số lượng</th>
             <th>Đơn giá</th>
             <th>Thành tiền</th>
-            <th>Thao tác</th>
         </tr>
     </thead>
     <tbody>
@@ -92,6 +104,7 @@ $badgeClass = $badgeClasses[$donHang->trang_thai] ?? 'badge bg-light text-dark';
 <a href="{{ route('don-hang.index') }}" class="btn btn-secondary mt-3">Quay lại</a>
 <p><strong>Số lần giao thất bại:</strong> {{ $donHang->so_lan_giao_that_bai }}</p>
 @endsection
+
 @section('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {

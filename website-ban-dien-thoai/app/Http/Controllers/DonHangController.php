@@ -5,16 +5,68 @@ namespace App\Http\Controllers;
 use App\Models\DonHang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\HoanTraDonHang;
 
 class DonHangController extends Controller
 {
     // ===================== ADMIN =====================
 
-    public function index()
+    public function index(Request $request)
     {
-        $donHangs = DonHang::latest()->paginate(20);
+        $query = DonHang::with('hoanTra')->latest();
+        if ($request->filled('ma_don')) {
+            $query->where('ma_don_hang', 'like', '%' . $request->ma_don . '%');
+        }
+
+        // Lọc theo tháng - dạng 'YYYY-MM'
+        if ($request->filled('thang_nam')) {
+            try {
+                $thangNam = \Carbon\Carbon::createFromFormat('Y-m', $request->thang_nam);
+                $query->whereMonth('ngay_dat', $thangNam->month)
+                    ->whereYear('ngay_dat', $thangNam->year);
+            } catch (\Exception $e) {
+                // Không xử lý nếu định dạng sai
+            }
+        }
+        if ($request->has('loc')) {
+            switch ($request->loc) {
+                case 'cho_xu_ly':
+                    $query->whereIn('trang_thai', ['pending', 'confirmed']);
+                    break;
+                case 'dang_giao':
+                    $query->where('trang_thai', 'shipping');
+                    break;
+                case 'hoan_thanh':
+                    $query->where('trang_thai', 'completed');
+                    break;
+                case 'huy':
+                    $query->whereIn('trang_thai', ['cancelled', 'failed']);
+                    break;
+                case 'hoan_tra':
+                    $query->whereHas('hoanTra', function ($q) {
+                        $q->where('trang_thai', 'cho_xu_ly');
+                    });
+                    break;
+                case 'da_hoan':
+                    $query->whereHas('hoanTra', function ($q) {
+                        $q->where('trang_thai', 'da_hoan_tra');
+                    });
+                    break;
+            }
+        }
+        if ($request->filled('ma')) {
+            $query->where('ma_don_hang', 'like', '%' . $request->ma . '%');
+        }
+
+        if ($request->filled('thang')) {
+            $query->whereMonth('ngay_dat', $request->thang);
+        }
+
+        $donHangs = $query->paginate(20);
+
         return view('admin.donhang.index', compact('donHangs'));
     }
+
 
     public function show($id)
     {
@@ -163,9 +215,50 @@ class DonHangController extends Controller
 
     // ===================== CLIENT =====================
 
-    public function clientIndex()
+    public function clientIndex(Request $request)
     {
-        $donHangs = DonHang::where('user_id', Auth::id())->latest()->paginate(10);
+        $query = DonHang::with('hoanTra')
+            ->where('user_id', Auth::id())
+            ->latest();
+
+        if ($request->has('loc')) {
+            switch ($request->loc) {
+                case 'cho_xu_ly':
+                    $query->whereIn('trang_thai', ['pending', 'confirmed']);
+                    break;
+                case 'dang_giao':
+                    $query->where('trang_thai', 'shipping');
+                    break;
+                case 'hoan_thanh':
+                    $query->where('trang_thai', 'completed');
+                    break;
+                case 'huy':
+                    $query->whereIn('trang_thai', ['cancelled', 'failed']);
+                    break;
+                case 'hoan_tra':
+                    $query->whereHas('hoanTra');
+                    break;
+            }
+        }
+        // Lọc theo mã đơn hàng
+        if ($request->filled('ma_don')) {
+            $query->where('ma_don_hang', 'like', '%' . $request->ma_don . '%');
+        }
+
+        // Lọc theo tháng - dạng 'YYYY-MM'
+        if ($request->filled('thang_nam')) {
+            try {
+                $thangNam = \Carbon\Carbon::createFromFormat('Y-m', $request->thang_nam);
+                $query->whereMonth('ngay_dat', $thangNam->month)
+                    ->whereYear('ngay_dat', $thangNam->year);
+            } catch (\Exception $e) {
+                // Không xử lý nếu định dạng sai
+            }
+        }
+
+
+        $donHangs = $query->paginate(10);
+
         return view('client.donhang.index', compact('donHangs'));
     }
 
@@ -223,21 +316,45 @@ class DonHangController extends Controller
     }
     public function hoanTien($id, Request $request)
     {
-        $donHang = DonHang::findOrFail($id);
+        $donHang = DonHang::with('hoanTra')->findOrFail($id);
 
-        if ($donHang->trang_thai !== 'complaint') {
-            return back()->with('error', 'Đơn hàng không ở trạng thái khiếu nại.');
+        // Kiểm tra có yêu cầu hoàn trả chưa
+        if (!$donHang->hoanTra || $donHang->hoanTra->trang_thai !== 'cho_xu_ly') {
+            return back()->with('error', 'Không thể hoàn tiền. Yêu cầu không hợp lệ hoặc đã xử lý.');
         }
 
+        // Cập nhật trạng thái đơn hàng → failed (vì bị trả hàng)
         $donHang->update([
-            'trang_thai' => 'refunded',
+            'trang_thai' => 'failed',
             'ngay_hoan_tien' => now(),
-            'phuong_thuc_hoan' => $request->phuong_thuc,
-            'stk_nguoi_nhan' => $request->stk,
         ]);
 
-        return back()->with('success', 'Đã xử lý hoàn tiền cho khách.');
+        // Cập nhật bảng hoàn trả
+        $donHang->hoanTra()->update([
+            'trang_thai' => 'da_hoan_tra',
+            'ngay_hoan_tra' => now(),
+        ]);
+
+        return back()->with('success', 'Đã xử lý hoàn tiền và cập nhật trạng thái đơn hàng.');
     }
+    public function tuChoiHoanTien($donHangId)
+    {
+        $donHang = DonHang::with('hoanTra')->findOrFail($donHangId);
+
+        if (!$donHang->hoanTra || $donHang->hoanTra->trang_thai !== 'pending') {
+            return back()->with('error', 'Yêu cầu không hợp lệ.');
+        }
+
+        $donHang->hoanTra->update([
+            'trang_thai' => 'rejected',
+            'updated_at' => now()
+        ]);
+
+        return back()->with('success', 'Đã từ chối hoàn tiền đơn hàng #' . $donHang->ma_don_hang);
+    }
+
+
+
     public function xacNhanHoanThanh($id)
     {
         $donHang = DonHang::findOrFail($id);

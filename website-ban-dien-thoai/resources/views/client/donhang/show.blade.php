@@ -22,20 +22,28 @@
                 {{ ucfirst(__($donHang->trang_thai)) }}
             </span>
         </p>
-        <p><strong>Ngày đặt:</strong> {{ $donHang->ngay_dat->format('d/m/Y H:i') }}</p>
+        <p><strong>Ngày đặt:</strong> {{ \Carbon\Carbon::parse($donHang->ngay_dat)->format('d/m/Y H:i') }}</p>
         <p><strong>Phương thức thanh toán:</strong> {{ $donHang->phuong_thuc_thanh_toan_text }}</p>
         <p><strong>Địa chỉ:</strong> {{ $donHang->dia_chi }}</p>
         <p><strong>Ghi chú:</strong> {{ $donHang->ghi_chu ?? 'Không có' }}</p>
 
-        {{-- Thông tin khiếu nại --}}
-        @if ($donHang->ly_do_khieu_nai)
+        {{-- Thông tin hoàn trả nếu có --}}
+        @if ($donHang->hoanTra)
         <div class="alert alert-warning mt-3">
-            <h5 class="mb-2">📢 Khiếu nại đã gửi</h5>
-            <p><strong>Thời gian:</strong> {{ \Carbon\Carbon::parse($donHang->ngay_khieu_nai)->format('d/m/Y H:i') }}</p>
-            <p><strong>Lý do:</strong> {{ $donHang->ly_do_khieu_nai }}</p>
+            <h5 class="mb-2">📢 Đã gửi yêu cầu hoàn trả</h5>
+            <p><strong>Thời gian gửi:</strong> {{ \Carbon\Carbon::parse($donHang->hoanTra->ngay_yeu_cau)->format('d/m/Y H:i') }}</p>
+            <p><strong>Lý do:</strong> {{ $donHang->hoanTra->ly_do }}</p>
+            <p><strong>Phương thức hoàn:</strong> {{ $donHang->hoanTra->phuong_thuc_hoan }}</p>
+            <p><strong>Số tài khoản:</strong> {{ $donHang->hoanTra->stk_nguoi_nhan }}</p>
+            <p><strong>Trạng thái hoàn trả:</strong>
+                <span class="badge bg-{{ $donHang->hoanTra->trang_thai === 'da_hoan_tra' ? 'success' : ($donHang->hoanTra->trang_thai === 'dang_tra' ? 'info' : ($donHang->hoanTra->trang_thai === 'tu_choi' ? 'danger' : 'secondary')) }}">
+                    {{ ucfirst(str_replace('_', ' ', $donHang->hoanTra->trang_thai)) }}
+                </span>
+            </p>
         </div>
         @endif
 
+        {{-- Nếu đã hoàn tiền --}}
         @if ($donHang->ngay_hoan_tien)
         <div class="alert alert-info mt-3">
             <h5 class="mb-2">💸 Đơn hàng đã hoàn tiền</h5>
@@ -46,8 +54,15 @@
             <p><strong>Thời gian hoàn tiền:</strong> {{ \Carbon\Carbon::parse($donHang->ngay_hoan_tien)->format('d/m/Y H:i') }}</p>
         </div>
         @endif
-
     </div>
+
+    @if ($donHang->hoanTra && $donHang->hoanTra->isRejected())
+    <div class="alert alert-danger mt-3">
+        <h5>❌ Yêu cầu hoàn trả đã bị từ chối</h5>
+        <p><strong>Thời gian xử lý:</strong> {{ \Carbon\Carbon::parse($donHang->hoanTra->updated_at)->format('d/m/Y H:i') }}</p>
+        <p><strong>Lý do từ chối:</strong> {{ $donHang->hoanTra->ly_do_tu_choi }}</p>
+    </div>
+    @endif
 
     {{-- Chi tiết sản phẩm --}}
     <table class="table table-bordered">
@@ -79,7 +94,6 @@
 
     {{-- Các nút thao tác --}}
     <div class="mt-4">
-        {{-- Đang giao hàng -> cho xác nhận hoặc khiếu nại --}}
         @if ($donHang->trang_thai === 'shipping')
         <form action="{{ route('client.donhang.hoanThanh', $donHang->id) }}" method="POST" class="d-inline">
             @csrf
@@ -89,12 +103,10 @@
         </form>
         @endif
 
-        {{-- Đơn đã hoàn thành -> cho gửi khiếu nại --}}
-        @if ($donHang->trang_thai === 'completed' && !$donHang->ly_do_khieu_nai)
+        @if ($donHang->trang_thai === 'completed' && !$donHang->hoanTra)
         <a href="{{ route('donhang.khieunai', $donHang->id) }}" class="btn btn-warning">Khiếu nại / Trả hàng</a>
         @endif
 
-        {{-- Chờ xác nhận hoặc đã xác nhận -> cho huỷ --}}
         @if (in_array($donHang->trang_thai, ['pending', 'confirmed']))
         <form action="{{ route('donhang.huy', $donHang->id) }}" method="POST" class="d-inline">
             @csrf

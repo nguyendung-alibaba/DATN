@@ -111,6 +111,13 @@ Route::post('don-hang/{id}/khieu-nai', [DonHangController::class, 'submitKhieuNa
 
     // Route::resource('checkout', CheckoutController::class)->only(['show']);
 });
+// CLIENT - yêu cầu hoàn trả
+Route::post('/don-hang/{id}/yeu-cau-hoan-tra', [\App\Http\Controllers\HoanTraDonHangController::class, 'yeuCauHoanTra'])->name('hoantra.yeuCau');
+
+// ADMIN - xử lý hoàn tiền
+Route::post('/admin/hoan-tra/{id}/hoan-tien', [\App\Http\Controllers\DonHangController::class, 'hoanTien'])->name('admin.hoantra.hoanTien');
+Route::post('/admin/hoantra/{id}/tuChoi', [\App\Http\Controllers\HoanTraDonHangController::class, 'tuChoi'])->name('admin.hoantra.tuChoi');
+
 
 // ==================== CART & CHECKOUT ====================
 Route::resource('cart', CartController::class)->except(['update']);
