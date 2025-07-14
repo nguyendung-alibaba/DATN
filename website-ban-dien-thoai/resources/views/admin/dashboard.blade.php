@@ -61,14 +61,6 @@
 @endsection
 
 @section('content')
-@php
-$pageTitle = 'Dashboard';
-$pageSubtitle = 'Tổng quan về hệ thống quản trị';
-$breadcrumbs = [
-['title' => 'Dashboard', 'url' => '/admin']
-];
-@endphp
-
 <!-- Statistics Cards -->
 <div class="row g-4 mb-4">
     <div class="col-xl-3 col-md-6">
@@ -80,9 +72,10 @@ $breadcrumbs = [
                     </div>
                     <div class="flex-grow-1">
                         <h6 class="text-muted mb-1">Đơn hàng hôm nay</h6>
-                        <h3 class="mb-0">156</h3>
-                        <small class="text-success">
-                            <i class="bi bi-arrow-up"></i> +12.5%
+                        <h3 class="mb-0">{{ $donHangPerDay }}</h3>
+                        <small class="{{ $percentDonHang >= 0 ? 'text-success' : 'text-danger' }}">
+                            <i class="bi bi-arrow-{{ $percentDonHang >= 0 ? 'up' : 'down' }}"></i> 
+                            {{ $percentDonHang >= 0 ? '+' : '' }}{{ $percentDonHang }}%
                         </small>
                     </div>
                 </div>
@@ -99,9 +92,10 @@ $breadcrumbs = [
                     </div>
                     <div class="flex-grow-1">
                         <h6 class="text-muted mb-1">Doanh thu hôm nay</h6>
-                        <h3 class="mb-0">45.8M</h3>
-                        <small class="text-success">
-                            <i class="bi bi-arrow-up"></i> +8.2%
+                        <h3 class="mb-0">{{ number_format($revenuePerDay, 0, ',', '.') }}đ</h3>
+                        <small class="{{ $percentRevenue >= 0 ? 'text-success' : 'text-danger' }}">
+                            <i class="bi bi-arrow-{{ $percentRevenue >= 0 ? 'up' : 'down' }}"></i> 
+                            {{ $percentRevenue >= 0 ? '+' : '' }}{{ $percentRevenue }}%
                         </small>
                     </div>
                 </div>
@@ -118,9 +112,10 @@ $breadcrumbs = [
                     </div>
                     <div class="flex-grow-1">
                         <h6 class="text-muted mb-1">Khách hàng mới</h6>
-                        <h3 class="mb-0">24</h3>
-                        <small class="text-danger">
-                            <i class="bi bi-arrow-down"></i> -3.2%
+                        <h3 class="mb-0">{{ $customer }}</h3>
+                        <small class="{{ $percentCustomer >= 0 ? 'text-success' : 'text-danger' }}">
+                            <i class="bi bi-arrow-{{ $percentCustomer >= 0 ? 'up' : 'down' }}"></i> 
+                            {{ $percentCustomer >= 0 ? '+' : '' }}{{ $percentCustomer }}%
                         </small>
                     </div>
                 </div>
@@ -137,9 +132,10 @@ $breadcrumbs = [
                     </div>
                     <div class="flex-grow-1">
                         <h6 class="text-muted mb-1">Sản phẩm tồn kho</h6>
-                        <h3 class="mb-0">1,245</h3>
-                        <small class="text-success">
-                            <i class="bi bi-arrow-up"></i> +5.7%
+                        <h3 class="mb-0">{{ $product }}</h3>
+                        <small class="{{ $percentProduct >= 0 ? 'text-success' : 'text-danger' }}">
+                            <i class="bi bi-arrow-{{ $percentProduct >= 0 ? 'up' : 'down' }}"></i> 
+                            {{ $percentProduct >= 0 ? '+' : '' }}{{ $percentProduct }}%
                         </small>
                     </div>
                 </div>
@@ -320,36 +316,14 @@ $breadcrumbs = [
                             </tr>
                         </thead>
                         <tbody>
+                            @foreach ($donHangs as $donHang)
                             <tr>
-                                <td>#DH-2023-0125</td>
-                                <td>Nguyễn Văn A</td>
-                                <td>25.990.000đ</td>
-                                <td><span class="badge bg-primary">Chờ xử lý</span></td>
+                                <td>#{{ $donHang->ma_don_hang }}</td>
+                                <td>{{ $donHang->ten_nguoi_nhan }}</td>
+                                <td>{{ number_format($donHang->tong_tien, 0, ',', '.') }}đ</td>
+                                <td><span class="badge bg-{{ $donHang->trang_thai_mau }}">{{ $donHang->trang_thai_text }}</span></td>
                             </tr>
-                            <tr>
-                                <td>#DH-2023-0124</td>
-                                <td>Trần Thị B</td>
-                                <td>18.750.000đ</td>
-                                <td><span class="badge bg-danger">Đã hủy</span></td>
-                            </tr>
-                            <tr>
-                                <td>#DH-2023-0123</td>
-                                <td>Lê Văn C</td>
-                                <td>32.450.000đ</td>
-                                <td><span class="badge bg-success">Hoàn thành</span></td>
-                            </tr>
-                            <tr>
-                                <td>#DH-2023-0122</td>
-                                <td>Phạm Thị D</td>
-                                <td>15.990.000đ</td>
-                                <td><span class="badge bg-warning">Đang giao</span></td>
-                            </tr>
-                            <tr>
-                                <td>#DH-2023-0121</td>
-                                <td>Hoàng Văn E</td>
-                                <td>22.350.000đ</td>
-                                <td><span class="badge bg-info">Đang xử lý</span></td>
-                            </tr>
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
@@ -357,6 +331,7 @@ $breadcrumbs = [
         </div>
     </div>
 </div>
+@endsection
 
 @section('scripts')
 <!-- Chart.js -->
@@ -368,10 +343,18 @@ $breadcrumbs = [
     const salesChart = new Chart(salesCtx, {
         type: 'line',
         data: {
-            labels: ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'],
+            labels: [
+                @foreach ($revenues as $revenue)
+                    "{{ $revenue['day'] }}\n{{ $revenue['date'] }}",
+                @endforeach
+            ],
             datasets: [{
                 label: 'Doanh thu (VND)',
-                data: [12500000, 18900000, 15200000, 23400000, 27800000, 32100000, 28900000],
+                data: [
+                    @foreach ($revenues as $revenue)
+                        "{{ $revenue['revenue'] }}",
+                    @endforeach
+                ],
                 backgroundColor: 'rgba(99, 102, 241, 0.1)',
                 borderColor: 'rgba(99, 102, 241, 1)',
                 borderWidth: 2,
@@ -406,22 +389,5 @@ $breadcrumbs = [
             }
         }
     });
-
-    // Update charts on theme change
-    document.addEventListener('themeChanged', function() {
-        salesChart.update();
-    });
-
-    // Auto update data (simulated)
-    setInterval(() => {
-        // Simulate data update
-        const newData = salesChart.data.datasets[0].data.map(value => {
-            const change = Math.floor(Math.random() * 1000000) - 500000;
-            return Math.max(5000000, value + change);
-        });
-
-        salesChart.data.datasets[0].data = newData;
-        salesChart.update();
-    }, 10000);
 </script>
 @endsection

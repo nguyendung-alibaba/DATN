@@ -7,8 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 class GiaTriThuocTinh extends Model
 {
     protected $table = 'gia_tri_thuoc_tinh';
+
     protected $primaryKey = 'attribute_value_id';
+
     public $incrementing = true;
+
     public $timestamps = true;
 
     protected $fillable = [
@@ -17,4 +20,3 @@ class GiaTriThuocTinh extends Model
         'hien_thi_duyet',
     ];
 }
-

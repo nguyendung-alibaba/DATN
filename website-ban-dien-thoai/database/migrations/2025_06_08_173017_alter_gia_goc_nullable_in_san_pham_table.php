@@ -10,11 +10,11 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up()
-{
-    Schema::table('san_pham', function (Blueprint $table) {
-        $table->decimal('gia_goc', 10, 2)->nullable()->change();
-    });
-}
+    {
+        Schema::table('san_pham', function (Blueprint $table) {
+            $table->decimal('gia_goc', 10, 2)->nullable()->change();
+        });
+    }
 
     /**
      * Reverse the migrations.

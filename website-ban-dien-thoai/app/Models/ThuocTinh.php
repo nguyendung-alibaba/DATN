@@ -7,8 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 class ThuocTinh extends Model
 {
     protected $table = 'thuoc_tinh';
+
     protected $primaryKey = 'attribute_id';
+
     public $incrementing = true;
+
     public $timestamps = true;
 
     // Nếu bạn dùng fillable
@@ -17,6 +20,7 @@ class ThuocTinh extends Model
         'mo_ta',
         'is_variant_attribute',
     ];
+
     public function values()
     {
         return $this->hasMany(GiaTriThuocTinh::class);

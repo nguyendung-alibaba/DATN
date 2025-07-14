@@ -1,9 +1,10 @@
 <?php
 
 namespace Database\Seeders;
-use Illuminate\Database\Seeder;
-use App\Models\ThuocTinh;
+
 use App\Models\GiaTriThuocTinh;
+use App\Models\ThuocTinh;
+use Illuminate\Database\Seeder;
 
 class ThuocTinhSeeder extends Seeder
 {

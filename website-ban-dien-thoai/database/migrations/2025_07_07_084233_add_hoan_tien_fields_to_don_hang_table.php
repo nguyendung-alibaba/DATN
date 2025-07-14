@@ -12,13 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('don_hang', function (Blueprint $table) {
-    $table->string('trang_thai')->default('pending')->change();
-    $table->string('ly_do_khieu_nai')->nullable();
-    $table->timestamp('ngay_khieu_nai')->nullable();
-    $table->timestamp('ngay_hoan_tien')->nullable();
-    $table->string('phuong_thuc_hoan')->nullable(); // ví, ngân hàng
-    $table->string('stk_nguoi_nhan')->nullable();
-});
+            $table->string('trang_thai')->default('pending')->change();
+            $table->string('ly_do_khieu_nai')->nullable();
+            $table->timestamp('ngay_khieu_nai')->nullable();
+            $table->timestamp('ngay_hoan_tien')->nullable();
+            $table->string('phuong_thuc_hoan')->nullable(); // ví, ngân hàng
+            $table->string('stk_nguoi_nhan')->nullable();
+        });
 
     }
 

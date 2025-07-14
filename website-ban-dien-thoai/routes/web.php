@@ -1,21 +1,22 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\SanPhamController;
-use App\Http\Controllers\VariantController;
-use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
-use App\Http\Controllers\SearchController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DonHangController;
 use App\Http\Controllers\MaGiamGiaController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SanPhamController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\VariantController;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 // ==================== TRANG CHỦ ====================
-Route::get('/',  function () {
+Route::get('/', function () {
     return view('welcome')->with('title', 'Trang chủ');
 })->name('home');
 
@@ -28,14 +29,12 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // ==================== ADMIN (auth + role:admin) ====================
 Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('admin.dashboard')->with('title', 'Dashboard');
-    })->name('admin.dashboard');
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
 
     Route::resource('sanpham', SanPhamController::class);
     Route::resource('don-hang', DonHangController::class);
     Route::post('/don-hang/{id}/xac-nhan', [DonHangController::class, 'xacNhan'])->name('donhang.confirm');
-    
+
     Route::resource('ma-giam-gia', MaGiamGiaController::class);
     Route::resource('variant', VariantController::class);
 
@@ -59,7 +58,6 @@ Route::post('/don-hang/{id}/hoan-thanh', [DonHangController::class, 'hoanThanhCl
 // Trang chi tiết đơn hàng (tuỳ chọn)
 Route::get('/don-hang/{id}', [DonHangController::class, 'clientShow'])->name('client.donhang.show');
 
-
 Route::post('/admin/upload-temp-image', function (Request $request) {
     // THÊM ĐOẠN XÁC THỰC NÀY
     $request->validate([
@@ -70,23 +68,21 @@ Route::post('/admin/upload-temp-image', function (Request $request) {
     if ($request->hasFile('file')) {
         $file = $request->file('file');
         $originalExtension = $file->getClientOriginalExtension();
-        $fileName = 'temp_' . Str::random(20) . '.' . $originalExtension;
+        $fileName = 'temp_'.Str::random(20).'.'.$originalExtension;
 
         $path = $file->storeAs('public/temp_uploads', $fileName);
 
         return response()->json([
             'success' => true,
             'url' => Storage::url($path),
-            'temp_path' => $path
+            'temp_path' => $path,
         ]);
     }
-
 
     return response()->json(['success' => false, 'message' => 'No file uploaded.'], 400);
 })->name('upload.temp.image');
 
 // ==================== CLIENT (auth + role:client) ====================
-
 
 Route::prefix('client')->middleware(['auth', 'role:client,admin'])->group(function () {
     Route::get('/dashboard', function () {
@@ -94,20 +90,19 @@ Route::prefix('client')->middleware(['auth', 'role:client,admin'])->group(functi
     })->name('client.dashboard');
     Route::resource('products', ProductController::class);
     // Route mở rộng cho trạng thái đơn hàng
-Route::post('don-hang/{id}/xac-nhan', [DonHangController::class, 'xacNhan'])->name('donhang.confirm');
-Route::post('don-hang/{id}/huy', [DonHangController::class, 'huyDon'])->name('donhang.huy');
-Route::post('don-hang/{id}/giao-hang', [DonHangController::class, 'giaoHang'])->name('donhang.giaohang');
- Route::post('don-hang/{id}/nhan-hang', [DonHangController::class, 'hoanThanhClient'])->name('client.donhang.nhanhang');
-Route::post('don-hang/{id}/hoan-thanh', [DonHangController::class, 'hoanThanh'])->name('donhang.hoanthanh');
-Route::post('don-hang/{id}/giao-that-bai', [DonHangController::class, 'giaoThatBai'])->name('donhang.thatbai');
-Route::post('don-hang/{id}/nhanve', [DonHangController::class, 'nhanVeKho'])->name('donhang.nhanve');
+    Route::post('don-hang/{id}/xac-nhan', [DonHangController::class, 'xacNhan'])->name('donhang.confirm');
+    Route::post('don-hang/{id}/huy', [DonHangController::class, 'huyDon'])->name('donhang.huy');
+    Route::post('don-hang/{id}/giao-hang', [DonHangController::class, 'giaoHang'])->name('donhang.giaohang');
+    Route::post('don-hang/{id}/nhan-hang', [DonHangController::class, 'hoanThanhClient'])->name('client.donhang.nhanhang');
+    Route::post('don-hang/{id}/hoan-thanh', [DonHangController::class, 'hoanThanh'])->name('donhang.hoanthanh');
+    Route::post('don-hang/{id}/giao-that-bai', [DonHangController::class, 'giaoThatBai'])->name('donhang.thatbai');
+    Route::post('don-hang/{id}/nhanve', [DonHangController::class, 'nhanVeKho'])->name('donhang.nhanve');
 
-Route::post('don-hang/{id}/tra-hang', [DonHangController::class, 'traHang'])->name('donhang.trahang');
-// web.php
-Route::post('don-hang/{id}/confirm-complete', [DonHangController::class, 'xacNhanHoanThanh'])->name('donhang.confirm-complete');
-Route::get('don-hang/{id}/khieu-nai', [DonHangController::class, 'formKhieuNai'])->name('donhang.khieunai');
-Route::post('don-hang/{id}/khieu-nai', [DonHangController::class, 'submitKhieuNai'])->name('donhang.khieunai.submit');
-
+    Route::post('don-hang/{id}/tra-hang', [DonHangController::class, 'traHang'])->name('donhang.trahang');
+    // web.php
+    Route::post('don-hang/{id}/confirm-complete', [DonHangController::class, 'xacNhanHoanThanh'])->name('donhang.confirm-complete');
+    Route::get('don-hang/{id}/khieu-nai', [DonHangController::class, 'formKhieuNai'])->name('donhang.khieunai');
+    Route::post('don-hang/{id}/khieu-nai', [DonHangController::class, 'submitKhieuNai'])->name('donhang.khieunai.submit');
 
     // Route::resource('checkout', CheckoutController::class)->only(['show']);
 });

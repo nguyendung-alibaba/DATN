@@ -1,6 +1,7 @@
 <?php
 
 // app/Models/ChiTietGioHang.php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -8,9 +9,13 @@ use Illuminate\Database\Eloquent\Model;
 class ChiTietGioHang extends Model
 {
     protected $table = 'chi_tiet_gio_hang';
+
     protected $primaryKey = 'cart_item_id';
+
     public $incrementing = true;
+
     protected $keyType = 'int';
+
     public $timestamps = true;
 
     protected $fillable = [
@@ -40,6 +45,7 @@ class ChiTietGioHang extends Model
         // Giả sử 'id' là khóa chính của bảng 'variants'
         return $this->belongsTo(Variant::class, 'variant_id', 'id');
     }
+
     public function sanPham()
     {
         return $this->belongsTo(\App\Models\SanPham::class, 'product_id');

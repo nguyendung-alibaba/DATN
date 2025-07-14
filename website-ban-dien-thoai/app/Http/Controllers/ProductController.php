@@ -1,14 +1,12 @@
-<?php 
+<?php
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\SanPham;
 use App\Models\Variant;
-use App\Models\Color;
-use App\Models\Size;
-use Illuminate\Validation\Rule;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -52,6 +50,7 @@ class ProductController extends Controller
         }
 
         $featuredProducts = array_slice($products, 0, 4);
+
         return view('client.sanpham.home', compact('products', 'featuredProducts'));
     }
 
@@ -141,8 +140,9 @@ class ProductController extends Controller
 
         // Kiểm tra sản phẩm có hoạt động không (nếu có cột trạng thái)
         $sanPham = SanPham::where('product_id', $request->product_id)->first();
-        if (!$sanPham || $sanPham->trang_thai == 0) {
+        if (! $sanPham || $sanPham->trang_thai == 0) {
             Log::warning('Cố gắng thêm sản phẩm không hợp lệ', ['product_id' => $request->product_id]);
+
             return back()->withErrors(['product_id' => 'Sản phẩm đã ngừng kinh doanh.'])->withInput();
         }
 
@@ -151,11 +151,12 @@ class ProductController extends Controller
             ->where('product_id', $request->product_id)
             ->first();
 
-        if (!$variant || $variant->trang_thai == 0) {
+        if (! $variant || $variant->trang_thai == 0) {
             Log::warning('Cố gắng chọn biến thể sai hoặc đã tắt', [
                 'variant_id' => $request->variant_id,
                 'product_id' => $request->product_id,
             ]);
+
             return back()->withErrors(['variant_id' => 'Biến thể không hợp lệ hoặc đã bị tắt.'])->withInput();
         }
 

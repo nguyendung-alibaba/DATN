@@ -10,6 +10,7 @@ class DonHangChiTiet extends Model
     use HasFactory;
 
     protected $table = 'don_hang_chi_tiet';
+
     protected $primaryKey = 'id';
 
     protected $fillable = [

@@ -27,4 +27,3 @@ class CreateThuongHieusTable extends Migration
         Schema::dropIfExists('thuong_hieu');
     }
 }
-

@@ -49,8 +49,7 @@ return [
         //     'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         // ],
 
-
-        // sửa lại smtp để kết nối với sendGrid 
+        // sửa lại smtp để kết nối với sendGrid
         'smtp' => [
             'transport' => 'smtp',
             'host' => env('MAIL_HOST', 'smtp.sendgrid.net'),
@@ -61,7 +60,6 @@ return [
             'timeout' => null,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
-
 
         'ses' => [
             'transport' => 'ses',

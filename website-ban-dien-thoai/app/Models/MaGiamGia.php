@@ -3,11 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Carbon\Carbon;
 
 class MaGiamGia extends Model
 {
     protected $table = 'magiamgia';
+
     protected $primaryKey = 'voucher_id';
 
     protected $fillable = [
@@ -77,6 +77,7 @@ class MaGiamGia extends Model
     {
         if ($this->loai_giam_gia === 'percentage') {
             $giam = round($tongTien * $this->gia_tri_giam_gia / 100);
+
             return min($giam, $this->gia_tri_giam_toi_da ?? $giam);
         }
 

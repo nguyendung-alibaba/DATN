@@ -13,12 +13,14 @@ class DonHangController extends Controller
     public function index()
     {
         $donHangs = DonHang::latest()->paginate(20);
+
         return view('admin.donhang.index', compact('donHangs'));
     }
 
     public function show($id)
     {
         $donHang = DonHang::with('chiTiet', 'user')->findOrFail($id);
+
         return view('admin.donhang.show', compact('donHang'));
     }
 
@@ -94,14 +96,12 @@ class DonHangController extends Controller
         return back()->with('success', 'Xử lý trạng thái giao hàng thất bại thành công.');
     }
 
-
-
     public function huyDon($id)
     {
         $donHang = DonHang::findOrFail($id);
 
         // Chỉ được hủy nếu chưa giao hàng
-        if (!in_array($donHang->trang_thai, ['pending', 'confirmed'])) {
+        if (! in_array($donHang->trang_thai, ['pending', 'confirmed'])) {
             return back()->with('error', 'Không thể hủy đơn hàng ở trạng thái hiện tại.');
         }
 
@@ -109,6 +109,7 @@ class DonHangController extends Controller
 
         return back()->with('success', 'Đã hủy đơn hàng.');
     }
+
     public function nhanVeKho($id)
     {
         $donHang = DonHang::findOrFail($id);
@@ -125,8 +126,6 @@ class DonHangController extends Controller
         return back()->with('success', 'Đơn hàng đã được chuyển về kho.');
     }
 
-
-
     public function destroy($id)
     {
         $donHang = DonHang::findOrFail($id);
@@ -134,6 +133,7 @@ class DonHangController extends Controller
 
         return redirect()->route('don-hang.index')->with('success', 'Đã xóa đơn hàng.');
     }
+
     public function giaoThatBai($id)
     {
         $donHang = DonHang::findOrFail($id);
@@ -149,6 +149,7 @@ class DonHangController extends Controller
                 'trang_thai' => 'returned',
                 'so_lan_giao_that_bai' => $soLan,
             ]);
+
             // Tùy chọn: gọi hàm chuyển về kho ở đây
             return back()->with('error', 'Đã quá 2 lần giao thất bại. Đơn hàng đã chuyển về kho.');
         }
@@ -157,15 +158,15 @@ class DonHangController extends Controller
             'so_lan_giao_that_bai' => $soLan,
         ]);
 
-        return back()->with('error', 'Đã ghi nhận giao hàng thất bại lần ' . $soLan);
+        return back()->with('error', 'Đã ghi nhận giao hàng thất bại lần '.$soLan);
     }
-
 
     // ===================== CLIENT =====================
 
     public function clientIndex()
     {
         $donHangs = DonHang::where('user_id', Auth::id())->latest()->paginate(10);
+
         return view('client.donhang.index', compact('donHangs'));
     }
 
@@ -174,7 +175,7 @@ class DonHangController extends Controller
         $donHang = DonHang::where('user_id', Auth::id())
             ->with([
                 'chiTiet.variant.color',
-                'chiTiet.variant.size'
+                'chiTiet.variant.size',
             ])
             ->findOrFail($id);
 
@@ -207,6 +208,7 @@ class DonHangController extends Controller
 
         return back()->with('success', 'Đơn hàng đã được hủy.');
     }
+
     public function khieuNaiTraHangClient($id, Request $request)
     {
         $donHang = DonHang::where('user_id', Auth::id())
@@ -221,6 +223,7 @@ class DonHangController extends Controller
 
         return back()->with('success', 'Đã ghi nhận khiếu nại. Bộ phận hỗ trợ sẽ xử lý sớm nhất.');
     }
+
     public function hoanTien($id, Request $request)
     {
         $donHang = DonHang::findOrFail($id);
@@ -238,6 +241,7 @@ class DonHangController extends Controller
 
         return back()->with('success', 'Đã xử lý hoàn tiền cho khách.');
     }
+
     public function xacNhanHoanThanh($id)
     {
         $donHang = DonHang::findOrFail($id);
@@ -250,11 +254,14 @@ class DonHangController extends Controller
 
         return redirect()->back()->with('success', 'Xác nhận hoàn thành thành công!');
     }
+
     public function formKhieuNai($id)
     {
         $donHang = DonHang::findOrFail($id);
+
         return view('client.donhang.khieunai', compact('donHang'));
     }
+
     public function submitKhieuNai(Request $request, $id)
     {
         $request->validate([

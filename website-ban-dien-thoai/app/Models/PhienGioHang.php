@@ -1,6 +1,7 @@
 <?php
 
 // app/Models/PhienGioHang.php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -8,9 +9,13 @@ use Illuminate\Database\Eloquent\Model;
 class PhienGioHang extends Model
 {
     protected $table = 'phien_gio_hang';
+
     protected $primaryKey = 'session_id';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     protected $fillable = [

@@ -2,42 +2,39 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\MaGiamGia;
-use App\Models\GioHang;
+use App\Mail\OrderReceivedMail;
 use App\Models\DonHang;
 use App\Models\DonHangChiTiet;
-use Illuminate\Support\Facades\Auth;
+use App\Models\GioHang;
+use App\Models\MaGiamGia;
 use App\Models\PhuongXa;
-use App\Models\TinhThanh;
-use Illuminate\Validation\Rule;
-use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
-use App\Mail\OrderReceivedMail;
 
 class CheckoutController extends Controller
 {
-protected function layGioHang()
+    protected function layGioHang()
     {
         $user = Auth::user();
+
         return GioHang::with('chiTiet.sanPham', 'chiTiet.variant.color', 'chiTiet.variant.size')->where(function ($q) use ($user) {
-            $q->when($user, fn($q) => $q->where('user_id', $user->id))
-                ->when(!$user, fn($q) => $q->where('session_id', session()->getId()));
+            $q->when($user, fn ($q) => $q->where('user_id', $user->id))
+                ->when(! $user, fn ($q) => $q->where('session_id', session()->getId()));
         })->first();
     }
 
     public function show()
     {
         $gioHang = $this->layGioHang();
-        $tongTien = $gioHang?->chiTiet->sum(fn($ct) => $ct->so_luong * $ct->don_gia) ?? 0;
+        $tongTien = $gioHang?->chiTiet->sum(fn ($ct) => $ct->so_luong * $ct->don_gia) ?? 0;
 
         $discountCode = session('discount_code');
         $voucher = $discountCode ? MaGiamGia::where('ma_code', $discountCode)->first() : null;
         $giamGia = 0;
 
-        if (!$voucher || !$voucher->isValid($tongTien)) {
+        if (! $voucher || ! $voucher->isValid($tongTien)) {
             session()->forget(['discount_code', 'discount_amount', 'voucher_id']);
         } else {
             $giamGia = $voucher->getDiscountAmount($tongTien);
@@ -52,20 +49,21 @@ protected function layGioHang()
     public function applyDiscount(Request $request)
     {
         $request->validate([
-            'discount_code' => 'required|string'
+            'discount_code' => 'required|string',
         ]);
 
         $gioHang = $this->layGioHang();
-        $tongTien = $gioHang?->chiTiet->sum(fn($ct) => $ct->so_luong * $ct->don_gia) ?? 0;
+        $tongTien = $gioHang?->chiTiet->sum(fn ($ct) => $ct->so_luong * $ct->don_gia) ?? 0;
 
         if ($tongTien <= 0) {
             session()->forget(['discount_code', 'discount_amount', 'voucher_id']);
+
             return back()->withErrors(['discount_code' => 'Giỏ hàng của bạn đang trống.']);
         }
 
         $voucher = MaGiamGia::where('ma_code', $request->discount_code)->first();
 
-        if (!$voucher) {
+        if (! $voucher) {
             return back()->withErrors(['discount_code' => 'Mã giảm giá không tồn tại.']);
         }
 
@@ -73,7 +71,7 @@ protected function layGioHang()
             return back()->with('discount_success', 'Mã đã được áp dụng trước đó.');
         }
 
-        if (!$voucher->isValid($tongTien)) {
+        if (! $voucher->isValid($tongTien)) {
             return back()->withErrors(['discount_code' => $voucher->getInvalidReason($tongTien)]);
         }
 
@@ -91,6 +89,7 @@ protected function layGioHang()
     public function removeDiscount()
     {
         session()->forget(['discount_code', 'discount_amount', 'voucher_id']);
+
         return back()->with('discount_success', 'Đã hủy mã giảm giá.');
     }
 
@@ -99,12 +98,11 @@ protected function layGioHang()
         $gioHang = $this->layGioHang();
         $dsTinhThanh = \App\Models\TinhThanh::all();
 
-
-        if (!$gioHang || $gioHang->chiTiet->isEmpty()) {
+        if (! $gioHang || $gioHang->chiTiet->isEmpty()) {
             return redirect()->route('checkout.show')->withErrors(['checkout' => 'Giỏ hàng của bạn đang trống.']);
         }
 
-        $tongTien = $gioHang->chiTiet->sum(fn($ct) => $ct->so_luong * $ct->don_gia);
+        $tongTien = $gioHang->chiTiet->sum(fn ($ct) => $ct->so_luong * $ct->don_gia);
         $giamGia = 0;
         $voucher = null;
 
@@ -141,23 +139,23 @@ protected function layGioHang()
             $user = Auth::user();
             $gioHang = $this->layGioHang();
 
-            if (!$gioHang || $gioHang->chiTiet->isEmpty()) {
+            if (! $gioHang || $gioHang->chiTiet->isEmpty()) {
                 return back()->withErrors(['checkout' => 'Giỏ hàng rỗng!']);
             }
 
-            $tongTien = $gioHang->chiTiet->sum(fn($ct) => $ct->so_luong * $ct->don_gia);
+            $tongTien = $gioHang->chiTiet->sum(fn ($ct) => $ct->so_luong * $ct->don_gia);
             $giamGia = session('discount_amount', 0);
             $thanhToan = $tongTien - $giamGia;
 
             // Gộp địa chỉ đầy đủ
             $xa = PhuongXa::with('tinhThanh')->find($request->phuong_xa_id);
-            if (!$xa) {
+            if (! $xa) {
                 return back()->withErrors(['phuong_xa_id' => 'Không tìm thấy phường/xã.']);
             }
-            $diaChi = $request->so_nha . ', ' . $xa->ten_phuong_xa . ', ' . $xa->tinhThanh->ten_tinh;
+            $diaChi = $request->so_nha.', '.$xa->ten_phuong_xa.', '.$xa->tinhThanh->ten_tinh;
 
             // Tạo mã đơn hàng
-            $maDonHang = 'DH' . date('YmdHis') . rand(100, 999);
+            $maDonHang = 'DH'.date('YmdHis').rand(100, 999);
 
             // Tạo đơn hàng
             $donHang = DonHang::create([
@@ -194,20 +192,21 @@ protected function layGioHang()
             if ($request->phuong_thuc === 'vnpay') {
                 session(['pending_order_id' => $donHang->id]);
                 DB::commit();
+
                 return $this->createVNPayPayment($donHang);
             } else {
                 $this->xoaGioHangSauDatHang();
                 DB::commit();
+
                 return redirect()->route('checkout.success', ['order' => $donHang->ma_don_hang])
-                    ->with('success', 'Đặt hàng thành công! Mã đơn hàng: ' . $maDonHang);
+                    ->with('success', 'Đặt hàng thành công! Mã đơn hàng: '.$maDonHang);
             }
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['checkout' => 'Lỗi khi xử lý đơn hàng: ' . $e->getMessage()]);
+
+            return back()->withErrors(['checkout' => 'Lỗi khi xử lý đơn hàng: '.$e->getMessage()]);
         }
     }
-
-
 
     // public function paymentSuccess($orderCode = null)
     // {
@@ -221,7 +220,6 @@ protected function layGioHang()
 
     //     return view('client.payment-success', compact('donHang'));
     // }
-
 
     // tích hợp gửi mail vào trong paymentSuccess thong báo khi đặt hàng
 
@@ -249,12 +247,12 @@ protected function layGioHang()
                 ->where('ma_don_hang', $orderCode)
                 ->first();
 
-            // GỬI MAIL 
+            // GỬI MAIL
             if ($donHang && $donHang->email) {
                 try {
                     Mail::to($donHang->email)->send(new OrderReceivedMail($donHang));
                 } catch (\Exception $e) {
-                    \Log::error('Lỗi gửi mail xác nhận đơn hàng: ' . $e->getMessage());
+                    \Log::error('Lỗi gửi mail xác nhận đơn hàng: '.$e->getMessage());
                 }
             }
         }
@@ -262,60 +260,58 @@ protected function layGioHang()
         return view('client.payment-success', compact('donHang', 'dsTinhThanh'));
     }
 
-
-
     protected function createVNPayPayment($donHang)
     {
-        $vnp_Url = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
+        $vnp_Url = 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html';
         $vnp_Returnurl = route('vnpay.return');
         $vnp_TmnCode = env('VNPAY_TMN_CODE', 'VNPAY_TMN_CODE'); // Mã website tại VNPAY
         $vnp_HashSecret = env('VNPAY_HASH_SECRET', 'VNPAY_HASH_SECRET'); // Chuỗi bí mật
 
         $vnp_TxnRef = $donHang->ma_don_hang; // Mã đơn hàng
-        $vnp_OrderInfo = 'Thanh toán đơn hàng ' . $donHang->ma_don_hang;
+        $vnp_OrderInfo = 'Thanh toán đơn hàng '.$donHang->ma_don_hang;
         $vnp_OrderType = 'billpayment';
         $vnp_Amount = $donHang->thanh_toan * 100; // VNPay yêu cầu số tiền * 100
         $vnp_Locale = 'vn';
         $vnp_BankCode = 'NCB';
         $vnp_IpAddr = request()->ip();
 
-        $inputData = array(
-            "vnp_Version" => "2.1.0",
-            "vnp_TmnCode" => $vnp_TmnCode,
-            "vnp_Amount" => $vnp_Amount,
-            "vnp_Command" => "pay",
-            "vnp_CreateDate" => date('YmdHis'),
-            "vnp_CurrCode" => "VND",
-            "vnp_IpAddr" => $vnp_IpAddr,
-            "vnp_Locale" => $vnp_Locale,
-            "vnp_OrderInfo" => $vnp_OrderInfo,
-            "vnp_OrderType" => $vnp_OrderType,
-            "vnp_ReturnUrl" => $vnp_Returnurl,
-            "vnp_TxnRef" => $vnp_TxnRef,
-        );
+        $inputData = [
+            'vnp_Version' => '2.1.0',
+            'vnp_TmnCode' => $vnp_TmnCode,
+            'vnp_Amount' => $vnp_Amount,
+            'vnp_Command' => 'pay',
+            'vnp_CreateDate' => date('YmdHis'),
+            'vnp_CurrCode' => 'VND',
+            'vnp_IpAddr' => $vnp_IpAddr,
+            'vnp_Locale' => $vnp_Locale,
+            'vnp_OrderInfo' => $vnp_OrderInfo,
+            'vnp_OrderType' => $vnp_OrderType,
+            'vnp_ReturnUrl' => $vnp_Returnurl,
+            'vnp_TxnRef' => $vnp_TxnRef,
+        ];
 
-        if (isset($vnp_BankCode) && $vnp_BankCode != "") {
+        if (isset($vnp_BankCode) && $vnp_BankCode != '') {
             $inputData['vnp_BankCode'] = $vnp_BankCode;
         }
 
         ksort($inputData);
-        $query = "";
+        $query = '';
         $i = 0;
-        $hashdata = "";
+        $hashdata = '';
         foreach ($inputData as $key => $value) {
             if ($i == 1) {
-                $hashdata .= '&' . urlencode($key) . "=" . urlencode($value);
+                $hashdata .= '&'.urlencode($key).'='.urlencode($value);
             } else {
-                $hashdata .= urlencode($key) . "=" . urlencode($value);
+                $hashdata .= urlencode($key).'='.urlencode($value);
                 $i = 1;
             }
-            $query .= urlencode($key) . "=" . urlencode($value) . '&';
+            $query .= urlencode($key).'='.urlencode($value).'&';
         }
 
-        $vnp_Url = $vnp_Url . "?" . $query;
+        $vnp_Url = $vnp_Url.'?'.$query;
         if (isset($vnp_HashSecret)) {
             $vnpSecureHash = hash_hmac('sha512', $hashdata, $vnp_HashSecret);
-            $vnp_Url .= 'vnp_SecureHash=' . $vnpSecureHash;
+            $vnp_Url .= 'vnp_SecureHash='.$vnpSecureHash;
         }
 
         return redirect($vnp_Url);
@@ -324,11 +320,11 @@ protected function layGioHang()
     public function vnpayReturn(Request $request)
     {
         $vnp_HashSecret = env('VNPAY_HASH_SECRET', 'VNPAY_HASH_SECRET');
-        $inputData = array();
-        $returnData = array();
+        $inputData = [];
+        $returnData = [];
 
         foreach ($request->all() as $key => $value) {
-            if (substr($key, 0, 4) == "vnp_") {
+            if (substr($key, 0, 4) == 'vnp_') {
                 $inputData[$key] = $value;
             }
         }
@@ -337,12 +333,12 @@ protected function layGioHang()
         unset($inputData['vnp_SecureHash']);
         ksort($inputData);
         $i = 0;
-        $hashData = "";
+        $hashData = '';
         foreach ($inputData as $key => $value) {
             if ($i == 1) {
-                $hashData = $hashData . '&' . urlencode($key) . "=" . urlencode($value);
+                $hashData = $hashData.'&'.urlencode($key).'='.urlencode($value);
             } else {
-                $hashData = $hashData . urlencode($key) . "=" . urlencode($value);
+                $hashData = $hashData.urlencode($key).'='.urlencode($value);
                 $i = 1;
             }
         }
@@ -360,7 +356,7 @@ protected function layGioHang()
                 }
 
                 return redirect()->route('checkout.success', ['order' => $inputData['vnp_TxnRef']])
-                    ->with('success', 'Thanh toán thành công! Mã đơn hàng: ' . $inputData['vnp_TxnRef']);
+                    ->with('success', 'Thanh toán thành công! Mã đơn hàng: '.$inputData['vnp_TxnRef']);
             } else {
                 // Thanh toán thất bại
                 if ($orderId) {

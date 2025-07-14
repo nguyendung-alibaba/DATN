@@ -2,17 +2,21 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class GioHang extends Model
 {
     use HasFactory;
 
     protected $table = 'gio_hang';
+
     protected $primaryKey = 'cart_id';
+
     public $incrementing = true;
+
     protected $keyType = 'int';
+
     public $timestamps = true;
 
     protected $fillable = [
@@ -36,9 +40,9 @@ class GioHang extends Model
     {
         return $this->hasOne(PhienGioHang::class, 'cart_id', 'cart_id');
     }
-    public function chiTiet()
-{
-    return $this->hasMany(\App\Models\ChiTietGioHang::class, 'cart_id', 'cart_id');
-}
 
+    public function chiTiet()
+    {
+        return $this->hasMany(\App\Models\ChiTietGioHang::class, 'cart_id', 'cart_id');
+    }
 }

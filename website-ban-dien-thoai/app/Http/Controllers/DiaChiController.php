@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\PhuongXa;
 use App\Models\TinhThanh;
+use Illuminate\Http\Request;
 
 class DiaChiController extends Controller
 {
@@ -13,13 +13,14 @@ class DiaChiController extends Controller
     {
         $tinhId = $request->query('tinh_id');
 
-        if (!$tinhId) {
+        if (! $tinhId) {
             return response()->json([
-                'message' => 'Thiếu tham số tinh_id'
+                'message' => 'Thiếu tham số tinh_id',
             ], 400);
         }
 
         $dsPhuongXa = PhuongXa::where('ma_tinh', $tinhId)->get(['id', 'ten_phuong_xa']);
+
         return response()->json($dsPhuongXa);
     }
 
@@ -27,6 +28,7 @@ class DiaChiController extends Controller
     public function getTinhThanh()
     {
         $dsTinhThanh = TinhThanh::all(['id', 'ten_tinh']);
+
         return response()->json($dsTinhThanh);
     }
 
@@ -35,7 +37,7 @@ class DiaChiController extends Controller
     {
         $tinh = TinhThanh::find($id);
 
-        if (!$tinh) {
+        if (! $tinh) {
             return response()->json(['message' => 'Không tìm thấy tỉnh/thành'], 404);
         }
 
@@ -43,7 +45,7 @@ class DiaChiController extends Controller
 
         return response()->json([
             'tinh' => $tinh->ten_tinh,
-            'phuong_xa' => $phuongXa
+            'phuong_xa' => $phuongXa,
         ]);
     }
 }

@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use App\Models\GioHang;
 use App\Models\ChiTietGioHang;
+use App\Models\GioHang;
 use App\Models\SanPham;
 use App\Models\Variant;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class CartController extends Controller
 {
@@ -20,7 +20,7 @@ class CartController extends Controller
         $sessionId = session()->getId();
 
         return GioHang::firstOrCreate([
-            'user_id'    => $userId,
+            'user_id' => $userId,
             'session_id' => $userId ? null : $sessionId,
         ]);
     }
@@ -46,12 +46,12 @@ class CartController extends Controller
     /**
      * Thêm sản phẩm vào giỏ
      */
-public function store(Request $request)
+    public function store(Request $request)
     {
         $request->validate([
             'product_id' => 'required|exists:san_pham,product_id', // Kiểm tra lại tên bảng: 'san_phams' hay 'san_pham'?
             'variant_id' => 'nullable|exists:variants,id', // 'nullable' cho phép variant_id là null nếu không có biến thể
-            'quantity'   => 'required|integer|min:1',
+            'quantity' => 'required|integer|min:1',
         ]);
 
         $cart = $this->getOrCreateCart();
@@ -72,12 +72,12 @@ public function store(Request $request)
                 ->where('product_id', $productId)
                 ->first();
 
-            if (!$variant) {
+            if (! $variant) {
                 // Nếu biến thể không tồn tại hoặc không thuộc sản phẩm này,
                 // có thể báo lỗi hoặc quyết định không thêm dưới dạng biến thể.
                 // Hiện tại, chúng ta sẽ báo lỗi để đảm bảo tính đúng đắn.
                 return back()->withErrors(['variant_id' => 'Biến thể không hợp lệ hoặc không thuộc sản phẩm này.'])
-                             ->withInput(); // Giữ lại dữ liệu đã nhập
+                    ->withInput(); // Giữ lại dữ liệu đã nhập
             }
             // Lấy giá từ biến thể. Đảm bảo tên cột `price` (hoặc `gia_ban`) khớp với database của bạn.
             $donGia = $variant->price ?? $product->gia_ban;
@@ -103,17 +103,16 @@ public function store(Request $request)
             $cart->chiTietGioHang()->create([
                 'product_id' => $productId,
                 'variant_id' => $variantId, // KHẮC PHỤC CHÍNH Ở ĐÂY: Đảm bảo variant_id được lưu
-                'so_luong'   => $request->quantity,
-                'don_gia'    => $donGia,
-                'status'     => 'active',
-                'selected'   => true,
+                'so_luong' => $request->quantity,
+                'don_gia' => $donGia,
+                'status' => 'active',
+                'selected' => true,
             ]);
             $message = 'Đã thêm sản phẩm vào giỏ hàng!';
         }
 
         return redirect()->route('cart.index')->with('success', $message);
     }
-
 
     /**
      * Cập nhật số lượng sản phẩm trong giỏ
@@ -161,6 +160,7 @@ public function store(Request $request)
 
         return redirect()->route('cart.index')->with('success', 'Đã xóa toàn bộ giỏ hàng!');
     }
+
     /**
      * Cập nhật số lượng hàng loạt trong giỏ hàng
      */

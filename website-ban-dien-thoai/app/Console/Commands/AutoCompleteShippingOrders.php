@@ -3,8 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Models\DonHang;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Console\Command;
 
 class AutoCompleteShippingOrders extends Command
@@ -36,7 +34,7 @@ class AutoCompleteShippingOrders extends Command
         foreach ($orders as $order) {
             $order->update([
                 'trang_thai' => 'completed',
-                'ngay_hoan_thanh' => now()
+                'ngay_hoan_thanh' => now(),
             ]);
         }
     }

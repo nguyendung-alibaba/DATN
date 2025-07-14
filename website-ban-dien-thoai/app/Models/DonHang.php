@@ -4,13 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Carbon\Carbon;
 
 class DonHang extends Model
 {
     use HasFactory;
 
     protected $table = 'don_hang';
+
     protected $primaryKey = 'id';
 
     protected $fillable = [
@@ -106,46 +106,45 @@ class DonHang extends Model
     public function getTrangThaiTextAttribute()
     {
         return match ($this->trang_thai) {
-            'pending'          => 'Chờ xác nhận',
-            'confirmed'        => 'Đã xác nhận',
-            'shipping'         => 'Đang giao hàng',
-            'completed'        => 'Hoàn thành',
-            'cancelled'        => 'Đã hủy',
-            'failed'           => 'Giao thất bại',
-            'returned'         => 'Đã trả về kho',
-            'failed_returned'  => 'Đã nhận về kho',
-            'complaint'     => 'Khiếu nại / Trả hàng',
-            'refunded'      => 'Đã hoàn tiền',
+            'pending' => 'Chờ xác nhận',
+            'confirmed' => 'Đã xác nhận',
+            'shipping' => 'Đang giao hàng',
+            'completed' => 'Hoàn thành',
+            'cancelled' => 'Đã hủy',
+            'failed' => 'Giao thất bại',
+            'returned' => 'Đã trả về kho',
+            'failed_returned' => 'Đã nhận về kho',
+            'complaint' => 'Khiếu nại / Trả hàng',
+            'refunded' => 'Đã hoàn tiền',
 
-            default            => 'Không xác định',
+            default => 'Không xác định',
         };
     }
 
     public function getTrangThaiMauAttribute()
     {
         return match ($this->trang_thai) {
-            'pending'          => 'warning',    // Vàng
-            'confirmed'        => 'info',       // Xanh dương nhạt
-            'shipping'         => 'primary',    // Xanh dương đậm
-            'completed'        => 'success',    // Xanh lá
-            'cancelled'        => 'danger',     // Đỏ
-            'failed'           => 'danger',     // Đỏ
-            'returned'         => 'dark',       // Đen/xám đậm
-            'failed_returned'  => 'secondary',  // Xám nhạt
-            'complaint'     => 'warning',    // Vàng
-            'refunded'      => 'success',    // Xanh lá
-            default            => 'secondary',  // Xám mặc định
+            'pending' => 'warning',    // Vàng
+            'confirmed' => 'info',       // Xanh dương nhạt
+            'shipping' => 'primary',    // Xanh dương đậm
+            'completed' => 'success',    // Xanh lá
+            'cancelled' => 'danger',     // Đỏ
+            'failed' => 'danger',     // Đỏ
+            'returned' => 'dark',       // Đen/xám đậm
+            'failed_returned' => 'secondary',  // Xám nhạt
+            'complaint' => 'warning',    // Vàng
+            'refunded' => 'success',    // Xanh lá
+            default => 'secondary',  // Xám mặc định
         };
     }
-
 
     public function getPhuongThucThanhToanTextAttribute()
     {
         $methodMap = [
-            'cod'         => 'Thanh toán khi nhận hàng (COD)',
-            'vnpay'       => 'Thanh toán qua VNPay',
-            'bank'        => 'Chuyển khoản ngân hàng',
-            'credit_card' => 'Thẻ tín dụng'
+            'cod' => 'Thanh toán khi nhận hàng (COD)',
+            'vnpay' => 'Thanh toán qua VNPay',
+            'bank' => 'Chuyển khoản ngân hàng',
+            'credit_card' => 'Thẻ tín dụng',
         ];
 
         return $methodMap[$this->phuong_thuc_thanh_toan] ?? 'Không xác định';
@@ -153,17 +152,17 @@ class DonHang extends Model
 
     public function getTongTienFormattedAttribute()
     {
-        return number_format($this->tong_tien, 0, ',', '.') . '₫';
+        return number_format($this->tong_tien, 0, ',', '.').'₫';
     }
 
     public function getGiamGiaFormattedAttribute()
     {
-        return number_format($this->giam_gia, 0, ',', '.') . '₫';
+        return number_format($this->giam_gia, 0, ',', '.').'₫';
     }
 
     public function getThanhToanFormattedAttribute()
     {
-        return number_format($this->thanh_toan, 0, ',', '.') . '₫';
+        return number_format($this->thanh_toan, 0, ',', '.').'₫';
     }
 
     // === Helpers ===
@@ -186,10 +185,12 @@ class DonHang extends Model
     {
         return $this->trang_thai === 'confirmed';
     }
+
     public function getSoLanGiaoThatBaiTextAttribute()
     {
-        return $this->so_lan_giao_that_bai . ' lần';
+        return $this->so_lan_giao_that_bai.' lần';
     }
+
     public function canGiaoLai()
     {
         return $this->trang_thai === 'failed' && ($this->so_lan_giao_that_bai < 2);

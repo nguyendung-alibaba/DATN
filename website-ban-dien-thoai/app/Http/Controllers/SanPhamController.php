@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Color;
 use App\Models\DanhMucSanPham;
 use App\Models\SanPham;
-use App\Models\ProductImage;
 use App\Models\Size;
 use App\Models\ThuongHieu;
 use App\Models\Variant;
@@ -21,6 +20,7 @@ class SanPhamController extends Controller
     public function index()
     {
         $sanphams = SanPham::with(['danhMuc', 'thuongHieu', 'variants.color', 'variants.size'])->latest()->get();
+
         return view('admin.sanpham.index', compact('sanphams'));
     }
 
@@ -30,6 +30,7 @@ class SanPhamController extends Controller
         $thuonghieus = ThuongHieu::all();
         $colors = Color::all();
         $sizes = Size::all();
+
         return view('admin.sanpham.create', compact('danhmucs', 'thuonghieus', 'colors', 'sizes'));
     }
 
@@ -59,19 +60,22 @@ class SanPhamController extends Controller
             }
 
             DB::commit();
+
             return redirect()->route('sanpham.index')->with('success', 'Đã thêm sản phẩm thành công!');
         } catch (\Exception $e) {
             DB::rollBack();
             if (isset($productData['image']) && Storage::disk('public')->exists($productData['image'])) {
                 Storage::disk('public')->delete($productData['image']);
             }
-            return redirect()->back()->withInput()->with('error', 'Có lỗi xảy ra: ' . $e->getMessage());
+
+            return redirect()->back()->withInput()->with('error', 'Có lỗi xảy ra: '.$e->getMessage());
         }
     }
 
     public function show($id)
     {
         $sanpham = SanPham::with(['danhMuc', 'thuongHieu', 'variants.color', 'variants.size', 'images'])->findOrFail($id);
+
         return view('admin.sanpham.show', compact('sanpham'));
     }
 
@@ -82,6 +86,7 @@ class SanPhamController extends Controller
         $thuonghieus = ThuongHieu::all();
         $colors = Color::all();
         $sizes = Size::all();
+
         return view('admin.sanpham.edit', compact('sanpham', 'danhmucs', 'thuonghieus', 'colors', 'sizes'));
     }
 
@@ -119,10 +124,12 @@ class SanPhamController extends Controller
             }
 
             DB::commit();
+
             return redirect()->route('sanpham.index')->with('success', 'Cập nhật sản phẩm thành công!');
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->withInput()->with('error', 'Có lỗi xảy ra: ' . $e->getMessage());
+
+            return redirect()->back()->withInput()->with('error', 'Có lỗi xảy ra: '.$e->getMessage());
         }
     }
 
@@ -150,10 +157,12 @@ class SanPhamController extends Controller
             $sanpham->delete();
 
             DB::commit();
+
             return redirect()->route('sanpham.index')->with('success', 'Đã xóa sản phẩm thành công!');
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->with('error', 'Có lỗi xảy ra khi xóa: ' . $e->getMessage());
+
+            return redirect()->back()->with('error', 'Có lỗi xảy ra khi xóa: '.$e->getMessage());
         }
     }
 
@@ -185,7 +194,7 @@ class SanPhamController extends Controller
         }
 
         $variantIdsToDelete = array_diff($existingVariantIds, $submittedVariantIds);
-        if (!empty($variantIdsToDelete)) {
+        if (! empty($variantIdsToDelete)) {
             $variantsToDelete = Variant::whereIn('id', $variantIdsToDelete)->get();
             foreach ($variantsToDelete as $variant) {
                 if ($variant->thumbnail) {
@@ -207,7 +216,7 @@ class SanPhamController extends Controller
             'so_luong_ton' => 'nullable|integer|min:0',
             'mo_ta_ngan' => 'nullable|string|max:500',
             'mo_ta_chi_tiet' => 'nullable|string',
-            'image' => ($productId ? 'nullable' : 'required') . '|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image' => ($productId ? 'nullable' : 'required').'|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'extra_images' => 'nullable|array',
             'extra_images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'is_featured' => 'nullable|boolean',
@@ -237,7 +246,7 @@ class SanPhamController extends Controller
         }
 
         while ($query->exists()) {
-            $slug = $originalSlug . '-' . $count++;
+            $slug = $originalSlug.'-'.$count++;
             $query = SanPham::where('slug', $slug);
             if ($excludeId) {
                 $query->where('product_id', '!=', $excludeId);
@@ -252,6 +261,7 @@ class SanPhamController extends Controller
         if ($oldFilePath) {
             $this->deleteImage($oldFilePath);
         }
+
         return $file->store($folder, 'public');
     }
 

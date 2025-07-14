@@ -10,15 +10,14 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up()
-{
-    Schema::create('colors', function (Blueprint $table) {
-        $table->id();
-        $table->string('name'); // tên màu, ví dụ: Đỏ, Xanh, Đen...
-        $table->string('code')->nullable(); // mã màu HEX, ví dụ: #FF0000 (nếu cần)
-        $table->timestamps();
-    });
-}
-
+    {
+        Schema::create('colors', function (Blueprint $table) {
+            $table->id();
+            $table->string('name'); // tên màu, ví dụ: Đỏ, Xanh, Đen...
+            $table->string('code')->nullable(); // mã màu HEX, ví dụ: #FF0000 (nếu cần)
+            $table->timestamps();
+        });
+    }
 
     /**
      * Reverse the migrations.

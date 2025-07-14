@@ -1,12 +1,12 @@
 <?php
+
 // app/Http/Controllers/VariantController.php
 
 namespace App\Http\Controllers;
 
-use App\Models\SanPham;
 use App\Models\BienTheSanPham;
+use App\Models\SanPham;
 use App\Models\ThuocTinh;
-use App\Models\GiaTriThuocTinh;
 use Illuminate\Http\Request;
 
 class VariantController extends Controller
@@ -18,6 +18,7 @@ class VariantController extends Controller
         // Lấy các thuộc tính dùng cho biến thể
         $attributes = ThuocTinh::where('is_variant_attribute', true)
             ->with('values')->get();
+
         return view('variant.create', compact('sanpham', 'attributes'));
     }
 
@@ -30,7 +31,7 @@ class VariantController extends Controller
             'ma_sku' => 'required|unique:bien_the_san_pham,ma_sku',
             'gia_ban' => 'required|numeric',
             'so_luong_ton' => 'required|integer',
-            'attributes' => 'required|array'
+            'attributes' => 'required|array',
         ]);
 
         $bienThe = $sanpham->bienThe()->create([
@@ -43,7 +44,7 @@ class VariantController extends Controller
         // Gắn thuộc tính cho biến thể
         foreach ($request->attributes as $attribute_id => $attribute_value_id) {
             $bienThe->chiTiet()->create([
-                'attribute_value_id' => $attribute_value_id
+                'attribute_value_id' => $attribute_value_id,
             ]);
         }
 
@@ -72,7 +73,7 @@ class VariantController extends Controller
             'ma_sku' => 'required|unique:bien_the_san_pham,ma_sku,'.$variant_id.',variant_id',
             'gia_ban' => 'required|numeric',
             'so_luong_ton' => 'required|integer',
-            'attributes' => 'required|array'
+            'attributes' => 'required|array',
         ]);
 
         $bienThe->update([
@@ -85,7 +86,7 @@ class VariantController extends Controller
         $bienThe->chiTiet()->delete();
         foreach ($request->attributes as $attribute_id => $attribute_value_id) {
             $bienThe->chiTiet()->create([
-                'attribute_value_id' => $attribute_value_id
+                'attribute_value_id' => $attribute_value_id,
             ]);
         }
 

@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use App\Models\SanPham; // Đảm bảo đã import model SanPham
-use App\Models\Color; // Đảm bảo đã import model Color
-use App\Models\Size; // Đảm bảo đã import model Size
+// Đảm bảo đã import model SanPham
+// Đảm bảo đã import model Color
+// Đảm bảo đã import model Size
 use Illuminate\Database\Eloquent\Model;
 
 class Variant extends Model
@@ -27,14 +27,18 @@ class Variant extends Model
     /**
      * Quan hệ: Mỗi biến thể thuộc về 1 sản phẩm
      */
-    public function sanPham() {
-    return $this->belongsTo(SanPham::class, 'product_id');
-}
-public function color() {
-    return $this->belongsTo(Color::class, 'color_id');
-}
-public function size() {
-    return $this->belongsTo(Size::class, 'size_id');
-}
+    public function sanPham()
+    {
+        return $this->belongsTo(SanPham::class, 'product_id');
+    }
 
+    public function color()
+    {
+        return $this->belongsTo(Color::class, 'color_id');
+    }
+
+    public function size()
+    {
+        return $this->belongsTo(Size::class, 'size_id');
+    }
 }

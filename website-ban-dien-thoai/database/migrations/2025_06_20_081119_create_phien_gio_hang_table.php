@@ -15,7 +15,7 @@ class CreatePhienGioHangTable extends Migration
             $table->unsignedBigInteger('cart_id')->unique();
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('expires_at');
-            
+
             $table->foreign('cart_id')->references('cart_id')->on('gio_hang')->onDelete('cascade');
         });
     }
@@ -25,4 +25,3 @@ class CreatePhienGioHangTable extends Migration
         Schema::dropIfExists('phien_gio_hang');
     }
 }
-
