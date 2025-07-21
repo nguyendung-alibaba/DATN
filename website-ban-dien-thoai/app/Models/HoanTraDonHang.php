@@ -17,6 +17,7 @@ class HoanTraDonHang extends Model
         'ly_do',
         'trang_thai',
         'ly_do_tu_choi',
+        'nguoi_hoan_id',
         'phuong_thuc_hoan',
         'stk_nguoi_nhan',
         'ngay_yeu_cau',
@@ -45,5 +46,9 @@ class HoanTraDonHang extends Model
     public function isRefunded()
     {
         return $this->trang_thai === 'refunded';
+    }
+    public function nguoiHoan()
+    {
+        return $this->belongsTo(User::class, 'nguoi_hoan_id');
     }
 }

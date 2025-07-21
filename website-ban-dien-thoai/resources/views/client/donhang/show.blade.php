@@ -3,120 +3,570 @@
 @section('title', 'Chi tiết đơn hàng')
 
 @section('content')
-<div class="container py-4">
-    <h3 class="mb-4">Chi tiết đơn hàng #{{ $donHang->ma_don_hang }}</h3>
+<div class="container-fluid py-4">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="d-flex align-items-center mb-3">
+                <a href="{{ route('client.donhang.index') }}" class="btn btn-outline-secondary me-3">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Quay lại
+                </a>
+                <div>
+                    <h2 class="mb-1 fw-bold text-dark">
+                        <i class="fas fa-file-invoice me-2 text-primary"></i>
+                        Chi tiết đơn hàng
+                    </h2>
+                    <p class="text-muted mb-0">Mã đơn hàng: <span class="fw-bold text-primary">#{{ $donHang->ma_don_hang }}</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
 
+    <!-- Success Message -->
     @if (session('success'))
-    <div class="alert alert-success">{{ session('success') }}</div>
+    <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
     @endif
 
-    <div class="mb-3">
-        <p><strong>Trạng thái:</strong>
-            <span class="badge bg-{{ 
-                $donHang->trang_thai == 'pending' ? 'secondary' :
-                ($donHang->trang_thai == 'confirmed' ? 'primary' :
-                ($donHang->trang_thai == 'shipping' ? 'info' :
-                ($donHang->trang_thai == 'completed' ? 'success' :
-                ($donHang->trang_thai == 'cancelled' ? 'danger' : 'warning')))) 
-            }}">
-                {{ ucfirst(__($donHang->trang_thai)) }}
-            </span>
-        </p>
-        <p><strong>Ngày đặt:</strong> {{ \Carbon\Carbon::parse($donHang->ngay_dat)->format('d/m/Y H:i') }}</p>
-        <p><strong>Phương thức thanh toán:</strong> {{ $donHang->phuong_thuc_thanh_toan_text }}</p>
-        <p><strong>Địa chỉ:</strong> {{ $donHang->dia_chi }}</p>
-        <p><strong>Ghi chú:</strong> {{ $donHang->ghi_chu ?? 'Không có' }}</p>
+    <div class="row">
+        <!-- Left Column - Order Info -->
+        <div class="col-lg-8">
+            <!-- Order Status Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Thông tin đơn hàng
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 bg-light rounded">
+                                <i class="fas fa-flag text-primary me-3 fs-5"></i>
+                                <div>
+                                    <small class="text-muted d-block">Trạng thái</small>
+                                    <span class="badge bg-{{ 
+                                        $donHang->trang_thai == 'pending' ? 'secondary' :
+                                        ($donHang->trang_thai == 'confirmed' ? 'primary' :
+                                        ($donHang->trang_thai == 'shipping' ? 'info' :
+                                        ($donHang->trang_thai == 'completed' ? 'success' :
+                                        ($donHang->trang_thai == 'cancelled' ? 'danger' : 'warning')))) 
+                                    }} rounded-pill px-3 py-2">
+                                        {{ ucfirst(__($donHang->trang_thai)) }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 bg-light rounded">
+                                <i class="fas fa-calendar-alt text-primary me-3 fs-5"></i>
+                                <div>
+                                    <small class="text-muted d-block">Ngày đặt</small>
+                                    <span class="fw-semibold">{{ \Carbon\Carbon::parse($donHang->ngay_dat)->format('d/m/Y H:i') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 bg-light rounded">
+                                <i class="fas fa-credit-card text-primary me-3 fs-5"></i>
+                                <div>
+                                    <small class="text-muted d-block">Phương thức thanh toán</small>
+                                    <span class="fw-semibold">{{ $donHang->phuong_thuc_thanh_toan_text }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start p-3 bg-light rounded">
+                                <i class="fas fa-map-marker-alt text-primary me-3 fs-5 mt-1"></i>
+                                <div>
+                                    <small class="text-muted d-block">Địa chỉ giao hàng</small>
+                                    <span class="fw-semibold">{{ $donHang->dia_chi }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        @if($donHang->ghi_chu)
+                        <div class="col-12">
+                            <div class="d-flex align-items-start p-3 bg-light rounded">
+                                <i class="fas fa-sticky-note text-primary me-3 fs-5 mt-1"></i>
+                                <div>
+                                    <small class="text-muted d-block">Ghi chú</small>
+                                    <span class="fw-semibold">{{ $donHang->ghi_chu }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
 
-        {{-- Thông tin hoàn trả nếu có --}}
-        @if ($donHang->hoanTra)
-        <div class="alert alert-warning mt-3">
-            <h5 class="mb-2">📢 Đã gửi yêu cầu hoàn trả</h5>
-            <p><strong>Thời gian gửi:</strong> {{ \Carbon\Carbon::parse($donHang->hoanTra->ngay_yeu_cau)->format('d/m/Y H:i') }}</p>
-            <p><strong>Lý do:</strong> {{ $donHang->hoanTra->ly_do }}</p>
-            <p><strong>Phương thức hoàn:</strong> {{ $donHang->hoanTra->phuong_thuc_hoan }}</p>
-            <p><strong>Số tài khoản:</strong> {{ $donHang->hoanTra->stk_nguoi_nhan }}</p>
-            <p><strong>Trạng thái hoàn trả:</strong>
-                <span class="badge bg-{{ $donHang->hoanTra->trang_thai === 'da_hoan_tra' ? 'success' : ($donHang->hoanTra->trang_thai === 'dang_tra' ? 'info' : ($donHang->hoanTra->trang_thai === 'tu_choi' ? 'danger' : 'secondary')) }}">
-                    {{ ucfirst(str_replace('_', ' ', $donHang->hoanTra->trang_thai)) }}
-                </span>
-            </p>
-        </div>
-        @endif
-
-        {{-- Nếu đã hoàn tiền --}}
-        @if ($donHang->ngay_hoan_tien)
-        <div class="alert alert-info mt-3">
-            <h5 class="mb-2">💸 Đơn hàng đã hoàn tiền</h5>
-            <p><strong>Phương thức hoàn tiền:</strong> {{ strtoupper($donHang->phuong_thuc_hoan) }}</p>
-            @if ($donHang->stk_nguoi_nhan)
-            <p><strong>Số tài khoản nhận:</strong> {{ $donHang->stk_nguoi_nhan }}</p>
+            <!-- Return Request Alert -->
+            @if ($donHang->hoanTra)
+            <div class="card shadow-sm mb-4 border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-undo me-2"></i>
+                        Thông tin hoàn trả
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Thời gian gửi yêu cầu</small>
+                                <span class="fw-semibold">{{ \Carbon\Carbon::parse($donHang->hoanTra->ngay_yeu_cau)->format('d/m/Y H:i') }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Trạng thái hoàn trả</small>
+                                <span class="badge bg-{{ $donHang->hoanTra->trang_thai === 'da_hoan_tra' ? 'success' : ($donHang->hoanTra->trang_thai === 'dang_tra' ? 'info' : ($donHang->hoanTra->trang_thai === 'tu_choi' ? 'danger' : 'secondary')) }} rounded-pill">
+                                    {{ ucfirst(str_replace('_', ' ', $donHang->hoanTra->trang_thai)) }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Phương thức hoàn</small>
+                                <span class="fw-semibold">{{ $donHang->hoanTra->phuong_thuc_hoan }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Số tài khoản</small>
+                                <span class="fw-semibold">{{ $donHang->hoanTra->stk_nguoi_nhan }}</span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="mb-0">
+                                <small class="text-muted d-block">Lý do hoàn trả</small>
+                                <span class="fw-semibold">{{ $donHang->hoanTra->ly_do }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             @endif
-            <p><strong>Thời gian hoàn tiền:</strong> {{ \Carbon\Carbon::parse($donHang->ngay_hoan_tien)->format('d/m/Y H:i') }}</p>
+
+            <!-- Refund Information -->
+            @if ($donHang->ngay_hoan_tien)
+            <div class="card shadow-sm mb-4 border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-money-bill-wave me-2"></i>
+                        Thông tin hoàn tiền
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Phương thức hoàn tiền</small>
+                            <span class="fw-semibold">{{ $donHang->hoanTra->phuong_thuc_hoan }}</span>
+                        </div>
+                        @if ($donHang->hoanTra && $donHang->hoanTra->nguoiHoan)
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Người hoàn tiền</small>
+                            <span class="fw-semibold">
+                                {{ $donHang->hoanTra->nguoiHoan->name }}
+                                ({{ $donHang->hoanTra->nguoiHoan->email }})
+                            </span>
+                        </div>
+                        @endif
+
+                        @if ($donHang->stk_nguoi_nhan)
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Số tài khoản nhận</small>
+                            <span class="fw-semibold">{{ $donHang->stk_nguoi_nhan }}</span>
+                        </div>
+                        @endif
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Thời gian hoàn tiền</small>
+                            <span class="fw-semibold">{{ \Carbon\Carbon::parse($donHang->ngay_hoan_tien)->format('d/m/Y H:i') }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
+
+            <!-- Rejection Alert -->
+            @if ($donHang->hoanTra && $donHang->hoanTra->isRejected())
+            <div class="card shadow-sm mb-4 border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-times-circle me-2"></i>
+                        Yêu cầu hoàn trả bị từ chối
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">Thời gian xử lý</small>
+                            <span class="fw-semibold">{{ \Carbon\Carbon::parse($donHang->hoanTra->updated_at)->format('d/m/Y H:i') }}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">Lý do từ chối</small>
+                            <span class="fw-semibold text-danger">{{ $donHang->hoanTra->ly_do_tu_choi }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
+
+            <!-- Products List -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-shopping-cart me-2"></i>
+                        Danh sách sản phẩm
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <!-- Desktop View -->
+                    <div class="table-responsive d-none d-lg-block">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="border-0 fw-semibold">Sản phẩm</th>
+                                    <th class="border-0 fw-semibold">Biến thể</th>
+                                    <th class="border-0 fw-semibold text-center">Số lượng</th>
+                                    <th class="border-0 fw-semibold text-end">Đơn giá</th>
+                                    <th class="border-0 fw-semibold text-end">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($donHang->chiTiet as $ct)
+                                <tr>
+                                    <td class="py-3">
+                                        <div class="d-flex align-items-center">
+                                            @if ($ct->sanPham && $ct->sanPham->image)
+                                            <img src="{{ asset('storage/' . $ct->sanPham->image) }}"
+                                                alt="{{ $ct->sanPham->ten_san_pham }}"
+                                                class="me-3 rounded"
+                                                style="width: 60px; height: 60px; object-fit: cover;">
+                                            @else
+                                            <img src="https://placehold.co/60x60/e9ecef/6c757d?text=No+Image"
+                                                alt="No Image"
+                                                class="me-3 rounded"
+                                                style="width: 60px; height: 60px; object-fit: cover;">
+                                            @endif
+                                            <div>
+                                                <h6 class="mb-0 fw-semibold">{{ $ct->sanPham->ten_san_pham ?? 'Sản phẩm không tồn tại' }}</h6>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-3">
+                                        @if ($ct->variant)
+                                        <div class="d-flex flex-column gap-1">
+                                            <span class="badge bg-secondary">{{ $ct->variant->color->name ?? 'Không xác định' }}</span>
+                                            <span class="badge bg-info">{{ $ct->variant->size->name ?? 'Không xác định' }}</span>
+                                        </div>
+                                        @else
+                                        <em class="text-muted">Không có biến thể</em>
+                                        @endif
+                                    </td>
+                                    <td class="py-3 text-center">
+                                        <span class="badge bg-light text-dark fs-6">{{ $ct->so_luong }}</span>
+                                    </td>
+                                    <td class="py-3 text-end fw-semibold">{{ number_format($ct->don_gia) }}đ</td>
+                                    <td class="py-3 text-end fw-bold text-primary">{{ number_format($ct->thanh_tien) }}đ</td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Mobile View -->
+                    <div class="d-lg-none">
+                        @foreach ($donHang->chiTiet as $ct)
+                        <div class="p-3 {{ !$loop->last ? 'border-bottom' : '' }}">
+                            <div class="d-flex">
+                                @if ($ct->sanPham && $ct->sanPham->image)
+                                <img src="{{ asset('storage/' . $ct->sanPham->image) }}"
+                                    alt="{{ $ct->sanPham->ten_san_pham }}"
+                                    class="me-3 rounded"
+                                    style="width: 80px; height: 80px; object-fit: cover;">
+                                @else
+                                <img src="https://placehold.co/80x80/e9ecef/6c757d?text=No+Image"
+                                    alt="No Image"
+                                    class="me-3 rounded"
+                                    style="width: 80px; height: 80px; object-fit: cover;">
+                                @endif
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-2 fw-semibold">{{ $ct->sanPham->ten_san_pham ?? 'Sản phẩm không tồn tại' }}</h6>
+
+                                    @if ($ct->variant)
+                                    <div class="mb-2">
+                                        <span class="badge bg-secondary me-1">{{ $ct->variant->color->name ?? 'Không xác định' }}</span>
+                                        <span class="badge bg-info">{{ $ct->variant->size->name ?? 'Không xác định' }}</span>
+                                    </div>
+                                    @endif
+
+                                    <div class="row g-2 text-sm">
+                                        <div class="col-4">
+                                            <small class="text-muted d-block">Số lượng</small>
+                                            <span class="fw-semibold">{{ $ct->so_luong }}</span>
+                                        </div>
+                                        <div class="col-4">
+                                            <small class="text-muted d-block">Đơn giá</small>
+                                            <span class="fw-semibold">{{ number_format($ct->don_gia) }}đ</span>
+                                        </div>
+                                        <div class="col-4">
+                                            <small class="text-muted d-block">Thành tiền</small>
+                                            <span class="fw-bold text-primary">{{ number_format($ct->thanh_tien) }}đ</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
         </div>
-        @endif
+
+        <!-- Right Column - Summary & Actions -->
+        <div class="col-lg-4">
+            <!-- Order Summary -->
+            <div class="card shadow-sm mb-4 border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calculator me-2"></i>
+                        Tổng kết đơn hàng
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                        <span class="text-muted">Tổng cộng:</span>
+                        <h4 class="mb-0 fw-bold text-primary">{{ $donHang->thanh_toan_formatted }}</h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-cogs me-2"></i>
+                        Thao tác
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        @if ($donHang->trang_thai === 'shipping')
+                        <form action="{{ route('client.donhang.hoanThanh', $donHang->id) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="btn btn-success btn-lg w-100"
+                                onclick="return confirm('Xác nhận bạn đã nhận được hàng?')">
+                                <i class="fas fa-check-circle me-2"></i>
+                                Tôi đã nhận được hàng
+                            </button>
+                        </form>
+                        @endif
+
+                        @if ($donHang->trang_thai === 'completed' && !$donHang->hoanTra)
+                        <a href="{{ route('donhang.khieunai', $donHang->id) }}" class="btn btn-warning btn-lg">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Khiếu nại / Trả hàng
+                        </a>
+                        @endif
+
+                        @if (in_array($donHang->trang_thai, ['pending', 'confirmed']))
+                        <form action="{{ route('donhang.huy', $donHang->id) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="btn btn-danger btn-lg w-100"
+                                onclick="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">
+                                <i class="fas fa-times-circle me-2"></i>
+                                Hủy đơn hàng
+                            </button>
+                        </form>
+                        @endif
+
+                        <a href="{{ route('client.donhang.index') }}" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-list me-2"></i>
+                            Xem tất cả đơn hàng
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Progress (if applicable) -->
+            @if(in_array($donHang->trang_thai, ['pending', 'confirmed', 'shipping', 'completed']))
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-truck me-2"></i>
+                        Tiến trình đơn hàng
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="progress-steps">
+                        <div class="step {{ in_array($donHang->trang_thai, ['pending', 'confirmed', 'shipping', 'completed']) ? 'completed' : '' }}">
+                            <div class="step-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="step-content">
+                                <h6>Đặt hàng</h6>
+                                <small class="text-muted">Đơn hàng được tạo</small>
+                            </div>
+                        </div>
+                        <div class="step {{ in_array($donHang->trang_thai, ['confirmed', 'shipping', 'completed']) ? 'completed' : '' }}">
+                            <div class="step-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="step-content">
+                                <h6>Xác nhận</h6>
+                                <small class="text-muted">Đơn hàng được xác nhận</small>
+                            </div>
+                        </div>
+                        <div class="step {{ in_array($donHang->trang_thai, ['shipping', 'completed']) ? 'completed' : '' }}">
+                            <div class="step-icon">
+                                <i class="fas fa-shipping-fast"></i>
+                            </div>
+                            <div class="step-content">
+                                <h6>Đang giao</h6>
+                                <small class="text-muted">Hàng đang trên đường</small>
+                            </div>
+                        </div>
+                        <div class="step {{ $donHang->trang_thai === 'completed' ? 'completed' : '' }}">
+                            <div class="step-icon">
+                                <i class="fas fa-flag-checkered"></i>
+                            </div>
+                            <div class="step-content">
+                                <h6>Hoàn thành</h6>
+                                <small class="text-muted">Đã giao hàng</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
+        </div>
     </div>
-
-    @if ($donHang->hoanTra && $donHang->hoanTra->isRejected())
-    <div class="alert alert-danger mt-3">
-        <h5>❌ Yêu cầu hoàn trả đã bị từ chối</h5>
-        <p><strong>Thời gian xử lý:</strong> {{ \Carbon\Carbon::parse($donHang->hoanTra->updated_at)->format('d/m/Y H:i') }}</p>
-        <p><strong>Lý do từ chối:</strong> {{ $donHang->hoanTra->ly_do_tu_choi }}</p>
-    </div>
-    @endif
-
-    {{-- Chi tiết sản phẩm --}}
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>Tên SP</th>
-                <th>Biến thể</th>
-                <th>Số lượng</th>
-                <th>Đơn giá</th>
-                <th>Thành tiền</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach ($donHang->chiTiet as $ct)
-            <tr>
-                <td>{{ $ct->ten_san_pham }}</td>
-                <td>{{ $ct->variant?->color?->ten_mau ?? '' }} / {{ $ct->variant?->size?->ten_size ?? '' }}</td>
-                <td>{{ $ct->so_luong }}</td>
-                <td>{{ number_format($ct->don_gia) }}đ</td>
-                <td>{{ number_format($ct->thanh_tien) }}đ</td>
-            </tr>
-            @endforeach
-        </tbody>
-    </table>
-
-    <div class="mt-3">
-        <p><strong>Tổng cộng:</strong> {{ $donHang->thanh_toan_formatted }}</p>
-    </div>
-
-    {{-- Các nút thao tác --}}
-    <div class="mt-4">
-        @if ($donHang->trang_thai === 'shipping')
-        <form action="{{ route('client.donhang.hoanThanh', $donHang->id) }}" method="POST" class="d-inline">
-            @csrf
-            <button type="submit" class="btn btn-success" onclick="return confirm('Xác nhận bạn đã nhận được hàng?')">
-                Tôi đã nhận được hàng
-            </button>
-        </form>
-        @endif
-
-        @if ($donHang->trang_thai === 'completed' && !$donHang->hoanTra)
-        <a href="{{ route('donhang.khieunai', $donHang->id) }}" class="btn btn-warning">Khiếu nại / Trả hàng</a>
-        @endif
-
-        @if (in_array($donHang->trang_thai, ['pending', 'confirmed']))
-        <form action="{{ route('donhang.huy', $donHang->id) }}" method="POST" class="d-inline">
-            @csrf
-            <button type="submit" class="btn btn-danger" onclick="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">
-                Hủy đơn hàng
-            </button>
-        </form>
-        @endif
-    </div>
-
-    <a href="{{ route('client.donhang.index') }}" class="btn btn-secondary mt-3">Quay lại danh sách</a>
 </div>
+
+<style>
+    /* Custom Styles */
+    .card {
+        border: none;
+        border-radius: 12px;
+    }
+
+    .card:hover {
+        transform: translateY(-2px);
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .badge.rounded-pill {
+        padding: 0.5em 0.8em;
+        font-size: 0.8em;
+    }
+
+    .progress-steps {
+        position: relative;
+    }
+
+    .step {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        position: relative;
+    }
+
+    .step:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        left: 20px;
+        top: 40px;
+        height: 30px;
+        width: 2px;
+        background: #dee2e6;
+    }
+
+    .step.completed:not(:last-child)::after {
+        background: #28a745;
+    }
+
+    .step-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #dee2e6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        flex-shrink: 0;
+        color: #6c757d;
+        position: relative;
+        z-index: 1;
+    }
+
+    .step.completed .step-icon {
+        background: #28a745;
+        color: white;
+    }
+
+    .step-content h6 {
+        margin-bottom: 2px;
+        font-size: 0.9rem;
+    }
+
+    .step-content small {
+        font-size: 0.8rem;
+    }
+
+    @media (max-width: 991.98px) {
+        .container-fluid {
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .card {
+        animation: fadeInUp 0.5s ease-out;
+    }
+
+    /* Table hover effects */
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 123, 255, 0.05);
+    }
+</style>
+
+@endsection
+
+@section('scripts')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<script>
+    // Auto-hide alerts after 5 seconds
+    document.addEventListener('DOMContentLoaded', function() {
+        const alerts = document.querySelectorAll('.alert-dismissible');
+        alerts.forEach(function(alert) {
+            setTimeout(function() {
+                if (alert) {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }
+            }, 5000);
+        });
+    });
+</script>
 @endsection

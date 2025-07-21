@@ -6,6 +6,7 @@ use App\Models\DonHang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\HoanTraDonHang;
+use App\Models\User;
 
 class DonHangController extends Controller
 {
@@ -14,6 +15,7 @@ class DonHangController extends Controller
     public function index(Request $request)
     {
         $query = DonHang::with('hoanTra')->latest();
+        $trangthai2 = HoanTraDonHang::with('trang_thai')->latest();
         if ($request->filled('ma_don')) {
             $query->where('ma_don_hang', 'like', '%' . $request->ma_don . '%');
         }
@@ -33,23 +35,53 @@ class DonHangController extends Controller
                 case 'cho_xu_ly':
                     $query->whereIn('trang_thai', ['pending', 'confirmed']);
                     break;
+
                 case 'dang_giao':
                     $query->where('trang_thai', 'shipping');
                     break;
+
                 case 'hoan_thanh':
                     $query->where('trang_thai', 'completed');
                     break;
+
                 case 'huy':
-                    $query->whereIn('trang_thai', ['cancelled', 'failed']);
+                    $query->where(function ($q) {
+                        $q->whereIn('trang_thai', ['cancelled', 'failed'])
+                            ->orWhereHas('hoanTra', function ($q2) {
+                                $q2->where('trang_thai', 'da_hoan_tra');
+                            });
+                    });
                     break;
+
                 case 'hoan_tra':
                     $query->whereHas('hoanTra', function ($q) {
                         $q->where('trang_thai', 'cho_xu_ly');
                     });
                     break;
+
                 case 'da_hoan':
                     $query->whereHas('hoanTra', function ($q) {
                         $q->where('trang_thai', 'da_hoan_tra');
+                    });
+                    break;
+            }
+        }
+
+        if ($trang_thai = $request->trang_thai) {
+            switch ($trang_thai) {
+                case 'cho_lay_hang':
+                    $query->where('trang_thai', 'pending');
+                    break;
+                case 'da_xu_ly':
+                    $query->where('trang_thai', 'completed');
+                    break;
+                case 'van_chuyen':
+                    $query->where('trang_thai', 'shipping');
+                    break;
+                case 'tra_hoan':
+                    // SỬA ĐOẠN NÀY
+                    $query->whereHas('hoanTra', function ($q) {
+                        $q->whereIn('trang_thai', ['cho_xu_ly', 'da_hoan_tra', 'tu_choi']);
                     });
                     break;
             }
@@ -63,14 +95,21 @@ class DonHangController extends Controller
         }
 
         $donHangs = $query->paginate(20);
-
-        return view('admin.donhang.index', compact('donHangs'));
+        $users = User::whereIn('role', ['admin', 'client'])->get();
+        return view('admin.donhang.index', compact('donHangs', 'users'));
     }
 
 
     public function show($id)
     {
-        $donHang = DonHang::with('chiTiet', 'user')->findOrFail($id);
+        $donHang = DonHang::where('user_id', Auth::id())
+            ->with('chiTiet')
+            ->findOrFail($id);
+
+        // load từng chi tiết thủ công để test
+        foreach ($donHang->chiTiet as $ct) {
+            $ct->load('variant.color', 'variant.size', 'sanPham');
+        }
         return view('admin.donhang.show', compact('donHang'));
     }
 
@@ -217,7 +256,12 @@ class DonHangController extends Controller
 
     public function clientIndex(Request $request)
     {
-        $query = DonHang::with('hoanTra')
+        $query = DonHang::with([
+            'hoanTra',
+            'chiTiet.sanPham',          // Thêm dòng này
+            'chiTiet.variant.color',    // Thêm dòng này
+            'chiTiet.variant.size'      // Thêm dòng này
+        ])
             ->where('user_id', Auth::id())
             ->latest();
 
@@ -226,20 +270,38 @@ class DonHangController extends Controller
                 case 'cho_xu_ly':
                     $query->whereIn('trang_thai', ['pending', 'confirmed']);
                     break;
+
                 case 'dang_giao':
                     $query->where('trang_thai', 'shipping');
                     break;
+
                 case 'hoan_thanh':
                     $query->where('trang_thai', 'completed');
                     break;
+
                 case 'huy':
-                    $query->whereIn('trang_thai', ['cancelled', 'failed']);
+                    $query->where(function ($q) {
+                        $q->whereIn('trang_thai', ['cancelled', 'failed'])
+                            ->orWhereHas('hoanTra', function ($q2) {
+                                $q2->where('trang_thai', 'da_hoan_tra');
+                            });
+                    });
                     break;
+
                 case 'hoan_tra':
-                    $query->whereHas('hoanTra');
+                    $query->whereHas('hoanTra', function ($q) {
+                        $q->where('trang_thai', 'cho_xu_ly');
+                    });
+                    break;
+
+                case 'da_hoan':
+                    $query->whereHas('hoanTra', function ($q) {
+                        $q->where('trang_thai', 'da_hoan_tra');
+                    });
                     break;
             }
         }
+
         // Lọc theo mã đơn hàng
         if ($request->filled('ma_don')) {
             $query->where('ma_don_hang', 'like', '%' . $request->ma_don . '%');
@@ -258,18 +320,21 @@ class DonHangController extends Controller
 
 
         $donHangs = $query->paginate(10);
-
-        return view('client.donhang.index', compact('donHangs'));
+        $users = User::whereIn('role', ['admin', 'client'])->get();
+        return view('client.donhang.index', compact('donHangs', 'users'));
     }
 
     public function clientShow($id)
     {
         $donHang = DonHang::where('user_id', Auth::id())
-            ->with([
-                'chiTiet.variant.color',
-                'chiTiet.variant.size'
-            ])
+            ->with('chiTiet')
             ->findOrFail($id);
+
+        // load từng chi tiết thủ công để test
+        foreach ($donHang->chiTiet as $ct) {
+            $ct->load('variant.color', 'variant.size', 'sanPham');
+        }
+
 
         return view('client.donhang.show', compact('donHang'));
     }
@@ -318,25 +383,29 @@ class DonHangController extends Controller
     {
         $donHang = DonHang::with('hoanTra')->findOrFail($id);
 
-        // Kiểm tra có yêu cầu hoàn trả chưa
         if (!$donHang->hoanTra || $donHang->hoanTra->trang_thai !== 'cho_xu_ly') {
             return back()->with('error', 'Không thể hoàn tiền. Yêu cầu không hợp lệ hoặc đã xử lý.');
         }
 
-        // Cập nhật trạng thái đơn hàng → failed (vì bị trả hàng)
+        $request->validate([
+            'nguoi_hoan_id' => 'required|exists:users,id',
+            'thoi_gian_hoan' => 'nullable|date',
+        ]);
+
         $donHang->update([
             'trang_thai' => 'failed',
-            'ngay_hoan_tien' => now(),
+            'ngay_hoan_tien' => $request->thoi_gian_hoan ?? now(),
         ]);
 
-        // Cập nhật bảng hoàn trả
         $donHang->hoanTra()->update([
             'trang_thai' => 'da_hoan_tra',
-            'ngay_hoan_tra' => now(),
+            'ngay_hoan_tra' => $request->thoi_gian_hoan ?? now(),
+            'nguoi_hoan_id' => $request->nguoi_hoan_id,
         ]);
 
-        return back()->with('success', 'Đã xử lý hoàn tiền và cập nhật trạng thái đơn hàng.');
+        return back()->with('success', 'Đã xử lý hoàn tiền thành công.');
     }
+
     public function tuChoiHoanTien($donHangId)
     {
         $donHang = DonHang::with('hoanTra')->findOrFail($donHangId);

@@ -44,6 +44,14 @@
                         <div class="nav-indicator"></div>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link @if(request()->is('admin') || request()->is('admin/dashboard')) active @endif"
+                        href="{{ route('thong-ke.index') ?? '/admin' }}">
+                        <i class="bi bi-speedometer2"></i>
+                        <span class="nav-text">Dashboard test</span>
+                        <div class="nav-indicator"></div>
+                    </a>
+                </li>
 
                 <!-- Divider -->
                 <li class="nav-divider">
