@@ -8,10 +8,6 @@
     <div class="row mb-4">
         <div class="col">
             <div class="d-flex align-items-center mb-3">
-                <a href="{{ route('client.donhang.index') }}" class="btn btn-outline-secondary me-3">
-                    <i class="fas fa-arrow-left me-2"></i>
-                    Quay lại
-                </a>
                 <div>
                     <h2 class="mb-1 fw-bold text-dark">
                         <i class="fas fa-file-invoice me-2 text-primary"></i>
@@ -146,6 +142,42 @@
                                 <small class="text-muted d-block">Lý do hoàn trả</small>
                                 <span class="fw-semibold">{{ $donHang->hoanTra->ly_do }}</span>
                             </div>
+                            <div class="mb-0">
+                                <small class="text-muted d-block">Ảnh minh chứng</small>
+                                @php
+                                $hinhAnhMinhChung = [];
+                                // Kiểm tra xem mối quan hệ hoanTra có tồn tại và trường hinh_anh_minh_chung có dữ liệu không
+                                if ($donHang->hoanTra && $donHang->hoanTra->hinh_anh_minh_chung) {
+                                // Thử ép kiểu thủ công nếu Model::casts không hoạt động
+                                if (is_string($donHang->hoanTra->hinh_anh_minh_chung)) {
+                                $decoded = json_decode($donHang->hoanTra->hinh_anh_minh_chung, true);
+                                if (is_array($decoded)) {
+                                $hinhAnhMinhChung = $decoded;
+                                } else {
+                                // Nếu không phải JSON hợp lệ (ví dụ: chuỗi đơn), bọc nó vào mảng
+                                $hinhAnhMinhChung = [$donHang->hoanTra->hinh_anh_minh_chung];
+                                }
+                                } elseif (is_array($donHang->hoanTra->hinh_anh_minh_chung)) {
+                                // Nếu đã là mảng (nhờ casts), sử dụng trực tiếp
+                                $hinhAnhMinhChung = $donHang->hoanTra->hinh_anh_minh_chung;
+                                }
+                                }
+                                @endphp
+
+                                @if (!empty($hinhAnhMinhChung))
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    @foreach ($hinhAnhMinhChung as $imagePath)
+                                    @if ($imagePath) {{-- Đảm bảo đường dẫn không rỗng --}}
+                                    <a href="{{ asset('storage/' . $imagePath) }}" target="_blank">
+                                        <img src="{{ asset('storage/' . $imagePath) }}" alt="Ảnh minh chứng" class="img-thumbnail" style="max-width: 100px; height: auto;">
+                                    </a>
+                                    @endif
+                                    @endforeach
+                                </div>
+                                @else
+                                <span class="fw-semibold text-muted">Không có ảnh minh chứng</span>
+                                @endif
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -177,16 +209,57 @@
                         </div>
                         @endif
 
-                        @if ($donHang->stk_nguoi_nhan)
+                        @if ($donHang->hoanTra->stk_nguoi_nhan) {{-- Kiểm tra hoanTra trước khi truy cập stk_nguoi_nhan --}}
                         <div class="col-md-4">
                             <small class="text-muted d-block">Số tài khoản nhận</small>
-                            <span class="fw-semibold">{{ $donHang->stk_nguoi_nhan }}</span>
+                            <span class="fw-semibold">{{ $donHang->hoanTra->stk_nguoi_nhan }}</span>
                         </div>
                         @endif
+
+                        {{-- Nếu có tên chủ tài khoản, hiển thị nó --}}
+                        @if ($donHang->hoanTra->ten_chu_tai_khoan)
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">Tên chủ tài khoản</small>
+                            <span class="fw-semibold">{{ $donHang->hoanTra->ten_chu_tai_khoan }}</span>
+                        </div>
+                        @endif
+
                         <div class="col-md-4">
                             <small class="text-muted d-block">Thời gian hoàn tiền</small>
-                            <span class="fw-semibold">{{ \Carbon\Carbon::parse($donHang->ngay_hoan_tien)->format('d/m/Y H:i') }}</span>
+                            {{-- Đảm bảo $donHang->ngay_hoan_tien có giá trị và là đối tượng Carbon --}}
+                            <span class="fw-semibold">
+                                @if($donHang->ngay_hoan_tien)
+                                {{ \Carbon\Carbon::parse($donHang->ngay_hoan_tien)->format('d/m/Y H:i') }}
+                                @else
+                                Chưa cập nhật
+                                @endif
+                            </span>
                         </div>
+
+                        ---
+
+                        {{-- THÊM PHẦN NÀY ĐỂ HIỂN THỊ ẢNH BILL --}}
+                        @if ($donHang->hoanTra && $donHang->hoanTra->hinh_anh_bill)
+                        <div class="col-12 mt-3">
+                            <small class="text-muted d-block">Ảnh bill (biên lai) hoàn tiền</small>
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                <a href="{{ asset('storage/' . $donHang->hoanTra->hinh_anh_bill) }}" target="_blank">
+                                    <img src="{{ asset('storage/' . $donHang->hoanTra->hinh_anh_bill) }}"
+                                        alt="Ảnh bill hoàn tiền"
+                                        class="img-thumbnail"
+                                        style="max-width: 150px; height: auto;">
+                                </a>
+                            </div>
+                        </div>
+                        @else
+                        {{-- Tùy chọn: Hiển thị thông báo nếu không có ảnh bill --}}
+                        {{-- <div class="col-12 mt-3">
+                <small class="text-muted d-block">Ảnh bill (biên lai) hoàn tiền</small>
+                <span class="fw-semibold text-muted">Không có ảnh bill</span>
+            </div> --}}
+                        @endif
+                        {{-- KẾT THÚC PHẦN THÊM --}}
+
                     </div>
                 </div>
             </div>
@@ -388,6 +461,10 @@
                         <a href="{{ route('client.donhang.index') }}" class="btn btn-outline-secondary btn-lg">
                             <i class="fas fa-list me-2"></i>
                             Xem tất cả đơn hàng
+                        </a>
+                        <a href="{{ route('client.donhang.index') }}" class="btn btn-outline-secondary btn-lg mt-3">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Quay lại
                         </a>
                     </div>
                 </div>

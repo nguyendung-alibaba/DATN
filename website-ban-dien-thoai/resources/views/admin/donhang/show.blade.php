@@ -124,6 +124,42 @@
                             <label class="form-label fw-semibold text-muted">Lý do</label>
                             <p class="mb-0">{{ $donHang->hoanTra->ly_do }}</p>
                         </div>
+                        <div class="mb-0">
+                                <small class="text-muted d-block">Ảnh minh chứng</small>
+                                @php
+                                $hinhAnhMinhChung = [];
+                                // Kiểm tra xem mối quan hệ hoanTra có tồn tại và trường hinh_anh_minh_chung có dữ liệu không
+                                if ($donHang->hoanTra && $donHang->hoanTra->hinh_anh_minh_chung) {
+                                // Thử ép kiểu thủ công nếu Model::casts không hoạt động
+                                if (is_string($donHang->hoanTra->hinh_anh_minh_chung)) {
+                                $decoded = json_decode($donHang->hoanTra->hinh_anh_minh_chung, true);
+                                if (is_array($decoded)) {
+                                $hinhAnhMinhChung = $decoded;
+                                } else {
+                                // Nếu không phải JSON hợp lệ (ví dụ: chuỗi đơn), bọc nó vào mảng
+                                $hinhAnhMinhChung = [$donHang->hoanTra->hinh_anh_minh_chung];
+                                }
+                                } elseif (is_array($donHang->hoanTra->hinh_anh_minh_chung)) {
+                                // Nếu đã là mảng (nhờ casts), sử dụng trực tiếp
+                                $hinhAnhMinhChung = $donHang->hoanTra->hinh_anh_minh_chung;
+                                }
+                                }
+                                @endphp
+
+                                @if (!empty($hinhAnhMinhChung))
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    @foreach ($hinhAnhMinhChung as $imagePath)
+                                    @if ($imagePath) {{-- Đảm bảo đường dẫn không rỗng --}}
+                                    <a href="{{ asset('storage/' . $imagePath) }}" target="_blank">
+                                        <img src="{{ asset('storage/' . $imagePath) }}" alt="Ảnh minh chứng" class="img-thumbnail" style="max-width: 100px; height: auto;">
+                                    </a>
+                                    @endif
+                                    @endforeach
+                                </div>
+                                @else
+                                <span class="fw-semibold text-muted">Không có ảnh minh chứng</span>
+                                @endif
+                            </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold text-muted">Thời gian yêu cầu</label>
                             <p class="mb-0">{{ \Carbon\Carbon::parse($donHang->hoanTra->ngay_yeu_cau)->format('d/m/Y H:i') }}</p>

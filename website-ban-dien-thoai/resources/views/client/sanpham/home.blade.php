@@ -92,6 +92,372 @@
     .bg-pink {
         background-color: #ffc0cb !important;
     }
+
+    /* Filter Card Styles */
+    .filter-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        background: #fff;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+        padding: 30px;
+    }
+
+    .filter-card:hover {
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        transform: translateY(-2px);
+    }
+
+    /* Modern Dual Range Slider */
+    .dual-range-slider {
+        position: relative;
+        width: 100%;
+        height: 60px;
+        margin: 20px 0;
+    }
+
+    .dual-range-slider .slider-track {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: #e9ecef;
+        border-radius: 3px;
+        transform: translateY(-50%);
+    }
+
+    .dual-range-slider .slider-range {
+        position: absolute;
+        top: 50%;
+        height: 6px;
+        background: linear-gradient(90deg, #007bff, #0056b3);
+        border-radius: 3px;
+        transform: translateY(-50%);
+    }
+
+    .dual-range-slider input[type="range"] {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: none;
+        pointer-events: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+    }
+
+    .dual-range-slider input[type="range"]::-webkit-slider-track {
+        background: transparent;
+        border: none;
+        outline: none;
+    }
+
+    .dual-range-slider input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 20px;
+        width: 20px;
+        border-radius: 50%;
+        background: #fff;
+        cursor: pointer;
+        pointer-events: auto;
+        border: 3px solid #007bff;
+        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+        transition: all 0.2s ease;
+    }
+
+    .dual-range-slider input[type="range"]::-moz-range-track {
+        background: transparent;
+        border: none;
+        outline: none;
+    }
+
+    .dual-range-slider input[type="range"]::-moz-range-thumb {
+        height: 20px;
+        width: 20px;
+        border-radius: 50%;
+        background: #fff;
+        cursor: pointer;
+        pointer-events: auto;
+        border: 3px solid #007bff;
+        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+        transition: all 0.2s ease;
+    }
+
+    .dual-range-slider input[type="range"]:hover::-webkit-slider-thumb {
+        transform: scale(1.2);
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+    }
+
+    .dual-range-slider input[type="range"]:hover::-moz-range-thumb {
+        transform: scale(1.2);
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+    }
+
+    .dual-range-slider input[type="range"]:focus {
+        outline: none;
+    }
+
+    /* Price Display */
+    .price-display {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #495057;
+        display: inline-block;
+        min-width: 120px;
+        text-align: center;
+    }
+
+    /* Filter Input Styles */
+    .filter-input {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background: #fff;
+        width: 100%;
+        margin-bottom: 15px;
+    }
+
+    .filter-input:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        outline: none;
+    }
+
+    /* Filter Button Styles */
+    .filter-btn {
+        border-radius: 8px;
+        padding: 12px 24px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        min-width: 120px;
+        margin: 0 5px;
+    }
+
+    .filter-btn-primary {
+        background: #007bff;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+    }
+
+    .filter-btn-primary:hover {
+        background: #0056b3;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+    }
+
+    .filter-btn-secondary {
+        background: #6c757d;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(108, 117, 125, 0.3);
+    }
+
+    .filter-btn-secondary:hover {
+        background: #545b62;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(108, 117, 125, 0.4);
+    }
+
+    /* Filter Toggle Button */
+    .filter-toggle-btn {
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: 2px solid #007bff;
+        background: #fff;
+        color: #007bff;
+        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.2);
+    }
+
+    .filter-toggle-btn:hover {
+        background: #007bff;
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+    }
+
+    .filter-toggle-btn.collapsed {
+        border-color: #6c757d;
+        color: #6c757d;
+        box-shadow: 0 2px 8px rgba(108, 117, 125, 0.2);
+    }
+
+    .filter-toggle-btn.collapsed:hover {
+        background: #6c757d;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+    }
+
+    /* Brand Filter Styles */
+    .brand-checkbox {
+        position: relative;
+        margin-bottom: 10px;
+    }
+
+    .brand-checkbox input[type="checkbox"] {
+        display: none;
+    }
+
+    .brand-checkbox label {
+        display: block;
+        cursor: pointer;
+        margin-bottom: 0;
+    }
+
+    .brand-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        background: #fff;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+
+    .brand-item:hover {
+        border-color: #007bff;
+        background: #f8f9fa;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.15);
+    }
+
+    .brand-checkbox input[type="checkbox"]:checked + label .brand-item {
+        border-color: #007bff;
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+    }
+
+    .brand-icon {
+        font-size: 1.5rem;
+        margin-right: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .brand-checkbox input[type="checkbox"]:checked + label .brand-icon {
+        filter: brightness(0) invert(1);
+    }
+
+    /* Sort Select Styles */
+    .sort-select {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background: #fff;
+        font-weight: 500;
+    }
+
+    .sort-select:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        outline: none;
+    }
+
+    /* Loading animation */
+    .spinner-border {
+        width: 3rem;
+        height: 3rem;
+    }
+
+    /* Animation Classes */
+    .slide-in-down {
+        animation: slideInDown 0.3s ease-out;
+    }
+
+    @keyframes slideInDown {
+        from {
+            transform: translateY(-10px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+
+
+    /* Enhanced Loading */
+    .loading-spinner {
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .dual-range-slider {
+            height: 50px;
+            margin: 15px 0;
+        }
+        
+        .filter-btn {
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            min-width: 100px;
+            margin: 0 2px;
+        }
+        
+        .filter-input {
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .filter-card {
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .price-display {
+            font-size: 0.85rem;
+            padding: 6px 12px;
+            min-width: 100px;
+        }
+        
+        .filter-toggle-btn {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+        
+        .sort-select {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+        
+        .brand-item {
+            padding: 10px 12px;
+            font-size: 0.9rem;
+        }
+        
+        .brand-icon {
+            font-size: 1.2rem;
+            margin-right: 8px;
+        }
+    }
 </style>
 @endsection
 
@@ -316,31 +682,208 @@
     <section class="py-5 bg-light">
         <div class="container">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="fw-bold">Tất Cả Điện Thoại</h2> {{-- Updated title to Vietnamese --}}
-                <div class="d-flex align-items-center">
-                    <label for="sortSelect" class="form-label me-2 mb-0">Sắp xếp theo:</label> {{-- Added label --}}
-                    <select id="sortSelect" class="form-select" style="width: auto;">
-                        <option value="">Mặc định</option> {{-- More neutral default option --}}
-                        <option value="price_asc">Giá: Thấp đến Cao</option>
-                        <option value="price_desc">Giá: Cao đến Thấp</option>
-                        <option value="popular">Phổ biến nhất</option>
-                        <option value="newest">Mới nhất</option>
-                    </select>
+                <h2 class="fw-bold text-primary">
+                    <i class="bi bi-phone me-2"></i>Tất Cả Điện Thoại
+                </h2>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center">
+                        <label for="sortSelect" class="form-label me-2 mb-0 fw-bold">
+                            <i class="bi bi-sort-down me-1"></i>Sắp xếp theo:
+                        </label>
+                        <select id="sortSelect" class="form-select sort-select" style="width: auto;">
+                            <option value="">Mặc định</option>
+                            <option value="price_asc">Giá: Thấp đến Cao</option>
+                            <option value="price_desc">Giá: Cao đến Thấp</option>
+                            <option value="popular">Phổ biến nhất</option>
+                            <option value="newest">Mới nhất</option>
+                        </select>
+                    </div>
+                    <button class="filter-toggle-btn" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false" aria-controls="filterCollapse">
+                        <i class="bi bi-funnel"></i> Bộ lọc
+                        <span class="badge bg-primary ms-2 d-none" id="filterCount">0</span>
+                    </button>
                 </div>
             </div>
 
-            <div class="row">
-                @foreach($products as $product)
-                <div class="col-lg-3 col-md-6 mb-4">
-                    {{-- Assuming 'product-card' partial exists and handles product display --}}
-                    @include('sanpham.product-card', ['product' => $product, 'showDetails' => true])
+            <!-- Price Range Filter -->
+            <div class="collapse mb-4" id="filterCollapse">
+                <div class="card card-body filter-card">
+                    <div class="row">
+                        <div class="col-12">
+                            <!-- Brand Filter Section -->
+                            <div class="mb-5">
+                                <h5 class="fw-bold text-primary mb-4">
+                                    <i class="bi bi-phone me-2"></i>Lọc theo thương hiệu
+                                </h5>
+                                <div class="row">
+                                    <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                        <div class="brand-checkbox">
+                                            <input type="checkbox" class="form-check-input brand-filter" id="apple" value="iPhone">
+                                            <label class="form-check-label" for="apple">
+                                                <div class="brand-item">
+                                                    <div class="brand-icon">🍎</div>
+                                                    <span>iPhone</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                        <div class="brand-checkbox">
+                                            <input type="checkbox" class="form-check-input brand-filter" id="samsung" value="Samsung">
+                                            <label class="form-check-label" for="samsung">
+                                                <div class="brand-item">
+                                                    <div class="brand-icon">📱</div>
+                                                    <span>Samsung</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                        <div class="brand-checkbox">
+                                            <input type="checkbox" class="form-check-input brand-filter" id="xiaomi" value="Xiaomi">
+                                            <label class="form-check-label" for="xiaomi">
+                                                <div class="brand-item">
+                                                    <div class="brand-icon">🔸</div>
+                                                    <span>Xiaomi</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                        <div class="brand-checkbox">
+                                            <input type="checkbox" class="form-check-input brand-filter" id="oppo" value="OPPO">
+                                            <label class="form-check-label" for="oppo">
+                                                <div class="brand-item">
+                                                    <div class="brand-icon">🟢</div>
+                                                    <span>OPPO</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                        <div class="brand-checkbox">
+                                            <input type="checkbox" class="form-check-input brand-filter" id="vivo" value="Vivo">
+                                            <label class="form-check-label" for="vivo">
+                                                <div class="brand-item">
+                                                    <div class="brand-icon">🔵</div>
+                                                    <span>Vivo</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                        <div class="brand-checkbox">
+                                            <input type="checkbox" class="form-check-input brand-filter" id="huawei" value="Huawei">
+                                            <label class="form-check-label" for="huawei">
+                                                <div class="brand-item">
+                                                    <div class="brand-icon">🔴</div>
+                                                    <span>Huawei</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                        <div class="brand-checkbox">
+                                            <input type="checkbox" class="form-check-input brand-filter" id="oneplus" value="OnePlus">
+                                            <label class="form-check-label" for="oneplus">
+                                                <div class="brand-item">
+                                                    <div class="brand-icon">⚪</div>
+                                                    <span>OnePlus</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                        <div class="brand-checkbox">
+                                            <input type="checkbox" class="form-check-input brand-filter" id="realme" value="Realme">
+                                            <label class="form-check-label" for="realme">
+                                                <div class="brand-item">
+                                                    <div class="brand-icon">🟡</div>
+                                                    <span>Realme</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Divider -->
+                            <hr class="my-5" style="border-color: #dee2e6; border-width: 2px;">
+
+                            <!-- Price Filter Section -->
+                            <div class="mb-5">
+                                <h5 class="fw-bold text-primary mb-4">
+                                    <i class="bi bi-currency-dollar me-2"></i>Lọc theo khoảng giá
+                                </h5>
+                                
+                                <!-- Dual Range Slider -->
+                                <div class="dual-range-slider">
+                                    <div class="slider-track"></div>
+                                    <div class="slider-range" id="sliderRange"></div>
+                                    <input type="range" id="priceRange" min="{{ $minPrice }}" max="{{ $maxPrice }}" step="100000" value="{{ $minPrice }}">
+                                    <input type="range" id="priceRangeMax" min="{{ $minPrice }}" max="{{ $maxPrice }}" step="100000" value="{{ $maxPrice }}">
+                                </div>
+                                
+                                <!-- Price Display -->
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <div class="price-display">
+                                        <i class="bi bi-currency-dollar me-1"></i>
+                                        <span id="minPriceDisplay">{{ number_format($minPrice) }}</span>₫
+                                    </div>
+                                    <div class="price-display">
+                                        <i class="bi bi-currency-dollar me-1"></i>
+                                        <span id="maxPriceDisplay">{{ number_format($maxPrice) }}</span>₫
+                                    </div>
+                                </div>
+                                
+                                <!-- Input Fields Row -->
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Giá từ (VNĐ)</label>
+                                        <input type="number" class="filter-input" id="minPriceInput" placeholder="{{ $minPrice }}" value="{{ $minPrice }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Giá đến (VNĐ)</label>
+                                        <input type="number" class="filter-input" id="maxPriceInput" placeholder="{{ $maxPrice }}" value="{{ $maxPrice }}">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="d-flex justify-content-center gap-3">
+                                <button class="filter-btn filter-btn-primary" id="applyFilter">
+                                    <i class="bi bi-check-circle me-2"></i>Áp dụng lọc
+                                </button>
+                                <button class="filter-btn filter-btn-secondary" id="resetFilter">
+                                    <i class="bi bi-arrow-clockwise me-2"></i>Đặt lại
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                @endforeach
             </div>
-            {{-- Add pagination if you have it for $products --}}
-            {{-- <div class="d-flex justify-content-center mt-4">
-                {{ $products->links() }}
-            </div> --}}
+
+            <!-- Loading indicator -->
+            <div id="loadingIndicator" class="text-center py-4 d-none">
+                <div class="spinner-border text-primary loading-spinner" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2 text-muted">
+                    <i class="bi bi-hourglass-split me-2"></i>Đang tải sản phẩm...
+                </p>
+            </div>
+
+            <!-- Products container -->
+            <div class="row" id="productsContainer">
+                @include('client.sanpham.product-list', ['products' => $products])
+            </div>
+
+            <!-- No products message -->
+            <div id="noProductsMessage" class="text-center py-5 d-none">
+                <i class="bi bi-search fs-1 text-muted"></i>
+                <h4 class="text-muted mt-3">Không tìm thấy sản phẩm nào</h4>
+                <p class="text-muted">Vui lòng thử lại với bộ lọc khác</p>
+            </div>
         </div>
     </section>
 
@@ -406,5 +949,190 @@
     var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl)
     })
+
+    // Product filtering and sorting functionality
+    $(document).ready(function() {
+        let minPrice = {{ $minPrice }};
+        let maxPrice = {{ $maxPrice }};
+        
+        // Update price display and range bar
+        function updatePriceDisplay() {
+            const minVal = parseInt($('#priceRange').val());
+            const maxVal = parseInt($('#priceRangeMax').val());
+            
+            $('#minPriceDisplay').text(minVal.toLocaleString());
+            $('#maxPriceDisplay').text(maxVal.toLocaleString());
+            $('#minPriceInput').val(minVal);
+            $('#maxPriceInput').val(maxVal);
+            
+            // Update visual range bar
+            updateSliderRange(minVal, maxVal);
+        }
+
+        // Update the visual range bar between sliders
+        function updateSliderRange(minVal, maxVal) {
+            const minPercent = ((minVal - minPrice) / (maxPrice - minPrice)) * 100;
+            const maxPercent = ((maxVal - minPrice) / (maxPrice - minPrice)) * 100;
+            
+            $('#sliderRange').css({
+                'left': minPercent + '%',
+                'width': (maxPercent - minPercent) + '%'
+            });
+        }
+
+        // Sync sliders to prevent crossing
+        function syncSliders() {
+            const minVal = parseInt($('#priceRange').val());
+            const maxVal = parseInt($('#priceRangeMax').val());
+            
+            if (minVal > maxVal) {
+                $('#priceRange').val(maxVal);
+            }
+            if (maxVal < minVal) {
+                $('#priceRangeMax').val(minVal);
+            }
+        }
+
+        // Price range slider events
+        $('#priceRange, #priceRangeMax').on('input', function() {
+            syncSliders();
+            updatePriceDisplay();
+            updateFilterCount();
+        });
+
+        // Input field events
+        $('#minPriceInput').on('change', function() {
+            const val = parseInt($(this).val()) || minPrice;
+            $('#priceRange').val(val);
+            syncSliders();
+            updatePriceDisplay();
+        });
+
+        $('#maxPriceInput').on('change', function() {
+            const val = parseInt($(this).val()) || maxPrice;
+            $('#priceRangeMax').val(val);
+            syncSliders();
+            updatePriceDisplay();
+        });
+
+        // Apply filter function
+        function applyFilters() {
+            const sortValue = $('#sortSelect').val();
+            const minPriceVal = parseInt($('#priceRange').val());
+            const maxPriceVal = parseInt($('#priceRangeMax').val());
+            
+            // Get selected brands
+            const selectedBrands = [];
+            $('.brand-filter:checked').each(function() {
+                selectedBrands.push($(this).val());
+            });
+            
+            // Show loading
+            $('#loadingIndicator').removeClass('d-none');
+            $('#productsContainer').hide();
+            $('#noProductsMessage').addClass('d-none');
+            
+            // Prepare data
+            const filterData = {
+                sort: sortValue,
+                min_price: minPriceVal,
+                max_price: maxPriceVal,
+                brand: selectedBrands
+            };
+            
+            console.log('Filter Data:', filterData); // Debug log
+            
+            // Make AJAX request
+            $.ajax({
+                url: '{{ route("products.index") }}',
+                method: 'GET',
+                data: filterData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                success: function(response) {
+                    $('#loadingIndicator').addClass('d-none');
+                    
+                    if (response.success && response.products.length > 0) {
+                        $('#productsContainer').html(response.html).show();
+                        $('#noProductsMessage').addClass('d-none');
+                    } else {
+                        $('#productsContainer').empty().show();
+                        $('#noProductsMessage').removeClass('d-none');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $('#loadingIndicator').addClass('d-none');
+                    $('#productsContainer').show();
+                    console.error('Error:', error);
+                    alert('Có lỗi xảy ra khi tải sản phẩm. Vui lòng thử lại.');
+                }
+            });
+        }
+
+        // Sort select change event
+        $('#sortSelect').on('change', function() {
+            updateFilterCount();
+            applyFilters();
+        });
+
+        // Brand filter change event
+        $('.brand-filter').on('change', function() {
+            updateFilterCount();
+            applyFilters();
+        });
+
+        // Update filter count badge
+        function updateFilterCount() {
+            const selectedBrands = $('.brand-filter:checked').length;
+            const hasCustomPrice = (parseInt($('#priceRange').val()) !== minPrice || parseInt($('#priceRangeMax').val()) !== maxPrice);
+            const hasSort = $('#sortSelect').val() !== '';
+            
+            const totalFilters = selectedBrands + (hasCustomPrice ? 1 : 0) + (hasSort ? 1 : 0);
+            
+            if (totalFilters > 0) {
+                $('#filterCount').text(totalFilters).removeClass('d-none');
+            } else {
+                $('#filterCount').addClass('d-none');
+            }
+        }
+
+        // Apply filter button click
+        $('#applyFilter').on('click', function() {
+            applyFilters();
+        });
+
+        // Reset filter button click
+        $('#resetFilter').on('click', function() {
+            $('#priceRange').val(minPrice);
+            $('#priceRangeMax').val(maxPrice);
+            $('#sortSelect').val('');
+            $('.brand-filter').prop('checked', false);
+            updatePriceDisplay();
+            updateFilterCount();
+            applyFilters();
+        });
+
+        // Initialize display
+        updatePriceDisplay();
+        updateFilterCount();
+
+        // Add animation to filter collapse
+        $('#filterCollapse').on('show.bs.collapse', function () {
+            $(this).find('.filter-card').addClass('slide-in-down');
+        });
+
+        $('#filterCollapse').on('hide.bs.collapse', function () {
+            $(this).find('.filter-card').removeClass('slide-in-down');
+        });
+
+        // Add visual feedback when filters change
+        $('#priceRange, #priceRangeMax, #minPriceInput, #maxPriceInput, .brand-filter').on('input change', function() {
+            $('#applyFilter').removeClass('filter-btn-primary').addClass('filter-btn-secondary');
+            setTimeout(() => {
+                $('#applyFilter').removeClass('filter-btn-secondary').addClass('filter-btn-primary');
+            }, 1000);
+        });
+    });
 </script>
 @endsection

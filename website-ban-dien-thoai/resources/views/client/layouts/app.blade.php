@@ -63,6 +63,19 @@
             background-color: #f0f2f5;
         }
 
+        #suggestions {
+            background: #fff;
+            border: 1px solid #ddd;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        #suggestions .list-group-item-action:hover {
+            background-color: #fef2f2;
+            color: #d70018;
+        }
+
+
         .hero-section {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
@@ -402,6 +415,14 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
+                {{-- form tìm kiếm sản phẩm type search --}}
+                <form action="{{ route('search') }}" method="GET" class="d-flex ms-3 position-relative">
+                    <input class="form-control me-2" type="search" id="search-input" name="query" placeholder="Tìm kiếm sản phẩm..." autocomplete="off">
+                    <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+
+                    <!-- Gợi ý sản phẩm -->
+                    <div id="suggestions" class="list-group position-absolute z-3 w-100 shadow" style="top: 100%; display: none;"></div>
+                </form>
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
                         <a class="nav-link active" aria-current="page" href="{{ route('products.index') }}">Trang chủ</a>
@@ -573,9 +594,11 @@
     </div>
 
 
+    {{-- jQuery must be loaded before Bootstrap --}}
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    @yield('scripts') {{-- Để thêm JS tùy chỉnh cho từng trang cụ thể nếu cần --}}
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    @yield('scripts') {{-- Để thêm JS tùy chỉnh cho từng trang cụ thể nếu cần --}}
     <script>
         const swiper = new Swiper(".mySwiper", {
             loop: true,
@@ -598,6 +621,58 @@
             },
         });
     </script>
+    {{-- AJAX hiển thị sản phẩm trong tìm kiếm dạng box  --}}
+    <script>
+        $(document).ready(function() {
+            $('#search-input').on('input focus', function() {
+                const query = $(this).val();
+                if (query.length === 0) {
+                    $('#suggestions').hide();
+                    return;
+                }
+
+                $.ajax({
+                    url: "{{ route('search.autocomplete') }}",
+                    type: "GET",
+                    data: {
+                        term: query
+                    },
+                    success: function(products) {
+                        let html = '';
+
+                        if (products.length > 0) {
+                            html += '<div class="list-group-item fw-bold text-secondary">Sản phẩm gợi ý</div>';
+                            // lặp các sản phẩm ra box
+                            products.forEach(product => {
+                                html += `
+                                <a href="/client/products/${product.slug}" class="list-group-item list-group-item-action d-flex align-items-center">
+                                    <img src="/storage/${product.image}" alt="${product.ten_san_pham}" style="width: 50px; height: 50px; object-fit: cover;" class="me-2">
+                                    <div>
+                                        <div>${product.ten_san_pham}</div>
+                                        <div class="text-danger">${Number(product.gia_ban).toLocaleString()} ₫</div>
+                                    </div>
+                                </a>
+                            `;
+                            });
+
+                        } else {
+                            html = '<div class="list-group-item text-muted">Không tìm thấy sản phẩm nào.</div>';
+                        }
+
+                        $('#suggestions').html(html).show();
+                    }
+                });
+            });
+
+            // Ẩn khi click ra ngoài
+            $(document).on('click', function(e) {
+                if (!$(e.target).closest('#search-input, #suggestions').length) {
+                    $('#suggestions').hide();
+                }
+            });
+        });
+    </script>
+
 </body>
 
 </html>

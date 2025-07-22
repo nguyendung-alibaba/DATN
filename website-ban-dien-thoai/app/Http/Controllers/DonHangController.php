@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\HoanTraDonHang;
 use App\Models\User;
+use App\Models\TinhThanh; // ✅ THÊM
+use App\Models\PhuongXa; // ✅ THÊM
 
 class DonHangController extends Controller
 {
@@ -15,6 +17,8 @@ class DonHangController extends Controller
     public function index(Request $request)
     {
         $query = DonHang::with('hoanTra')->latest();
+        $tinhs = TinhThanh::all(); // Lấy danh sách tỉnh/thành phố
+        $phuongXas = PhuongXa::all(); // Lấy danh sách phường/xã
         $trangthai2 = HoanTraDonHang::with('trang_thai')->latest();
         if ($request->filled('ma_don')) {
             $query->where('ma_don_hang', 'like', '%' . $request->ma_don . '%');
@@ -96,7 +100,7 @@ class DonHangController extends Controller
 
         $donHangs = $query->paginate(20);
         $users = User::whereIn('role', ['admin', 'client'])->get();
-        return view('admin.donhang.index', compact('donHangs', 'users'));
+        return view('admin.donhang.index', compact('donHangs', 'users', 'tinhs', 'phuongXas', 'trangthai2'));
     }
 
 

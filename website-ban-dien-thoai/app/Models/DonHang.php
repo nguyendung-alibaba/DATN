@@ -201,9 +201,17 @@ class DonHang extends Model
     }
     // app/Models/DonHang.php
 
-public function hoanTra()
-{
-    return $this->hasOne(HoanTraDonHang::class, 'don_hang_id');
-}
+    public function hoanTra()
+    {
+        return $this->hasOne(HoanTraDonHang::class, 'don_hang_id');
+    }
+    public function tinhThanh()
+    {
+        return $this->belongsTo(TinhThanh::class, 'tinh_id');
+    }
 
+    public function phuongXa()
+    {
+        return $this->belongsTo(PhuongXa::class, 'phuong_xa_id');
+    }
 }

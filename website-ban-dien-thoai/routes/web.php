@@ -15,6 +15,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ThongKeController;
+use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\HoanTraDonHangController;
 
 // ==================== TRANG CHỦ ====================
@@ -135,6 +136,7 @@ Route::delete('/cart-clear', [CartController::class, 'clear'])->name('cart.clear
 
 // ==================== SEARCH ====================
 Route::get('/search', [SearchController::class, 'index'])->name('search');
+Route::get('/autocomplete', [SearchController::class, 'autocomplete'])->name('search.autocomplete');
 // Route::post('/checkout/apply-discount', [CheckoutController::class, 'applyDiscount'])->name('checkout.applyDiscount');
 Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
 Route::post('/checkout/apply-discount', [CheckoutController::class, 'applyDiscount'])->name('checkout.applyDiscount');
@@ -152,3 +154,7 @@ Route::get('/checkout/success/{order?}', [CheckoutController::class, 'paymentSuc
 
 // VNPay routes (không cần middleware vì VNPay sẽ redirect về)
 Route::get('/vnpay/return', [CheckoutController::class, 'vnpayReturn'])->name('vnpay.return');
+
+Route::get('/api/phuong-xa/{ma_tinh}', [DiaChiController::class, 'layPhuongXa']);
+Route::get('/client/dia-chi/them', [DiaChiController::class, 'formDiaChi'])->name('client.diachi.form');
+

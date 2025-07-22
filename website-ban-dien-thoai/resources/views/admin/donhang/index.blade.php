@@ -1,6 +1,7 @@
 @extends('admin.layouts.admin')
 
 @section('title', 'Danh sách đơn hàng')
+
 @section('content')
 <h3>Danh sách đơn hàng</h3>
 
@@ -56,7 +57,6 @@
                 <span class="badge bg-{{ $donHang->trang_thai_mau }}">
                     {{ $donHang->trang_thai_text }}
                 </span>
-
                 @if ($donHang->hoanTra)
                 @php
                 $ht = $donHang->hoanTra;
@@ -116,20 +116,17 @@
                 </form>
                 @endif
 
-                {{-- HOÀN TIỀN / TỪ CHỐI --}}
                 @if ($donHang->hoanTra && $donHang->hoanTra->trang_thai === 'cho_xu_ly')
                 @if (!$donHang->hoanTra->ly_do_tu_choi)
-                {{-- Nút mở modal Hoàn tiền --}}
                 <button class="btn btn-sm btn-success btn-mo-modal-hoan-tien"
                     data-bs-toggle="modal"
                     data-bs-target="#modalHoanTien"
                     data-id="{{ $donHang->id }}"
                     data-ma="{{ $donHang->ma_don_hang }}"
-                    data-phuongthuc="{{ $donHang->hoanTra->hinh_thuc }}">
+                    data-phuongthuc="{{ $donHang->hoanTra->phuong_thuc_hoan }}">
                     ✔ Hoàn tiền
                 </button>
 
-                {{-- Từ chối --}}
                 <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalTuChoi_{{ $donHang->id }}">
                     ✖ Từ chối
                 </button>
@@ -157,7 +154,6 @@
 
 {{-- MODALS --}}
 @section('modals')
-{{-- TỪ CHỐI --}}
 @foreach ($donHangs as $donHang)
 @if ($donHang->hoanTra && $donHang->hoanTra->trang_thai === 'cho_xu_ly' && !$donHang->hoanTra->ly_do_tu_choi)
 <div class="modal fade" id="modalTuChoi_{{ $donHang->id }}" tabindex="-1">
@@ -183,11 +179,9 @@
 @endif
 @endforeach
 
-{{-- MODAL HOÀN TIỀN --}}
-{{-- MODAL HOÀN TIỀN --}}
 <div class="modal fade" id="modalHoanTien" tabindex="-1">
     <div class="modal-dialog">
-        <form method="POST" action="{{ route('admin.hoantra.hoanTien.post', $donHang->id) }}">
+        <form method="POST" action="{{ route('admin.hoantra.hoanTien.post', $donHang->id) }}" enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="don_hang_id" id="inputDonHangId">
             <div class="modal-content">
@@ -200,7 +194,7 @@
                         <label>Người hoàn tiền</label>
                         <select name="nguoi_hoan_id" class="form-select" required>
                             @foreach ($users as $user)
-                                <option value="{{ $user->id }}">{{ $user->name }} ({{ $user->email }})</option>
+                            <option value="{{ $user->id }}">{{ $user->name }} ({{ $user->email }})</option>
                             @endforeach
                         </select>
                     </div>
@@ -208,38 +202,163 @@
                         <label>Thời điểm hoàn tiền</label>
                         <input type="datetime-local" name="thoi_gian_hoan" class="form-control">
                     </div>
+                    <div class="mb-3" id="billImageContainer" style="display: none;">
+                        <label for="billImage" class="form-label">Ảnh bill (biên lai) hoàn tiền</label>
+                        <input type="file" class="form-control" id="billImage" name="hinh_anh_bill">
+                        <div class="form-text">Tải lên ảnh xác nhận giao dịch (PNG, JPG, JPEG, GIF, SVG, tối đa 2MB).</div>
+                    </div>
+                    {{-- Các trường địa chỉ sẽ được điều khiển bằng JS --}}
+                    <div id="addressFieldsContainer" style="display: none;">
+                        <div class="mb-3">
+                            <label for="so_nha_hoan_tra" class="form-label">Số nhà / địa chỉ</label>
+                            <input type="text" name="so_nha_hoan_tra" class="form-control">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="tinh_id_hoan_tra" class="form-label">Tỉnh / Thành phố</label>
+                            <select name="tinh_id_hoan_tra" id="tinh_id_hoan_tra" class="form-select">
+                                <option value="">-- Chọn tỉnh --</option>
+                                {{-- Options sẽ được load bằng JS --}}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="phuong_xa_id_hoan_tra" class="form-label">Phường / Xã</label>
+                            <select name="phuong_xa_id_hoan_tra" id="phuong_xa_id_hoan_tra" class="form-select">
+                                <option value="">-- Chọn phường / xã --</option>
+                                {{-- Options sẽ được load bằng JS --}}
+                            </select>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-primary">Xác nhận hoàn tiền</button>
+                    <button type="submit" class="btn btn-primary">Xác nhận hoàn tiền</button>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
                 </div>
             </div>
         </form>
     </div>
 </div>
-
 @endsection
 
 @section('scripts')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/index.js"></script>
+
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const modal = document.getElementById('modalHoanTien');
+        const addressFieldsContainer = modal.querySelector('#addressFieldsContainer');
+        const soNhaInput = modal.querySelector('input[name="so_nha_hoan_tra"]');
+        const tinhSelect = modal.querySelector('#tinh_id_hoan_tra');
+        const phuongXaSelect = modal.querySelector('#phuong_xa_id_hoan_tra');
+
         modal.addEventListener('show.bs.modal', function(event) {
             const button = event.relatedTarget;
             const id = button.getAttribute('data-id');
             const ma = button.getAttribute('data-ma');
-            const phuongthuc = button.getAttribute('data-phuongthuc');
+            const phuongthuc = button.getAttribute('data-phuongthuc').toLowerCase();
 
             modal.querySelector('#inputDonHangId').value = id;
             modal.querySelector('#donHangMaText').innerText = "#" + ma;
 
-            const container = modal.querySelector('#thoiDiemHoanContainer');
-            if (phuongthuc === 'tien_mat') {
-                container.style.display = 'block';
-                container.querySelector('input').required = true;
+            const thoiDiemHoanContainer = modal.querySelector('#thoiDiemHoanContainer');
+            const thoiDiemHoanInput = thoiDiemHoanContainer.querySelector('input');
+
+            const billImageContainer = modal.querySelector('#billImageContainer');
+            const billImageInput = billImageContainer.querySelector('input');
+
+            // Hiển thị/ẩn "Thời điểm hoàn tiền"
+            if (phuongthuc === 'tiền mặt') {
+                thoiDiemHoanContainer.style.display = 'block';
+                thoiDiemHoanInput.required = true;
             } else {
-                container.style.display = 'none';
-                container.querySelector('input').required = false;
+                thoiDiemHoanContainer.style.display = 'none';
+                thoiDiemHoanInput.required = false;
+                thoiDiemHoanInput.value = '';
+            }
+
+            // Hiển thị/ẩn "Ảnh bill"
+            if (['momo', 'bank', 'vietcombank'].includes(phuongthuc)) {
+                billImageContainer.style.display = 'block';
+                billImageInput.required = true; // Ảnh bill là bắt buộc cho các phương thức này
+            } else {
+                billImageContainer.style.display = 'none';
+                billImageInput.required = false;
+                billImageInput.value = '';
+            }
+
+            // Hiển thị/ẩn các trường địa chỉ
+            if (phuongthuc === 'tiền mặt') {
+                addressFieldsContainer.style.display = 'block';
+                soNhaInput.required = true;
+                tinhSelect.required = true;
+                phuongXaSelect.required = true;
+                // Gọi hàm để tải lại danh sách tỉnh/thành phố khi modal mở
+                loadProvinces();
+            } else {
+                addressFieldsContainer.style.display = 'none';
+                soNhaInput.required = false;
+                tinhSelect.required = false;
+                phuongXaSelect.required = false;
+                // Reset giá trị và options khi ẩn
+                soNhaInput.value = '';
+                tinhSelect.innerHTML = '<option value="">-- Chọn tỉnh --</option>';
+                phuongXaSelect.innerHTML = '<option value="">-- Chọn phường / xã --</option>';
+            }
+        });
+
+        flatpickr("#filter-thang-nam", {
+            dateFormat: "m-Y",
+            plugins: [
+                new monthSelectPlugin({
+                    shorthand: true,
+                    dateFormat: "m-Y",
+                    altFormat: "F Y",
+                    theme: "light"
+                })
+            ]
+        });
+
+        // Function để tải danh sách tỉnh/thành phố
+        function loadProvinces() {
+            tinhSelect.innerHTML = '<option value="">-- Đang tải --</option>';
+            fetch('/api/tinh-thanh')
+                .then(res => res.json())
+                .then(data => {
+                    tinhSelect.innerHTML = '<option value="">-- Chọn tỉnh --</option>';
+                    data.forEach(tinh => {
+                        const option = document.createElement('option');
+                        option.value = tinh.id;
+                        option.textContent = tinh.ten_tinh;
+                        tinhSelect.appendChild(option);
+                    });
+                })
+                .catch(error => console.error('Error loading provinces:', error));
+        }
+
+        // Khi tỉnh thay đổi → load phường xã
+        tinhSelect.addEventListener('change', function() {
+            const tinhId = this.value;
+            phuongXaSelect.innerHTML = '<option>-- Đang tải --</option>';
+
+            if (tinhId) {
+                fetch(`/api/phuong-xa?tinh_id=${tinhId}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        phuongXaSelect.innerHTML = '<option value="">-- Chọn phường / xã --</option>';
+                        data.forEach(px => {
+                            const opt = document.createElement('option');
+                            opt.value = px.id;
+                            opt.textContent = px.ten_phuong_xa;
+                            phuongXaSelect.appendChild(opt);
+                        });
+                    })
+                    .catch(error => console.error('Error loading communes:', error));
+            } else {
+                phuongXaSelect.innerHTML = '<option value="">-- Chọn phường / xã --</option>';
             }
         });
     });

@@ -150,7 +150,7 @@
             <!-- Add to Cart Form -->
             <form action="{{ route('cart.store') }}" method="POST" id="add-to-cart-form">
                 @csrf
-                <input type="hidden" name="product_id" value="{{ $product['product_id'] }}">
+                <input type="hidden" name="product_id" value="{{ $product['id'] }}">
                 <input type="hidden" name="variant_id" id="selected-variant-id-input" value="">
 
                 <!-- Variant Selection -->

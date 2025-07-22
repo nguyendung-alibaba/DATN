@@ -29,9 +29,9 @@
                         <span class="input-group-text bg-light">
                             <i class="fas fa-search text-muted"></i>
                         </span>
-                        <input type="text" name="ma_don" class="form-control" 
-                               placeholder="Nhập mã đơn hàng..." 
-                               value="{{ request('ma_don') }}">
+                        <input type="text" name="ma_don" class="form-control"
+                            placeholder="Nhập mã đơn hàng..."
+                            value="{{ request('ma_don') }}">
                     </div>
                 </div>
                 <div class="col-lg-4 col-md-6">
@@ -40,10 +40,10 @@
                         <span class="input-group-text bg-light">
                             <i class="fas fa-calendar text-muted"></i>
                         </span>
-                        <input type="text" name="thang_nam" class="form-control" 
-                               id="filter-thang-nam" 
-                               placeholder="Chọn tháng..." 
-                               value="{{ request('thang_nam') }}">
+                        <input type="text" name="thang_nam" class="form-control"
+                            id="filter-thang-nam"
+                            placeholder="Chọn tháng..."
+                            value="{{ request('thang_nam') }}">
                     </div>
                 </div>
                 <div class="col-lg-4 col-12">
@@ -68,33 +68,33 @@
         <div class="card-body py-3">
             <div class="d-flex flex-wrap gap-2">
                 @php $filter = request('loc'); @endphp
-                <a href="{{ route('client.donhang.index') }}" 
-                   class="btn {{ !$filter ? 'btn-primary' : 'btn-outline-primary' }} btn-sm rounded-pill">
+                <a href="{{ route('client.donhang.index') }}"
+                    class="btn {{ !$filter ? 'btn-primary' : 'btn-outline-primary' }} btn-sm rounded-pill">
                     <i class="fas fa-list me-1"></i>
                     Tất cả
                 </a>
-                <a href="{{ route('client.donhang.index', ['loc' => 'cho_xu_ly']) }}" 
-                   class="btn {{ $filter === 'cho_xu_ly' ? 'btn-warning text-dark' : 'btn-outline-warning' }} btn-sm rounded-pill">
+                <a href="{{ route('client.donhang.index', ['loc' => 'cho_xu_ly']) }}"
+                    class="btn {{ $filter === 'cho_xu_ly' ? 'btn-warning text-dark' : 'btn-outline-warning' }} btn-sm rounded-pill">
                     <i class="fas fa-clock me-1"></i>
                     Chờ xử lý
                 </a>
-                <a href="{{ route('client.donhang.index', ['loc' => 'dang_giao']) }}" 
-                   class="btn {{ $filter === 'dang_giao' ? 'btn-info' : 'btn-outline-info' }} btn-sm rounded-pill">
+                <a href="{{ route('client.donhang.index', ['loc' => 'dang_giao']) }}"
+                    class="btn {{ $filter === 'dang_giao' ? 'btn-info' : 'btn-outline-info' }} btn-sm rounded-pill">
                     <i class="fas fa-shipping-fast me-1"></i>
                     Đang giao
                 </a>
-                <a href="{{ route('client.donhang.index', ['loc' => 'hoan_thanh']) }}" 
-                   class="btn {{ $filter === 'hoan_thanh' ? 'btn-success' : 'btn-outline-success' }} btn-sm rounded-pill">
+                <a href="{{ route('client.donhang.index', ['loc' => 'hoan_thanh']) }}"
+                    class="btn {{ $filter === 'hoan_thanh' ? 'btn-success' : 'btn-outline-success' }} btn-sm rounded-pill">
                     <i class="fas fa-check-circle me-1"></i>
                     Hoàn thành
                 </a>
-                <a href="{{ route('client.donhang.index', ['loc' => 'huy']) }}" 
-                   class="btn {{ $filter === 'huy' ? 'btn-danger' : 'btn-outline-danger' }} btn-sm rounded-pill">
+                <a href="{{ route('client.donhang.index', ['loc' => 'huy']) }}"
+                    class="btn {{ $filter === 'huy' ? 'btn-danger' : 'btn-outline-danger' }} btn-sm rounded-pill">
                     <i class="fas fa-times-circle me-1"></i>
                     Đã hủy / Thất bại
                 </a>
-                <a href="{{ route('client.donhang.index', ['loc' => 'hoan_tra']) }}" 
-                   class="btn {{ $filter === 'hoan_tra' ? 'btn-secondary' : 'btn-outline-secondary' }} btn-sm rounded-pill">
+                <a href="{{ route('client.donhang.index', ['loc' => 'hoan_tra']) }}"
+                    class="btn {{ $filter === 'hoan_tra' ? 'btn-secondary' : 'btn-outline-secondary' }} btn-sm rounded-pill">
                     <i class="fas fa-undo me-1"></i>
                     Đã yêu cầu hoàn trả
                 </a>
@@ -155,14 +155,14 @@
                                 <div class="d-flex align-items-center {{ !$loop->last ? 'mb-3' : '' }}">
                                     @if($item->sanPham && $item->sanPham->image)
                                     <img src="{{ asset('storage/' . $item->sanPham->image) }}"
-                                         alt="{{ $item->sanPham->ten_san_pham }}"
-                                         class="rounded me-3"
-                                         style="width: 50px; height: 50px; object-fit: cover;">
+                                        alt="{{ $item->sanPham->ten_san_pham }}"
+                                        class="rounded me-3"
+                                        style="width: 50px; height: 50px; object-fit: cover;">
                                     @else
-                                    <img src="https://placehold.co/50x50/e9ecef/6c757d?text=No+Image" 
-                                         alt="No Image" 
-                                         class="rounded me-3"
-                                         style="width: 50px; height: 50px; object-fit: cover;">
+                                    <img src="https://placehold.co/50x50/e9ecef/6c757d?text=No+Image"
+                                        alt="No Image"
+                                        class="rounded me-3"
+                                        style="width: 50px; height: 50px; object-fit: cover;">
                                     @endif
                                     <div class="flex-grow-1">
                                         <h6 class="mb-1 fw-semibold">{{ $item->sanPham->ten_san_pham ?? 'Sản phẩm không tồn tại' }}</h6>
@@ -197,25 +197,25 @@
                                 </span>
                                 @if ($donHang->hoanTra)
                                 @switch($donHang->hoanTra->trang_thai)
-                                    @case('cho_xu_ly') 
-                                        <span class="badge bg-secondary rounded-pill d-block mt-1">Chờ xử lý hoàn trả</span> 
-                                        @break
-                                    @case('dang_tra') 
-                                        <span class="badge bg-info rounded-pill d-block mt-1">Đang hoàn trả</span> 
-                                        @break
-                                    @case('da_hoan_tra') 
-                                        <span class="badge bg-success rounded-pill d-block mt-1">Hoàn trả thành công</span> 
-                                        @break
-                                    @case('tu_choi') 
-                                        <span class="badge bg-danger rounded-pill d-block mt-1">Hoàn trả bị từ chối</span> 
-                                        @break
+                                @case('cho_xu_ly')
+                                <span class="badge bg-secondary rounded-pill d-block mt-1">Chờ xử lý hoàn trả</span>
+                                @break
+                                @case('dang_tra')
+                                <span class="badge bg-info rounded-pill d-block mt-1">Đang hoàn trả</span>
+                                @break
+                                @case('da_hoan_tra')
+                                <span class="badge bg-success rounded-pill d-block mt-1">Hoàn trả thành công</span>
+                                @break
+                                @case('tu_choi')
+                                <span class="badge bg-danger rounded-pill d-block mt-1">Hoàn trả bị từ chối</span>
+                                @break
                                 @endswitch
                                 @endif
                             </td>
                             <td>
                                 <div class="btn-group-vertical btn-group-sm" role="group">
-                                    <a href="{{ route('client.donhang.show', $donHang->id) }}" 
-                                       class="btn btn-outline-info btn-sm mb-1">
+                                    <a href="{{ route('client.donhang.show', $donHang->id) }}"
+                                        class="btn btn-outline-info btn-sm mb-1">
                                         <i class="fas fa-eye me-1"></i>
                                         Chi tiết
                                     </a>
@@ -223,8 +223,8 @@
                                     @if ($donHang->trang_thai === 'shipping')
                                     <form action="{{ route('client.donhang.nhanhang', $donHang->id) }}" method="POST" class="d-inline">
                                         @csrf
-                                        <button class="btn btn-success btn-sm mb-1 w-100" 
-                                                onclick="return confirm('Xác nhận đã nhận hàng?')">
+                                        <button class="btn btn-success btn-sm mb-1 w-100"
+                                            onclick="return confirm('Xác nhận đã nhận hàng?')">
                                             <i class="fas fa-check me-1"></i>
                                             Đã nhận hàng
                                         </button>
@@ -232,17 +232,17 @@
                                     @endif
 
                                     @if ($donHang->trang_thai === 'completed' && !$donHang->hoanTra)
-                                    <a href="{{ route('donhang.khieunai', $donHang->id) }}" 
-                                       class="btn btn-warning btn-sm mb-1">
+                                    <a href="{{ route('donhang.khieunai', $donHang->id) }}"
+                                        class="btn btn-warning btn-sm mb-1">
                                         <i class="fas fa-exclamation-triangle me-1"></i>
                                         Khiếu nại / Trả hàng
                                     </a>
                                     @endif
 
                                     @if ($donHang->hoanTra && $donHang->hoanTra->trang_thai === 'tu_choi')
-                                    <button class="btn btn-outline-danger btn-sm mb-1" 
-                                            data-bs-toggle="modal" 
-                                            data-bs-target="#modalTuChoi{{ $donHang->id }}">
+                                    <button class="btn btn-outline-danger btn-sm mb-1"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalTuChoi{{ $donHang->id }}">
                                         <i class="fas fa-info-circle me-1"></i>
                                         Xem lý do
                                     </button>
@@ -251,8 +251,8 @@
                                     @if ($donHang->trang_thai === 'pending')
                                     <form action="{{ route('donhang.huy', $donHang->id) }}" method="POST" class="d-inline">
                                         @csrf
-                                        <button class="btn btn-outline-danger btn-sm mb-1 w-100" 
-                                                onclick="return confirm('Bạn có chắc muốn hủy đơn này?')">
+                                        <button class="btn btn-outline-danger btn-sm mb-1 w-100"
+                                            onclick="return confirm('Bạn có chắc muốn hủy đơn này?')">
                                             <i class="fas fa-times me-1"></i>
                                             Hủy đơn
                                         </button>
@@ -284,14 +284,14 @@
                 <div class="d-flex align-items-center {{ !$loop->last ? 'mb-3 pb-3 border-bottom' : '' }}">
                     @if($item->sanPham && $item->sanPham->image)
                     <img src="{{ asset('storage/' . $item->sanPham->image) }}"
-                         alt="{{ $item->sanPham->ten_san_pham }}"
-                         class="rounded me-3"
-                         style="width: 60px; height: 60px; object-fit: cover;">
+                        alt="{{ $item->sanPham->ten_san_pham }}"
+                        class="rounded me-3"
+                        style="width: 60px; height: 60px; object-fit: cover;">
                     @else
-                    <img src="https://placehold.co/60x60/e9ecef/6c757d?text=No+Image" 
-                         alt="No Image" 
-                         class="rounded me-3"
-                         style="width: 60px; height: 60px; object-fit: cover;">
+                    <img src="https://placehold.co/60x60/e9ecef/6c757d?text=No+Image"
+                        alt="No Image"
+                        class="rounded me-3"
+                        style="width: 60px; height: 60px; object-fit: cover;">
                     @endif
                     <div class="flex-grow-1">
                         <h6 class="mb-1 fw-semibold">{{ $item->sanPham->ten_san_pham ?? 'Sản phẩm không tồn tại' }}</h6>
@@ -326,26 +326,26 @@
                 @if ($donHang->hoanTra)
                 <div class="mt-2">
                     @switch($donHang->hoanTra->trang_thai)
-                        @case('cho_xu_ly') 
-                            <span class="badge bg-secondary rounded-pill">Chờ xử lý hoàn trả</span> 
-                            @break
-                        @case('dang_tra') 
-                            <span class="badge bg-info rounded-pill">Đang hoàn trả</span> 
-                            @break
-                        @case('da_hoan_tra') 
-                            <span class="badge bg-success rounded-pill">Hoàn trả thành công</span> 
-                            @break
-                        @case('tu_choi') 
-                            <span class="badge bg-danger rounded-pill">Hoàn trả bị từ chối</span> 
-                            @break
+                    @case('cho_xu_ly')
+                    <span class="badge bg-secondary rounded-pill">Chờ xử lý hoàn trả</span>
+                    @break
+                    @case('dang_tra')
+                    <span class="badge bg-info rounded-pill">Đang hoàn trả</span>
+                    @break
+                    @case('da_hoan_tra')
+                    <span class="badge bg-success rounded-pill">Hoàn trả thành công</span>
+                    @break
+                    @case('tu_choi')
+                    <span class="badge bg-danger rounded-pill">Hoàn trả bị từ chối</span>
+                    @break
                     @endswitch
                 </div>
                 @endif
 
                 <!-- Action Buttons -->
                 <div class="d-flex flex-wrap gap-2 mt-3">
-                    <a href="{{ route('client.donhang.show', $donHang->id) }}" 
-                       class="btn btn-outline-info btn-sm">
+                    <a href="{{ route('client.donhang.show', $donHang->id) }}"
+                        class="btn btn-outline-info btn-sm">
                         <i class="fas fa-eye me-1"></i>
                         Chi tiết
                     </a>
@@ -353,8 +353,8 @@
                     @if ($donHang->trang_thai === 'shipping')
                     <form action="{{ route('client.donhang.nhanhang', $donHang->id) }}" method="POST" class="d-inline">
                         @csrf
-                        <button class="btn btn-success btn-sm" 
-                                onclick="return confirm('Xác nhận đã nhận hàng?')">
+                        <button class="btn btn-success btn-sm"
+                            onclick="return confirm('Xác nhận đã nhận hàng?')">
                             <i class="fas fa-check me-1"></i>
                             Đã nhận hàng
                         </button>
@@ -362,17 +362,17 @@
                     @endif
 
                     @if ($donHang->trang_thai === 'completed' && !$donHang->hoanTra)
-                    <a href="{{ route('donhang.khieunai', $donHang->id) }}" 
-                       class="btn btn-warning btn-sm">
+                    <a href="{{ route('donhang.khieunai', $donHang->id) }}"
+                        class="btn btn-warning btn-sm">
                         <i class="fas fa-exclamation-triangle me-1"></i>
                         Khiếu nại / Trả hàng
                     </a>
                     @endif
 
                     @if ($donHang->hoanTra && $donHang->hoanTra->trang_thai === 'tu_choi')
-                    <button class="btn btn-outline-danger btn-sm" 
-                            data-bs-toggle="modal" 
-                            data-bs-target="#modalTuChoi{{ $donHang->id }}">
+                    <button class="btn btn-outline-danger btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalTuChoi{{ $donHang->id }}">
                         <i class="fas fa-info-circle me-1"></i>
                         Xem lý do
                     </button>
@@ -381,8 +381,8 @@
                     @if ($donHang->trang_thai === 'pending')
                     <form action="{{ route('donhang.huy', $donHang->id) }}" method="POST" class="d-inline">
                         @csrf
-                        <button class="btn btn-outline-danger btn-sm" 
-                                onclick="return confirm('Bạn có chắc muốn hủy đơn này?')">
+                        <button class="btn btn-outline-danger btn-sm"
+                            onclick="return confirm('Bạn có chắc muốn hủy đơn này?')">
                             <i class="fas fa-times me-1"></i>
                             Hủy đơn
                         </button>
@@ -395,38 +395,40 @@
     </div>
 
     <!-- Pagination -->
-    <div class="d-flex justify-content-center">
-        {{ $donHangs->appends(request()->query())->links() }}
+    @if ($donHangs->isNotEmpty())
+    <div class="mt-4 d-flex justify-content-center">
+        {{ $donHangs->withQueryString()->links('pagination::bootstrap-5') }}
     </div>
+    @endif
     @endif
 </div>
 
 <!-- Modals for Return Rejection Reasons -->
 @foreach ($donHangs as $donHang)
-    @if ($donHang->hoanTra && $donHang->hoanTra->trang_thai === 'tu_choi')
-    <div class="modal fade" id="modalTuChoi{{ $donHang->id }}" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <i class="fas fa-info-circle text-danger me-2"></i>
-                        Lý do từ chối hoàn trả
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+@if ($donHang->hoanTra && $donHang->hoanTra->trang_thai === 'tu_choi')
+<div class="modal fade" id="modalTuChoi{{ $donHang->id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-info-circle text-danger me-2"></i>
+                    Lý do từ chối hoàn trả
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    {{ $donHang->hoanTra->ly_do_tu_choi ?? 'Không có ghi chú' }}
                 </div>
-                <div class="modal-body">
-                    <div class="alert alert-danger">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        {{ $donHang->hoanTra->ly_do_tu_choi ?? 'Không có ghi chú' }}
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
             </div>
         </div>
     </div>
-    @endif
+</div>
+@endif
 @endforeach
 
 @endsection
@@ -440,54 +442,65 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css">
 
 <style>
-/* Custom Styles */
-.btn-group-vertical .btn:not(:last-child) {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-}
-
-.btn-group-vertical .btn:not(:first-child) {
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
-    margin-top: -1px;
-}
-
-.card {
-    border: none;
-    border-radius: 12px;
-}
-
-.table-hover tbody tr:hover {
-    background-color: rgba(0, 123, 255, 0.05);
-}
-
-.badge.rounded-pill {
-    padding: 0.5em 0.8em;
-    font-size: 0.75em;
-}
-
-@media (max-width: 991.98px) {
-    .container-fluid {
-        padding-left: 15px;
-        padding-right: 15px;
+    /* Custom Styles */
+    .btn-group-vertical .btn:not(:last-child) {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
     }
-}
 
-/* Custom card hover effect */
-.card:hover {
-    transform: translateY(-2px);
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.1) !important;
-}
+    .btn-group-vertical .btn:not(:first-child) {
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+        margin-top: -1px;
+    }
 
-/* Status badge animations */
-.badge {
-    transition: all 0.3s ease;
-}
+    .card {
+        border: none;
+        border-radius: 12px;
+    }
 
-.badge:hover {
-    transform: scale(1.05);
-}
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 123, 255, 0.05);
+    }
+
+    .badge.rounded-pill {
+        padding: 0.5em 0.8em;
+        font-size: 0.75em;
+    }
+
+    @media (max-width: 991.98px) {
+        .container-fluid {
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+    }
+
+    /* Custom card hover effect */
+    .card:hover {
+        transform: translateY(-2px);
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    /* Status badge animations */
+    .badge {
+        transition: all 0.3s ease;
+    }
+
+    .badge:hover {
+        transform: scale(1.05);
+    }
+
+    .pagination {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .page-item .page-link {
+        border-radius: 50px;
+        padding: 0.4rem 0.8rem;
+        margin: 0 3px;
+    }
 </style>
 
 <script>

@@ -27,59 +27,54 @@
     </div>
 
     <div class="row g-4">
-        <!-- Thay thế phần ảnh hiện tại bằng code này để test -->
-<div class="col-lg-5">
-    <div class="card shadow-sm border-0 h-100">
-        <div class="card-body p-4">
-            <!-- Ảnh chính -->
-            @if($sanpham->image)
-            <div class="text-center mb-4">
-                <img src="{{ asset('storage/' . $sanpham->image) }}"
-                    class="img-fluid rounded-3 shadow-sm product-image"
-                    style="max-height: 400px; object-fit: cover; width: 100%; cursor: pointer;"
-                    alt="{{ $sanpham->ten_san_pham }}" 
-                    id="mainProductImage">
-            </div>
-            @else
-            <div class="text-center py-5 mb-4">
-                <i class="fas fa-image text-muted" style="font-size: 4rem;"></i>
-                <p class="text-muted mt-3">Chưa có hình ảnh chính</p>
-            </div>
-            @endif
-
-            <!-- Ảnh phụ - Version đơn giản -->
-            @if(($sanpham->images && count($sanpham->images)) || $sanpham->image)
-            <div class="mt-2 text-center">
-                <h6 class="text-muted small fw-bold mb-2">ẢNH PHỤ</h6>
-                <div class="d-flex flex-wrap justify-content-center gap-2">
-                    
-                    <!-- Ảnh chính như thumbnail -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
                     @if($sanpham->image)
-                    <img src="{{ asset('storage/' . $sanpham->image) }}"
-                        class="img-thumbnail shadow-sm secondary-image-thumbnail"
-                        style="width: 100px; height: 100px; object-fit: cover; cursor: pointer; border: 2px solid #ddd;"
-                        alt="Ảnh chính" 
-                        data-full-image="{{ asset('storage/' . $sanpham->image) }}">
+                    <div class="text-center mb-4">
+                        <img src="{{ asset('storage/' . $sanpham->image) }}"
+                            class="img-fluid rounded-3 shadow-sm product-image"
+                            style="max-height: 400px; object-fit: cover; width: 100%; cursor: pointer;"
+                            alt="{{ $sanpham->ten_san_pham }}" 
+                            id="mainProductImage">
+                    </div>
+                    @else
+                    <div class="text-center py-5 mb-4">
+                        <i class="fas fa-image text-muted" style="font-size: 4rem;"></i>
+                        <p class="text-muted mt-3">Chưa có hình ảnh chính</p>
+                    </div>
                     @endif
 
-                    <!-- Các ảnh phụ -->
-                    @forelse($sanpham->images as $index => $img)
-                    <img src="{{ asset('storage/' . $img->image_path) }}"
-                        class="img-thumbnail shadow-sm secondary-image-thumbnail"
-                        style="width: 100px; height: 100px; object-fit: cover; cursor: pointer; border: 2px solid #ddd;"
-                        alt="Ảnh phụ {{ $index + 1 }}" 
-                        data-full-image="{{ asset('storage/' . $img->image_path) }}">
-                    @empty
-                        @if(!$sanpham->image)
-                            <p class="text-muted small mb-0">Không có ảnh phụ</p>
-                        @endif
-                    @endforelse
+                    @if(($sanpham->images && count($sanpham->images)) || $sanpham->image)
+                    <div class="mt-2 text-center">
+                        <h6 class="text-muted small fw-bold mb-2">ẢNH PHỤ</h6>
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            
+                            @if($sanpham->image)
+                            <img src="{{ asset('storage/' . $sanpham->image) }}"
+                                class="img-thumbnail shadow-sm secondary-image-thumbnail"
+                                style="width: 100px; height: 100px; object-fit: cover; cursor: pointer; border: 2px solid #ddd;"
+                                alt="Ảnh chính" 
+                                data-full-image="{{ asset('storage/' . $sanpham->image) }}">
+                            @endif
+
+                            @forelse($sanpham->images as $index => $img)
+                            <img src="{{ asset('storage/' . $img->image_path) }}"
+                                class="img-thumbnail shadow-sm secondary-image-thumbnail"
+                                style="width: 100px; height: 100px; object-fit: cover; cursor: pointer; border: 2px solid #ddd;"
+                                alt="Ảnh phụ {{ $index + 1 }}" 
+                                data-full-image="{{ asset('storage/' . $img->image_path) }}">
+                            @empty
+                                @if(!$sanpham->image)
+                                    <p class="text-muted small mb-0">Không có ảnh phụ</p>
+                                @endif
+                            @endforelse
+                        </div>
+                    </div>
+                    @endif
                 </div>
             </div>
-            @endif
         </div>
-    </div>
-</div>
 
         <div class="col-lg-7">
             <div class="card shadow-sm border-0 h-100">
@@ -310,7 +305,19 @@
             </div>
         </div>
     </div>
-
+    <!-- thông số kỹ thuật -->
+    <div class="technical-specs mt-4">
+        <h6 class="text-muted small fw-bold mb-3">THÔNG SỐ KỸ THUẬT</h6>
+        <ul class="list-unstyled">
+            <li><strong>Màn hình:</strong> {{ $sanpham->cauHinh->man_hinh ?? 'N/A' }}</li>
+            <li><strong>Chip:</strong> {{ $sanpham->cauHinh->chip ?? 'N/A' }}</li>
+            <li><strong>RAM:</strong> {{ $sanpham->cauHinh->ram ?? 'N/A' }}</li>
+            <li><strong>Bộ nhớ trong:</strong> {{ $sanpham->cauHinh->rom ?? 'N/A' }}</li>
+            <li><strong>Camera sau:</strong> {{ $sanpham->cauHinh->camera_sau ?? 'N/A' }}</li>
+            <li><strong>Camera trước:</strong> {{ $sanpham->cauHinh->camera_truoc ?? 'N/A' }}</li>
+            <li><strong>Pin:</strong> {{ $sanpham->cauHinh->dung_luong_pin ?? 'N/A' }}</li>
+        </ul>
+    </div>
     <div class="row mt-4">
         <div class="col-12">
             <div class="card shadow-sm border-0">
@@ -379,6 +386,8 @@
                             </div>
                         </div>
                     </div>
+                    <!-- thong so ki thuat -->
+                    
 
                     {{-- Comments List --}}
                     <div class="comments-section mt-4">
@@ -417,6 +426,7 @@
             </div>
         </div>
     </div>
+
 </div>
 
 {{-- Modal for Image Display (Lightbox) --}}
@@ -676,6 +686,14 @@ $(document).ready(function() {
             }
         });
     }
+
+    // Lightbox functionality for main product image
+    $('#mainProductImage').on('click', function() {
+        var imageUrl = $(this).attr('src');
+        $('#modalImage').attr('src', imageUrl);
+        var imageModal = new bootstrap.Modal(document.getElementById('imageModal'));
+        imageModal.show();
+    });
 });
 </script>
 @endsection
