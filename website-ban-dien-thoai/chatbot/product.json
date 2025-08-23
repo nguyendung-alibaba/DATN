@@ -1,0 +1,249 @@
+{
+  "products": [
+    {
+      "tên": "Iphone 15 Promax",
+      "mô_tả": "Màn hình 6.7 inch, pin 5000mAh, RAM 8GB, bộ nhớ 256GB, camera 64MP.",
+      "url": "http://127.0.0.1:8000/client/products/iphone-15-promax-2"
+    },
+    {
+      "tên": "Laptop ZenBook Pro 15",
+      "mô_tả": "Mỏng nhẹ 1.5kg, CPU i7 thế hệ 13, RAM 16GB, SSD 1TB, màn OLED 4K.",
+      "url": "https://example.com/zenbook-pro-15"
+    },
+    {
+      "tên": "Tai nghe AirBeats Pro",
+      "mô_tả": "Chống ồn chủ động, pin 30h, sạc không dây, chống nước IPX4.",
+      "url": "https://example.com/airbeats-pro"
+    },
+    {
+      "tên": "Loa Bluetooth SoundMax 500",
+      "mô_tả": "Âm trầm mạnh mẽ, kết nối 2 loa stereo, pin 20h, chống nước IP67.",
+      "url": "https://example.com/soundmax-500"
+    },
+    {
+      "tên": "Điện thoại IPHONe 14",
+      "mô_tả": "Theo dõi sức khỏe, đo SpO2, GPS, pin 10 ngày, chống nước 5ATM, RAM 8G.",
+      "url": "https://example.com/fittime-3"
+    },
+    {
+      "tên": "Máy ảnh Mirrorless Lumix Z90",
+      "mô_tả": "Cảm biến 24MP, quay 4K 60fps, màn hình lật, hỗ trợ WiFi & Bluetooth.",
+      "url": "https://example.com/lumix-z90"
+    },
+    {
+      "tên": "Tủ lạnh Inverter CoolMax 450L",
+      "mô_tả": "Ngăn đông mềm -1°C, tiết kiệm điện, khử mùi 3 lớp, làm đá tự động.",
+      "url": "https://example.com/coolmax-450l"
+    },
+    {
+      "tên": "Máy giặt thông minh WashPro 10kg",
+      "mô_tả": "Giặt hơi nước, sấy khô, kết nối WiFi, tự động phân bổ bột giặt.",
+      "url": "https://example.com/washpro-10kg"
+    },
+    {
+      "tên": "Bếp từ đôi ChefMaster 2200W",
+      "mô_tả": "Công suất mạnh, mặt kính chịu lực, 10 chế độ nấu, khóa an toàn trẻ em.",
+      "url": "https://example.com/chefmaster-2200w"
+    },
+    {
+      "tên": "Robot hút bụi SmartClean 2.0",
+      "mô_tả": "Tự động lau & hút, lập bản đồ 3D, pin 120 phút, điều khiển bằng app.",
+      "url": "https://example.com/smartclean-2"
+    },
+    {
+      "tên": "Bàn phím cơ Gaming Raptor X",
+      "mô_tả": "Switch quang học, đèn RGB, keycap PBT, chống ghosting toàn bộ phím.",
+      "url": "https://example.com/raptor-x"
+    },
+    {
+      "tên": "Chuột không dây Speedy M8",
+      "mô_tả": "Cảm biến 16000DPI, pin sạc 70h, kết nối 2.4GHz & Bluetooth.",
+      "url": "https://example.com/speedy-m8"
+    },
+    {
+      "tên": "Ổ cứng di động SSD FastStore 1TB",
+      "mô_tả": "Chuẩn USB 3.2, tốc độ đọc 1000MB/s, vỏ chống sốc, siêu mỏng 7mm.",
+      "url": "https://example.com/faststore-1tb"
+    },
+    {
+      "tên": "Máy pha cà phê Espresso HomeBar",
+      "mô_tả": "Áp suất 15 bar, tạo bọt sữa, 2 vòi pha, bình chứa 1.5L.",
+      "url": "https://example.com/homebar-espresso"
+    },
+    {
+      "tên": "Bình đun siêu tốc SmartKettle 1.7L",
+      "mô_tả": "Điều chỉnh nhiệt độ 40-100°C, giữ ấm 6h, chống cạn nước.",
+      "url": "https://example.com/smartkettle-1.7l"
+    },
+    {
+      "tên": "Điều hòa Inverter EcoCool 1.5HP",
+      "mô_tả": "Làm lạnh nhanh, tiết kiệm điện 40%, lọc bụi mịn PM2.5, tự vệ sinh.",
+      "url": "https://example.com/ecocool-1.5hp"
+    },
+    {
+      "tên": "Quạt không cánh AirFlow X",
+      "mô_tả": "Thiết kế an toàn, 10 cấp độ gió, lọc bụi & tạo ẩm không khí.",
+      "url": "https://example.com/airflow-x"
+    },
+    {
+      "tên": "Ghế công thái học ErgoChair 2",
+      "mô_tả": "Tựa lưng lưới thoáng, điều chỉnh đa chiều, chịu tải 120kg.",
+      "url": "https://example.com/ergochair-2"
+    },
+    {
+      "tên": "Bàn làm việc gỗ OakPro",
+      "mô_tả": "Gỗ sồi tự nhiên, phủ chống xước, kích thước 1m4 x 70cm.",
+      "url": "https://example.com/oakpro-desk"
+    },
+    {
+      "tên": "Giường ngủ Queen Size Comfort",
+      "mô_tả": "Khung thép chắc chắn, nệm lò xo êm ái, bọc vải nỉ sang trọng.",
+      "url": "https://example.com/queen-comfort"
+    },
+    {
+      "tên": "Vali du lịch TravelMate 24 inch",
+      "mô_tả": "Nhựa ABS chống va đập, khóa TSA, 4 bánh xoay 360°.",
+      "url": "https://example.com/travelmate-24"
+    },
+    {
+      "tên": "Balo laptop UrbanStyle 15 inch",
+      "mô_tả": "Chống nước, nhiều ngăn tiện dụng, quai đeo êm, trọng lượng 800g.",
+      "url": "https://example.com/urbanstyle-15"
+    },
+    {
+      "tên": "Giày thể thao RunFast Pro",
+      "mô_tả": "Đế AirFoam giảm chấn, thân lưới thoáng khí, siêu nhẹ 250g.",
+      "url": "https://example.com/runfast-pro"
+    },
+    {
+      "tên": "Áo khoác WindBreaker X",
+      "mô_tả": "Chống gió & mưa nhẹ, lớp lót giữ nhiệt, thiết kế unisex.",
+      "url": "https://example.com/windbreaker-x"
+    },
+    {
+      "tên": "Bộ dao bếp ChefKit 6 món",
+      "mô_tả": "Thép không gỉ, cán chống trượt, kèm thớt và kéo tiện dụng.",
+      "url": "https://example.com/chefkit-6"
+    },
+    {
+      "tên": "Bộ nồi inox 5 chiếc KitchenPro",
+      "mô_tả": "Đáy 3 lớp dẫn nhiệt đều, dùng được cho bếp từ, chống dính cao cấp.",
+      "url": "https://example.com/kitchenpro-5"
+    },
+    {
+      "tên": "Xe đạp thể thao SpeedBike 700C",
+      "mô_tả": "Khung nhôm siêu nhẹ, 21 tốc độ, phanh đĩa trước sau.",
+      "url": "https://example.com/speedbike-700c"
+    },
+    {
+      "tên": "Máy tập chạy bộ HomeFit 3HP",
+      "mô_tả": "Tốc độ tối đa 16km/h, gập gọn, có loa Bluetooth và đo nhịp tim.",
+      "url": "https://example.com/homefit-3hp"
+    },
+    {
+      "tên": "Camera an ninh WiFi SafeCam 360",
+      "mô_tả": "Góc quay 360°, hồng ngoại đêm, cảnh báo chuyển động qua điện thoại.",
+      "url": "https://example.com/safecam-360"
+    },
+    {
+      "tên": "Đèn bàn LED SmartLight",
+      "mô_tả": "Điều chỉnh độ sáng, tích hợp sạc không dây, tuổi thọ 50.000h.",
+      "url": "https://example.com/smartlight"
+    },
+    {
+      "tên": "Máy xay sinh tố PowerBlend 1200W",
+      "mô_tả": "Lưỡi thép 6 cánh, dung tích 2L, xay được đá, 5 chế độ tự động.",
+      "url": "https://example.com/powerblend-1200"
+    },
+    {
+      "tên": "Máy hút ẩm DryPro 25L",
+      "mô_tả": "Công suất hút 25L/ngày, điều khiển cảm ứng, lọc bụi HEPA.",
+      "url": "https://example.com/drypro-25"
+    },
+    {
+      "tên": "Nồi chiên không dầu AirCook 7L",
+      "mô_tả": "Công suất 1800W, bảng điều khiển cảm ứng, 12 chế độ nấu.",
+      "url": "https://example.com/aircook-7l"
+    },
+    {
+      "tên": "Bộ ấm chén gốm sứ Classic TeaSet",
+      "mô_tả": "Gốm sứ trắng cao cấp, 1 ấm + 6 chén + khay gỗ.",
+      "url": "https://example.com/classic-teaset"
+    },
+    {
+      "tên": "Bộ chăn ga CottonLuxury Queen",
+      "mô_tả": "Vải cotton Ai Cập, thoáng khí, mềm mại, kích thước queen size.",
+      "url": "https://example.com/cottonluxury-queen"
+    },
+    {
+      "tên": "Máy lọc không khí PureAir Max",
+      "mô_tả": "Lọc bụi mịn PM2.5, khử mùi, diện tích 50m2, kết nối WiFi.",
+      "url": "https://example.com/pureair-max"
+    },
+    {
+      "tên": "Nồi áp suất điện SmartCook 6L",
+      "mô_tả": "10 chế độ nấu, van an toàn, hẹn giờ 24h, vỏ cách nhiệt.",
+      "url": "https://example.com/smartcook-6l"
+    },
+    {
+      "tên": "Máy sấy tóc IonCare 2000W",
+      "mô_tả": "Công nghệ ion âm, 3 tốc độ gió, gấp gọn, chống quá nhiệt.",
+      "url": "https://example.com/ioncare-2000"
+    },
+    {
+      "tên": "Bộ loa vi tính BassMax 2.1",
+      "mô_tả": "Âm bass mạnh, công suất 60W, kết nối Bluetooth và AUX.",
+      "url": "https://example.com/bassmax-2.1"
+    },
+    {
+      "tên": "Máy in đa năng PrintAll 3in1",
+      "mô_tả": "In, scan, copy, kết nối WiFi, tốc độ 20 trang/phút.",
+      "url": "https://example.com/printall-3in1"
+    },
+    {
+      "tên": "Bộ sạc dự phòng PowerMax 20.000mAh",
+      "mô_tả": "Sạc nhanh PD 30W, 2 cổng USB-C, hiển thị phần trăm pin.",
+      "url": "https://example.com/powermax-20000"
+    },
+    {
+      "tên": "Máy làm sữa hạt NutriCook 1.5L",
+      "mô_tả": "Xay và nấu tự động, giữ ấm 8h, 8 chương trình thông minh.",
+      "url": "https://example.com/nutricook-1.5l"
+    },
+    {
+      "tên": "Thảm tập Yoga EcoMat 6mm",
+      "mô_tả": "Chất liệu TPE chống trượt, êm ái, bền bỉ, kèm dây đeo.",
+      "url": "https://example.com/ecomat-6mm"
+    },
+    {
+      "tên": "Xe máy điện CityGo S",
+      "mô_tả": "Vận tốc 60km/h, pin lithium 72V, đi 100km/lần sạc.",
+      "url": "https://example.com/citygo-s"
+    },
+    {
+      "tên": "Kính VR ImmersionX",
+      "mô_tả": "Màn hình 4K, góc nhìn 110°, hỗ trợ PC & console, điều khiển không dây.",
+      "url": "https://example.com/immersionx"
+    },
+    {
+      "tên": "Máy làm đá tự động IcePro 15kg",
+      "mô_tả": "Sản xuất 15kg đá/ngày, khoang chứa 1.5kg, tiết kiệm điện.",
+      "url": "https://example.com/icepro-15"
+    },
+    {
+      "tên": "Đồng hồ cơ Automatic Classic",
+      "mô_tả": "Máy cơ tự động, kính sapphire chống xước, chống nước 50m.",
+      "url": "https://example.com/automatic-classic"
+    },
+    {
+      "tên": "Bàn phím Bluetooth SlimKey",
+      "mô_tả": "Siêu mỏng, pin 3 tháng, hỗ trợ đa thiết bị, phím êm.",
+      "url": "https://example.com/slimkey"
+    },
+    {
+      "tên": "Bộ phát WiFi di động 4G TravelNet",
+      "mô_tả": "Hỗ trợ 10 thiết bị cùng lúc, pin 4000mAh, tốc độ 150Mbps.",
+      "url": "https://example.com/travelnet-4g"
+    }
+  ]
+}

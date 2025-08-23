@@ -14,7 +14,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        $middleware->alias([
+        'check.guard' => \App\Http\Middleware\CheckGuardMiddleware::class,
+        'role' => \App\Http\Middleware\RoleMiddleware::class, // nếu bạn dùng role
+    ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

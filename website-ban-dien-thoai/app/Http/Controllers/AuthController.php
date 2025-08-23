@@ -6,6 +6,7 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 
@@ -36,19 +37,26 @@ public function login()
     // Trả về giao diện đăng nhập
     return view('auth.login'); // resources/views/auth/login.blade.php
 }
-public function postLogin(LoginRequest $request){
+public function postLogin(LoginRequest $request)
+{
     $credentials = $request->only('email', 'password');
+
     if (auth()->attempt($credentials)) {
-        // Đăng nhập thành công, chuyển hướng đến trang chủ
-        return redirect('/')->with('success', 'Đăng nhập thành công!');
-    } else {
-        // Đăng nhập thất bại, trả về thông báo lỗi
-        return redirect()->back()->withErrors(['email' => 'Thông tin đăng nhập không chính xác.']);
+        $user = auth()->user();
+
+        if ($user->role === 'admin') {
+            return redirect('/')->with('success', 'Đăng nhập admin thành công!');
+        } else {
+            return redirect('/client')->with('success', 'Đăng nhập client thành công!');
+        }
     }
+
+    return redirect()->back()->withErrors(['email' => 'Thông tin đăng nhập không chính xác.']);
 }
+
 public function logout()
 {
-    auth()->logout();
+    Auth::logout();
     return redirect('login')->with('success', 'Đăng xuất thành công!');
 }
 }

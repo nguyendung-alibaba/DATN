@@ -468,7 +468,7 @@
             <div class="swiper-wrapper">
 
                 {{-- Slide 1: iPhone 16 Pro Max --}}
-                <div class="swiper-slide" style="background-image: url('https://cdn2.cellphones.com.vn/media/wysiwyg/Phone/Apple/iPhone-16/iPhone-16-Pro-Max-12.jpg');">
+                <div class="swiper-slide">
                     <div class="slide-overlay"></div>
                     <div class="container">
                         <div class="row align-items-center">
@@ -492,7 +492,7 @@
                 </div>
 
                 {{-- Slide 2: iPhone 16 Hồng --}}
-                <div class="swiper-slide" style="background-image: url('https://cdn2.cellphones.com.vn/media/wysiwyg/Phone/Apple/iPhone-16/iPhone-16-Pro-Max-12.jpg');">
+                <div class="swiper-slide">
                     <div class="slide-overlay"></div>
                     <div class="container">
                         <div class="row align-items-center">
@@ -516,7 +516,7 @@
                 </div>
 
                 {{-- Slide 3: Galaxy Z Fold6 --}}
-                <div class="swiper-slide" style="background-image: url('https://cdn2.cellphones.com.vn/media/wysiwyg/Phone/Apple/iPhone-16/iPhone-16-Pro-Max-12.jpg');">
+                <div class="swiper-slide">
                     <div class="slide-overlay"></div>
                     <div class="container">
                         <div class="row align-items-center">
@@ -540,7 +540,7 @@
                 </div>
 
                 {{-- Slide 4: Xiaomi 15 Ultra --}}
-                <div class="swiper-slide" style="background-image: url('https://cdn2.cellphones.com.vn/media/wysiwyg/Phone/Apple/iPhone-16/iPhone-16-Pro-Max-12.jpg');">
+                <div class="swiper-slide">
                     <div class="slide-overlay"></div>
                     <div class="container">
                         <div class="row align-items-center">
@@ -564,7 +564,7 @@
                 </div>
 
                 {{-- Slide 5: Xiaomi 14T Pro 5G --}}
-                <div class="swiper-slide" style="background-image: url('https://cdn2.cellphones.com.vn/media/wysiwyg/Phone/Apple/iPhone-16/iPhone-16-Pro-Max-12.jpg');">
+                <div class="swiper-slide">
                     <div class="slide-overlay"></div>
                     <div class="container">
                         <div class="row align-items-center">

@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Models\CauHinhSanPham;
-
+use Illuminate\Validation\Rule;
 
 class SanPhamController extends Controller
 {
@@ -61,7 +61,6 @@ class SanPhamController extends Controller
                 'dung_luong_pin' => $request->input('dung_luong_pin'),
                 'he_dieu_hanh'   => $request->input('he_dieu_hanh'),
             ]);
-
 
             // Thêm ảnh phụ
             if ($request->hasFile('extra_images')) {
@@ -248,7 +247,20 @@ class SanPhamController extends Controller
             'rom'            => 'nullable|string|max:255',
             'dung_luong_pin' => 'nullable|string|max:255',
             'he_dieu_hanh'   => 'nullable|string|max:255',
-            'variants' => 'nullable|array',
+            'variants' => [
+                'nullable',
+                'array',
+                // Sử dụng một closure để kiểm tra trùng lặp màu sắc
+                function ($attribute, $value, $fail) {
+                    if (is_array($value)) {
+                        $colorIds = array_column($value, 'color_id');
+                        $uniqueColorIds = array_unique($colorIds);
+                        if (count($colorIds) !== count($uniqueColorIds)) {
+                            $fail('Không thể có hai biến thể cùng màu sắc.');
+                        }
+                    }
+                }
+            ],
             'variants.*.id' => 'nullable|integer|exists:variants,id',
             'variants.*.color_id' => 'required_with:variants|integer|exists:colors,id',
             'variants.*.size_id' => 'required_with:variants|integer|exists:sizes,id',

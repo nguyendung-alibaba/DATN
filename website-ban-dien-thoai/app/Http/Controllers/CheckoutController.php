@@ -16,10 +16,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\OrderReceivedMail;
+use App\Events\DonHangCreated;
 
 class CheckoutController extends Controller
 {
-protected function layGioHang()
+    protected function layGioHang()
     {
         $user = Auth::user();
         return GioHang::with('chiTiet.sanPham', 'chiTiet.variant.color', 'chiTiet.variant.size')->where(function ($q) use ($user) {
@@ -198,34 +199,14 @@ protected function layGioHang()
             } else {
                 $this->xoaGioHangSauDatHang();
                 DB::commit();
-                return redirect()->route('checkout.success', ['order' => $donHang->ma_don_hang])
-                    ->with('success', 'Đặt hàng thành công! Mã đơn hàng: ' . $maDonHang);
+                event(new DonHangCreated($donHang));
+                return redirect()->route('checkout.success', ['order' => $donHang->ma_don_hang])->with('success', 'Đặt hàng thành công! Mã đơn hàng: ' . $maDonHang);
             }
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withErrors(['checkout' => 'Lỗi khi xử lý đơn hàng: ' . $e->getMessage()]);
         }
     }
-
-
-
-    // public function paymentSuccess($orderCode = null)
-    // {
-    //     $donHang = null;
-
-    //     if ($orderCode) {
-    //         $donHang = DonHang::with(['chiTiet.sanPham', 'chiTiet.variant.color', 'chiTiet.variant.size'])
-    //             ->where('ma_don_hang', $orderCode)
-    //             ->first();
-    //     }
-
-    //     return view('client.payment-success', compact('donHang'));
-    // }
-
-
-    // tích hợp gửi mail vào trong paymentSuccess thong báo khi đặt hàng
-
-    // xoa gio hang sau khi thanh toán thành công
 
     protected function xoaGioHangSauDatHang()
     {
@@ -268,10 +249,10 @@ protected function layGioHang()
     {
         $vnp_Url = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
         $vnp_Returnurl = route('vnpay.return');
-        $vnp_TmnCode = env('VNPAY_TMN_CODE', 'VNPAY_TMN_CODE'); // Mã website tại VNPAY
-        $vnp_HashSecret = env('VNPAY_HASH_SECRET', 'VNPAY_HASH_SECRET'); // Chuỗi bí mật
+        $vnp_TmnCode = env('VNPAY_TMN_CODE');
+        $vnp_HashSecret = env('VNPAY_HASH_SECRET'); // Chuỗi bí mật
 
-        $vnp_TxnRef = $donHang->ma_don_hang; // Mã đơn hàng
+        $vnp_TxnRef = $donHang->ma_don_hang . '-' . now()->format('His'); // VD: DH123-174520
         $vnp_OrderInfo = 'Thanh toán đơn hàng ' . $donHang->ma_don_hang;
         $vnp_OrderType = 'billpayment';
         $vnp_Amount = $donHang->thanh_toan * 100; // VNPay yêu cầu số tiền * 100
@@ -317,6 +298,7 @@ protected function layGioHang()
             $vnpSecureHash = hash_hmac('sha512', $hashdata, $vnp_HashSecret);
             $vnp_Url .= 'vnp_SecureHash=' . $vnpSecureHash;
         }
+        // dd($vnp_TmnCode);
 
         return redirect($vnp_Url);
     }
@@ -325,7 +307,6 @@ protected function layGioHang()
     {
         $vnp_HashSecret = env('VNPAY_HASH_SECRET', 'VNPAY_HASH_SECRET');
         $inputData = array();
-        $returnData = array();
 
         foreach ($request->all() as $key => $value) {
             if (substr($key, 0, 4) == "vnp_") {
@@ -339,30 +320,26 @@ protected function layGioHang()
         $i = 0;
         $hashData = "";
         foreach ($inputData as $key => $value) {
-            if ($i == 1) {
-                $hashData = $hashData . '&' . urlencode($key) . "=" . urlencode($value);
-            } else {
-                $hashData = $hashData . urlencode($key) . "=" . urlencode($value);
-                $i = 1;
-            }
+            $hashData .= ($i++ ? '&' : '') . urlencode($key) . "=" . urlencode($value);
         }
 
         $secureHash = hash_hmac('sha512', $hashData, $vnp_HashSecret);
+        $orderId = session('pending_order_id');
 
         if ($secureHash == $vnp_SecureHash) {
-            $orderId = session('pending_order_id');
-
             if ($inputData['vnp_ResponseCode'] == '00') {
-                // Thanh toán thành công
+                // ✅ Thanh toán thành công
                 if ($orderId) {
                     $this->completeOrder($orderId);
+                    $donHang = DonHang::find($orderId); // ✅ Load đơn hàng chính xác
                     session()->forget('pending_order_id');
+                    event(new DonHangCreated($donHang)); // ✅ Bây giờ sẽ đúng đơn hàng
                 }
 
                 return redirect()->route('checkout.success', ['order' => $inputData['vnp_TxnRef']])
                     ->with('success', 'Thanh toán thành công! Mã đơn hàng: ' . $inputData['vnp_TxnRef']);
             } else {
-                // Thanh toán thất bại
+                // ❌ Thanh toán thất bại
                 if ($orderId) {
                     DonHang::find($orderId)->update(['trang_thai' => 'failed']);
                     session()->forget('pending_order_id');
@@ -371,9 +348,10 @@ protected function layGioHang()
                 return redirect()->route('checkout.payment')->withErrors(['checkout' => 'Thanh toán thất bại. Vui lòng thử lại.']);
             }
         } else {
-            return redirect()->route('home')->withErrors(['checkout' => 'Có lỗi xảy ra trong quá trình xác thực thanh toán.']);
+            return redirect()->route('home')->withErrors(['checkout' => 'Xác thực chữ ký không hợp lệ.']);
         }
     }
+
 
     protected function completeOrder($orderId)
     {

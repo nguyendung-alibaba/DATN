@@ -61,7 +61,7 @@
     }
 
     .modern-card {
-        background: rgba(255, 255, 255, 0.95);
+        background: rgba(151, 24, 24, 0.95);
         backdrop-filter: blur(10px);
         border: 1px solid rgba(255, 255, 255, 0.2);
         border-radius: 20px;
@@ -391,7 +391,7 @@
     .card-header {
         font-weight: 600;
         font-size: 1.1rem;
-    }
+    }  
 </style>
 @endsection
 
@@ -399,263 +399,259 @@
 <div class="container-fluid dashboard-container">
     <h1 class="dashboard-title">Dashboard & Báo cáo quản trị</h1>
 
-    {{-- Form LỌC DỮ LIỆU theo ngày --}}
-    <div class="modern-card">
-        <div class="card-body">
-            <h5 class="card-title-modern">
-                ⚙️ Lọc dữ liệu theo thời gian
-                <span class="modern-badge">Tùy chỉnh</span>
-            </h5>
-            <form method="GET" class="filter-form">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-4">
-                        <label for="tu_ngay">Từ ngày:</label>
-                        <input type="date" class="form-control" name="tu_ngay" value="{{ $tuNgay }}">
-                    </div>
-                    <div class="col-md-4">
-                        <label for="den_ngay">Đến ngày:</label>
-                        <input type="date" class="form-control" name="den_ngay" value="{{ $denNgay }}">
-                    </div>
-                    <div class="col-md-4 d-flex">
-                        <button type="submit" class="btn btn-primary me-2">
-                            <i class="fas fa-filter"></i> Lọc dữ liệu
-                        </button>
-                        {{-- Thêm nút xuất báo cáo nếu có route và controller xử lý --}}
-                        <a href="{{ route('thong-ke.export', request()->all()) }}" class="btn btn-success">
-                            <i class="fas fa-file-excel"></i> Xuất báo cáo
-                        </a>
-                    </div>
-                </div>
-            </form>
-        </div>
+  {{-- Form LỌC DỮ LIỆU theo ngày --}}
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-info text-white fw-bold">
+      ⚙️ Lọc dữ liệu theo thời gian
+      <span class="badge bg-light text-primary">Tùy chỉnh</span>
     </div>
+  
+    <div class="card-body">
+      <form method="GET" class="filter-form">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4">
+            <label for="tu_ngay" class="form-label">Từ ngày:</label>
+            <input type="date" class="form-control" name="tu_ngay" value="{{ $tuNgay }}">
+          </div>
+  
+          <div class="col-md-4">
+            <label for="den_ngay" class="form-label">Đến ngày:</label>
+            <input type="date" class="form-control" name="den_ngay" value="{{ $denNgay }}">
+          </div>
+  
+          <div class="col-md-4 d-flex">
+            <button type="submit" class="btn btn-primary me-2">
+              <i class="fas fa-filter"></i> Lọc dữ liệu
+            </button>
+            {{-- Thêm nút xuất báo cáo nếu có route và controller xử lý --}}
+            <a href="{{ route('thong-ke.export', request()->all()) }}" class="btn btn-success">
+              <i class="fas fa-file-excel"></i> Xuất báo cáo
+            </a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  
 
-    {{-- DANH SÁCH CẦN LÀM (Từ file dashboard ban đầu) --}}
-    <div class="modern-card">
+
+     {{-- DANH SÁCH CẦN LÀM --}}
+     <div class="card mb-4 shadow-sm border-0">
+        <div class="card-header bg-primary text-white fw-bold">
+          📋 Danh sách cần làm 
+          <span class="badge bg-light text-primary">Theo dõi</span>
+        </div>
         <div class="card-body">
-            <h5 class="card-title-modern">
-                📋 Danh sách cần làm
-                <span class="modern-badge">Theo dõi</span>
-            </h5>
-            <div class="row row-animated">
-                <div class="col-md-3 col-6 mb-3">
-                    <div class="stat-card primary pulse-animation clickable-card"
-                        data-status="cho_lay_hang"
-                        data-url="{{ route('don-hang.index', ['trang_thai' => 'cho_lay_hang']) }}"
-                        title="Nhấn để xem danh sách đơn hàng chờ lấy hàng">
-                        <div class="icon-wrapper primary">
-                            <i class="fas fa-clock text-white"></i>
-                        </div>
-                        <div class="stat-number">{{ $choLayHang }}</div>
-                        <div class="stat-label">Chờ lấy hàng</div>
-                        <div class="click-indicator">
-                            <i class="fas fa-arrow-right"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3 col-6 mb-3">
-                    <div class="stat-card success clickable-card"
-                        data-status="da_xu_ly"
-                        data-url="{{ route('don-hang.index', ['trang_thai' => 'da_xu_ly']) }}"
-                        title="Nhấn để xem danh sách đơn hàng đã xử lý">
-                        <div class="icon-wrapper success">
-                            <i class="fas fa-check-circle text-white"></i>
-                        </div>
-                        <div class="stat-number">{{ $daXuLy }}</div>
-                        <div class="stat-label">Đã xử lý</div>
-                        <div class="click-indicator">
-                            <i class="fas fa-arrow-right"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3 col-6 mb-3">
-                    <div class="stat-card info clickable-card"
-                        data-status="van_chuyen"
-                        data-url="{{ route('don-hang.index', ['trang_thai' => 'van_chuyen']) }}"
-                        title="Nhấn để xem danh sách đơn hàng đang vận chuyển">
-                        <div class="icon-wrapper info">
-                            <i class="fas fa-shipping-fast text-white"></i>
-                        </div>
-                        <div class="stat-number">{{ $vanChuyen }}</div>
-                        <div class="stat-label">Đang vận chuyển</div>
-                        <div class="click-indicator">
-                            <i class="fas fa-arrow-right"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3 col-6 mb-3">
-                    <div class="stat-card warning clickable-card"
-                        data-status="tra_hoan"
-                        data-url="{{ route('don-hang.index', ['trang_thai' => 'tra_hoan']) }}"
-                        title="Nhấn để xem danh sách đơn hàng trả/hoàn/hủy">
-                        <div class="icon-wrapper warning">
-                            <i class="fas fa-exclamation-triangle text-white"></i>
-                        </div>
-                        <div class="stat-number">{{ $donTraHoan }}</div>
-                        <div class="stat-label">Trả hàng / Hoàn tiền / Hủy</div>
-                        <div class="click-indicator">
-                            <i class="fas fa-arrow-right"></i>
-                        </div>
-                    </div>
-                </div>
+          <div class="row text-center g-3">
+            
+            <div class="col-md-3 col-6">
+              <div class="p-3 border rounded bg-light clickable-card"
+                   data-url="{{ route('don-hang.index', ['trang_thai' => 'cho_lay_hang']) }}">
+                <div class="fs-3 fw-bold text-primary">{{ $choLayHang }}</div>
+                <div>Chờ lấy hàng</div>
+              </div>
             </div>
-        </div>
-    </div>
-
-    {{-- PHÂN TÍCH BÁN HÀNG (Từ file dashboard ban đầu) --}}
-    <div class="modern-card">
-        <div class="card-body">
-            <h5 class="card-title-modern">
-                📊 Phân tích bán hàng
-                <span class="modern-badge">Tổng quan</span>
-            </h5>
-            <div class="row row-animated">
-                <div class="col-md-2 col-6 mb-3">
-                    <div class="analysis-stat">
-                        <div class="analysis-number">{{ number_format($tongDoanhThu) }}₫</div>
-                        <div class="analysis-label">💰 Doanh số</div>
-                    </div>
-                </div>
-                <div class="col-md-2 col-6 mb-3">
-                    <div class="analysis-stat">
-                        <div class="analysis-number">{{ $luotTruyCap }}</div>
-                        <div class="analysis-label">👥 Lượt truy cập</div>
-                    </div>
-                </div>
-                <div class="col-md-2 col-6 mb-3">
-                    <div class="analysis-stat">
-                        <div class="analysis-number">{{ $productClicks }}</div>
-                        <div class="analysis-label">🖱️ Product Clicks</div>
-                    </div>
-                </div>
-                <div class="col-md-2 col-6 mb-3">
-                    <div class="analysis-stat">
-                        <div class="analysis-number">{{ $tongDonHang }}</div>
-                        <div class="analysis-label">📦 Đơn hàng</div>
-                    </div>
-                </div>
-                <div class="col-md-2 col-6 mb-3">
-                    <div class="analysis-stat">
-                        <div class="analysis-number">{{ number_format($tiLeChuyenDoi, 2) }}%</div>
-                        <div class="analysis-label">📈 Tỉ lệ chuyển đổi</div>
-                    </div>
-                </div>
+      
+            <div class="col-md-3 col-6">
+              <div class="p-3 border rounded bg-light clickable-card"
+                   data-url="{{ route('don-hang.index', ['trang_thai' => 'da_xu_ly']) }}">
+                <div class="fs-3 fw-bold text-success">{{ $daXuLy }}</div>
+                <div>Đã xử lý</div>
+              </div>
             </div>
-        </div>
-    </div>
-
-    {{-- BIỂU ĐỒ DOANH THU THEO THÁNG --}}
-    <div class="modern-card">
-        <div class="card-body">
-            <h5 class="card-title-modern">
-                📈 Doanh thu theo tháng
-                <span class="modern-badge">Biểu đồ</span>
-            </h5>
-            <div class="chart-container">
-                <canvas id="doanhThuChartThang"></canvas>
+      
+            <div class="col-md-3 col-6">
+              <div class="p-3 border rounded bg-light clickable-card"
+                   data-url="{{ route('don-hang.index', ['trang_thai' => 'van_chuyen']) }}">
+                <div class="fs-3 fw-bold text-info">{{ $vanChuyen }}</div>
+                <div>Đang vận chuyển</div>
+              </div>
             </div>
-        </div>
-    </div>
-
-    {{-- BIỂU ĐỒ DOANH THU THEO NGÀY --}}
-    <div class="modern-card">
-        <div class="card-body">
-            <h5 class="card-title-modern">
-                📈 Doanh thu theo ngày
-                <span class="modern-badge">Chi tiết</span>
-            </h5>
-            <div class="chart-container">
-                <canvas id="doanhThuChartNgay"></canvas>
+      
+            <div class="col-md-3 col-6">
+              <div class="p-3 border rounded bg-light clickable-card"
+                   data-url="{{ route('don-hang.index', ['trang_thai' => 'tra_hoan']) }}">
+                <div class="fs-3 fw-bold text-warning">{{ $donTraHoan }}</div>
+                <div>Trả hàng / Hoàn tiền / Hủy</div>
+              </div>
             </div>
+            
+          </div>
         </div>
-    </div>
+      </div>
+      
+      
+ {{-- PHÂN TÍCH BÁN HÀNG --}}
+<div class="card mb-4 shadow-sm">
+  <div class="card-header bg-success text-white fw-bold">
+    📊 Phân tích bán hàng <span class="badge bg-light text-success">Tổng quan</span>
+  </div>
 
-    {{-- BIỂU ĐỒ SẢN PHẨM BÁN CHẠY --}}
-    <div class="modern-card">
-        <div class="card-body">
-            <h5 class="card-title-modern">
-                🏆 Top 5 sản phẩm bán chạy
-                <span class="modern-badge">Thịnh hành</span>
-            </h5>
-            <div class="chart-container">
-                <canvas id="topSanPhamChart"></canvas>
-            </div>
-        </div>
-    </div>
+  <div class="card-body">
+    <div class="row g-3">
 
-    {{-- CHI TIẾT ĐƠN HÀNG (Từ file báo cáo thống kê, bổ sung) --}}
-    <div class="modern-card">
-        <div class="card-body">
-            <h5 class="card-title-modern">
-                📦 Chi tiết đơn hàng
-                <span class="modern-badge">Danh sách</span>
-            </h5>
-            <div class="table-responsive p-3">
-                <table class="table table-bordered">
-                    <thead>
-                        <tr>
-                            <th>Mã đơn</th>
-                            <th>Ngày đặt</th>
-                            <th>Tổng tiền</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($donHangChiTiet as $don) {{-- Dùng $donHangChiTiet từ DashboardController --}}
-                        <tr>
-                            <td>{{ $don['ma_don_hang'] }}</td>
-                            <td>{{ $don['ngay_dat'] }}</td>
-                            <td>{{ number_format($don['thanh_toan']) }}₫</td> {{-- Sửa thành thanh_toan --}}
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="3" class="text-center">Không có đơn hàng nào trong khoảng thời gian này.</td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+      <div class="col-md-2 col-6">
+        <div class="analysis-stat p-3 border rounded bg-light text-center">
+          <div class="analysis-number">{{ number_format($tongDoanhThu) }}₫</div>
+          <div class="analysis-label">💰 Doanh số</div>
         </div>
-    </div>
+      </div>
 
-    {{-- SẢN PHẨM SẮP HẾT HÀNG (Từ file báo cáo thống kê, bổ sung) --}}
-    <div class="modern-card">
-        <div class="card-body">
-            <h5 class="card-title-modern">
-                ⚠️ Sản phẩm sắp hết hàng
-                <span class="modern-badge badge-danger">Cảnh báo</span>
-            </h5>
-            <ul class="list-group list-group-flush">
-                @forelse ($sapHetHang as $sp) {{-- Dùng $sapHetHang từ DashboardController --}}
-                <li class="list-group-item d-flex justify-content-between">
-                    <strong>{{ $sp->ten_san_pham }}</strong>
-                    <span>Còn lại: {{ $sp->so_luong_ton }}</span>
-                </li>
-                @empty
-                <li class="list-group-item text-center">Không có sản phẩm nào sắp hết hàng.</li>
-                @endforelse
-            </ul>
+      <div class="col-md-2 col-6">
+        <div class="analysis-stat p-3 border rounded bg-light text-center">
+          <div class="analysis-number">{{ $luotTruyCap }}</div>
+          <div class="analysis-label">👥 Lượt truy cập</div>
         </div>
-    </div>
+      </div>
 
-    {{-- SẢN PHẨM ĐÃ HẾT HÀNG (Từ file báo cáo thống kê, bổ sung) --}}
-    <div class="modern-card">
-        <div class="card-body">
-            <h5 class="card-title-modern">
-                ⛔ Sản phẩm đã hết hàng
-                <span class="modern-badge badge-danger">Hết hàng</span>
-            </h5>
-            <ul class="list-group list-group-flush">
-                @forelse ($hetHang as $sp) {{-- Dùng $hetHang từ DashboardController --}}
-                <li class="list-group-item d-flex justify-content-between">
-                    <strong>{{ $sp->ten_san_pham }}</strong>
-                    <span>Còn lại: {{ $sp->so_luong_ton }}</span>
-                </li>
-                @empty
-                <li class="list-group-item text-center">Không có sản phẩm nào đã hết hàng.</li>
-                @endforelse
-            </ul>
+      <div class="col-md-2 col-6">
+        <div class="analysis-stat p-3 border rounded bg-light text-center">
+          <div class="analysis-number">{{ $productClicks }}</div>
+          <div class="analysis-label">🖱️ Product Clicks</div>
         </div>
+      </div>
+
+      <div class="col-md-2 col-6">
+        <div class="analysis-stat p-3 border rounded bg-light text-center">
+          <div class="analysis-number">{{ $tongDonHang }}</div>
+          <div class="analysis-label">📦 Đơn hàng</div>
+        </div>
+      </div>
+
+      <div class="col-md-2 col-6">
+        <div class="analysis-stat p-3 border rounded bg-light text-center">
+          <div class="analysis-number">{{ number_format($tiLeChuyenDoi, 2) }}%</div>
+          <div class="analysis-label">📈 Tỉ lệ chuyển đổi</div>
+        </div>
+      </div>
+
     </div>
+  </div>
+</div>
+
+
+  {{-- BIỂU ĐỒ DOANH THU THEO THÁNG --}}
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-info text-white fw-bold">
+      📈 Doanh thu theo tháng
+      <span class="badge bg-light text-info">Biểu đồ</span>
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="doanhThuChartThang"></canvas>
+      </div>
+    </div>
+  </div>
+  
+  {{-- BIỂU ĐỒ DOANH THU THEO NGÀY --}}
+  <div class="card mb-4 shadow-sm">
+    <div class="card-header bg-success text-white fw-bold">
+      📈 Doanh thu theo ngày
+      <span class="badge bg-light text-success">Chi tiết</span>
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="doanhThuChartNgay"></canvas>
+      </div>
+    </div>
+  </div>
+  
+  {{-- BIỂU ĐỒ SẢN PHẨM BÁN CHẠY --}}
+  <div class="card mb-4 shadow-sm">
+    <div class="card-header bg-warning text-dark fw-bold">
+      🏆 Top 5 sản phẩm bán chạy
+      <span class="badge bg-light text-warning">Thịnh hành</span>
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="topSanPhamChart"></canvas>
+      </div>
+    </div>
+  </div>
+  
+
+  {{-- CHI TIẾT ĐƠN HÀNG --}}
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-secondary text-white fw-bold">
+      📦 Chi tiết đơn hàng
+      <span class="badge bg-light text-secondary">Danh sách</span>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive p-3">
+        <table class="table table-bordered align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Mã đơn</th>
+              <th>Người nhận</th>
+              <th>Ngày đặt</th>
+              <th>Tổng tiền</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @forelse ($donHangChiTiet as $don)
+            <tr>
+              <td>{{ $don['ma_don_hang'] }}</td>
+              <td>{{ $don['ten_nguoi_nhan'].' - '.$don['email'] }}</td>
+              <td>{{ $don['ngay_dat'] }}</td>
+              <td class="text-end">{{ number_format($don['thanh_toan']) }}₫</td>
+              <td>
+                <a href="{{ route('dashboard.show', $don['id']) }}" class="btn btn-info btn-sm">
+                  <i class="fas fa-eye"></i> Xem chi tiết
+                </a>
+              </td>
+            </tr>
+            @empty
+            <tr>
+              <td colspan="5" class="text-center text-muted">Không có đơn hàng nào trong khoảng thời gian này.</td>
+            </tr>
+            @endforelse
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  
+  {{-- SẢN PHẨM SẮP HẾT HÀNG --}}
+  <div class="card mb-4 shadow-sm">
+    <div class="card-header bg-warning text-dark fw-bold">
+      ⚠️ Sản phẩm sắp hết hàng
+      <span class="badge bg-dark text-warning">Cảnh báo</span>
+    </div>
+    <div class="card-body p-0">
+      <ul class="list-group list-group-flush">
+        @forelse ($sapHetHang as $sp)
+        <li class="list-group-item d-flex justify-content-between">
+          <strong>{{ $sp->ten_san_pham }}</strong>
+          <span class="text-danger">Còn lại: {{ $sp->so_luong_ton }}</span>
+        </li>
+        @empty
+        <li class="list-group-item text-center text-muted">Không có sản phẩm nào sắp hết hàng.</li>
+        @endforelse
+      </ul>
+    </div>
+  </div>
+  
+  {{-- SẢN PHẨM ĐÃ HẾT HÀNG --}}
+  <div class="card mb-4 shadow-sm">
+    <div class="card-header bg-danger text-white fw-bold">
+      ⛔ Sản phẩm đã hết hàng
+      <span class="badge bg-light text-danger">Hết hàng</span>
+    </div>
+    <div class="card-body p-0">
+      <ul class="list-group list-group-flush">
+        @forelse ($hetHang as $sp)
+        <li class="list-group-item d-flex justify-content-between">
+          <strong>{{ $sp->ten_san_pham }}</strong>
+          <span class="text-danger">Còn lại: {{ $sp->so_luong_ton }}</span>
+        </li>
+        @empty
+        <li class="list-group-item text-center text-muted">Không có sản phẩm nào đã hết hàng.</li>
+        @endforelse
+      </ul>
+    </div>
+  </div>
+  
 
 </div> {{-- End dashboard-container --}}
 @endsection
@@ -881,7 +877,8 @@
     // --- Biểu đồ top sản phẩm bán chạy ---
     const ctxTopSanPham = document.getElementById('topSanPhamChart').getContext('2d');
     const labelsTopSp = @json($labelsTopSp);
-    const dataTopSp = @json($dataTopSp);
+    const dataTopSp = @json($dataTopSp).map(Number); // Chuyển đổi dữ liệu sang kiểu số
+    console.log(labelsTopSp, dataTopSp); // Kiểm tra dữ liệu
 
     const topSanPhamChart = new Chart(ctxTopSanPham, {
         type: 'doughnut',

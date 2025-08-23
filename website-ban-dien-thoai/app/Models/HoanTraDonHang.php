@@ -79,4 +79,25 @@ class HoanTraDonHang extends Model
     {
         return $this->belongsTo(PhuongXa::class, 'phuong_xa_id_hoan_tra');
     }
+    public function getTrangThaiTextAttribute()
+    {
+        return match ($this->trang_thai) {
+            'cho_xu_ly'   => 'Chờ xử lý',
+            'dang_tra'    => 'Đang trả hàng',
+            'da_hoan_tra' => 'Đã hoàn trả',
+            'tu_choi'     => 'Đã từ chối',
+            default       => 'Không rõ'
+        };
+    }
+
+    public function getTrangThaiMauAttribute()
+    {
+        return match ($this->trang_thai) {
+            'cho_xu_ly'   => 'warning',
+            'dang_tra'    => 'info',
+            'da_hoan_tra' => 'success',
+            'tu_choi'     => 'danger',
+            default       => 'secondary'
+        };
+    }
 }

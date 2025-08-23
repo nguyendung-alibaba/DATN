@@ -8,15 +8,15 @@ return [
 
         'pusher' => [
             'driver' => 'pusher',
-            'key' => env('PUSHER_APP_KEY', 'local'),
-            'secret' => env('PUSHER_APP_SECRET', 'local'),
-            'app_id' => env('PUSHER_APP_ID', 'local'),
+            'key' => env('PUSHER_APP_KEY'),
+            'secret' => env('PUSHER_APP_SECRET'),
+            'app_id' => env('PUSHER_APP_ID'),
             'options' => [
-                'cluster' => env('PUSHER_APP_CLUSTER', 'mt1'),
-                'useTLS' => false,
-                'host' => '127.0.0.1',
-                'port' => 6001,
+                'host' => env('WEBSOCKETS_SERVER_HOST', '127.0.0.1'),
+                'port' => env('WEBSOCKETS_SERVER_PORT', 6001),
                 'scheme' => 'http',
+                'cluster' => env('PUSHER_APP_CLUSTER'),
+                'useTLS' => false,
             ],
         ],
 

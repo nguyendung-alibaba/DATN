@@ -9,7 +9,7 @@
                 <i class="bi bi-search search-icon"></i>
                 <input type="text" class="form-control search-input" placeholder="Tìm kiếm sản phẩm, đơn hàng..." autocomplete="off">
                 <div class="search-suggestions" id="searchSuggestionsDesktop">
-                    </div>
+                </div>
             </div>
         </form>
 
@@ -25,47 +25,47 @@
                     <i class="bi bi-plus-circle me-1"></i> Thêm mới
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="{{ route('sanpham.create') ?? '#' }}"><i class="bi bi-box me-2"></i>Sản phẩm</a></li>
+                    <li><a class="dropdown-item" href="{{ route('sanpham.create') ?? 'javascript:void(0)' }}"><i class="bi bi-box me-2"></i>Sản phẩm</a></li>
                     <li><a class="dropdown-item" href="/admin/danhmuc/create"><i class="bi bi-tags me-2"></i>Danh mục</a></li>
-                    <li><a class="dropdown-item" href="{{ route('ma-giam-gia.create') ?? '#' }}"><i class="bi bi-ticket me-2"></i>Voucher</a></li>
+                    <li><a class="dropdown-item" href="{{ route('ma-giam-gia.create') ?? 'javascript:void(0)' }}"><i class="bi bi-ticket me-2"></i>Voucher</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item" href="/admin/khachhang/create"><i class="bi bi-person-plus me-2"></i>Khách hàng</a></li>
                 </ul>
             </div>
 
             <div class="nav-item dropdown me-3">
-                <a class="nav-link position-relative" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Unread messages">
+                <a class="nav-link position-relative" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Unread messages">
                     <i class="bi bi-chat-dots fs-5"></i>
                     <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success">2<span class="visually-hidden">tin nhắn chưa đọc</span></span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-end message-dropdown">
                     <div class="dropdown-header d-flex justify-content-between align-items-center">
                         <h6 class="mb-0">Tin nhắn</h6>
-                        <a href="#" class="text-primary small">Đánh dấu đã đọc</a>
+                        <a href="javascript:void(0)" class="text-primary small">Đánh dấu đã đọc</a>
                     </div>
                     <div class="dropdown-divider"></div>
-                    <a class="dropdown-item message-item unread" href="#"><img src="https://ui-avatars.com/api/?name=A" class="message-avatar" alt="Avatar"><div class="message-content"><div class="message-name">Nguyễn Văn A</div><div class="message-text">Khi nào có hàng iPhone 15?</div><div class="message-time">10 phút trước</div></div></a>
-                    <a class="dropdown-item message-item unread" href="#"><img src="https://ui-avatars.com/api/?name=B" class="message-avatar" alt="Avatar"><div class="message-content"><div class="message-name">Trần Thị B</div><div class="message-text">Đơn hàng của tôi thế nào rồi?</div><div class="message-time">1 giờ trước</div></div></a>
-                    <a class="dropdown-item message-item" href="#"><img src="https://ui-avatars.com/api/?name=C" class="message-avatar" alt="Avatar"><div class="message-content"><div class="message-name">Lê Văn C</div><div class="message-text">Cảm ơn shop đã hỗ trợ!</div><div class="message-time">3 giờ trước</div></div></a>
+                    <a class="dropdown-item message-item unread" href="javascript:void(0)"><img src="https://ui-avatars.com/api/?name=A" class="message-avatar" alt="Avatar"><div class="message-content"><div class="message-name">Nguyễn Văn A</div><div class="message-text">Khi nào có hàng iPhone 15?</div><div class="message-time">10 phút trước</div></div></a>
+                    <a class="dropdown-item message-item unread" href="javascript:void(0)"><img src="https://ui-avatars.com/api/?name=B" class="message-avatar" alt="Avatar"><div class="message-content"><div class="message-name">Trần Thị B</div><div class="message-text">Đơn hàng của tôi thế nào rồi?</div><div class="message-time">1 giờ trước</div></div></a>
+                    <a class="dropdown-item message-item" href="javascript:void(0)"><img src="https://ui-avatars.com/api/?name=C" class="message-avatar" alt="Avatar"><div class="message-content"><div class="message-name">Lê Văn C</div><div class="message-text">Cảm ơn shop đã hỗ trợ!</div><div class="message-time">3 giờ trước</div></div></a>
                     <div class="dropdown-divider"></div>
                     <a class="dropdown-item text-center text-primary" href="/admin/tinnhan">Xem tất cả tin nhắn</a>
                 </div>
             </div>
 
             <div class="nav-item dropdown me-3">
-                <a class="nav-link position-relative" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Unread notifications">
+                <a class="nav-link position-relative" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Unread notifications">
                     <i class="bi bi-bell fs-5"></i>
                     <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">5<span class="visually-hidden">thông báo chưa đọc</span></span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-end notification-dropdown">
                     <div class="dropdown-header d-flex justify-content-between align-items-center">
                         <h6 class="mb-0">Thông báo</h6>
-                        <a href="#" class="text-primary small">Đánh dấu đã đọc</a>
+                        <a href="javascript:void(0)" class="text-primary small">Đánh dấu đã đọc</a>
                     </div>
                     <div class="dropdown-divider"></div>
-                    <a class="dropdown-item notification-item unread" href="#"><div class="notification-icon bg-primary"><i class="bi bi-cart-check text-white"></i></div><div class="notification-content"><div class="notification-title">Đơn hàng mới</div><div class="notification-text">Có 3 đơn hàng mới cần xử lý</div><div class="notification-time">5 phút trước</div></div></a>
-                    <a class="dropdown-item notification-item" href="#"><div class="notification-icon bg-warning"><i class="bi bi-exclamation-triangle text-white"></i></div><div class="notification-content"><div class="notification-title">Sản phẩm hết hàng</div><div class="notification-text">iPhone 15 Pro sắp hết hàng</div><div class="notification-time">1 giờ trước</div></div></a>
-                    <a class="dropdown-item notification-item" href="#"><div class="notification-icon bg-success"><i class="bi bi-person-check text-white"></i></div><div class="notification-content"><div class="notification-title">Khách hàng mới</div><div class="notification-text">5 khách hàng mới đăng ký</div><div class="notification-time">2 giờ trước</div></div></a>
+                    <a class="dropdown-item notification-item unread" href="javascript:void(0)"><div class="notification-icon bg-primary"><i class="bi bi-cart-check text-white"></i></div><div class="notification-content"><div class="notification-title">Đơn hàng mới</div><div class="notification-text">Có 3 đơn hàng mới cần xử lý</div><div class="notification-time">5 phút trước</div></div></a>
+                    <a class="dropdown-item notification-item" href="javascript:void(0)"><div class="notification-icon bg-warning"><i class="bi bi-exclamation-triangle text-white"></i></div><div class="notification-content"><div class="notification-title">Sản phẩm hết hàng</div><div class="notification-text">iPhone 15 Pro sắp hết hàng</div><div class="notification-time">1 giờ trước</div></div></a>
+                    <a class="dropdown-item notification-item" href="javascript:void(0)"><div class="notification-icon bg-success"><i class="bi bi-person-check text-white"></i></div><div class="notification-content"><div class="notification-title">Khách hàng mới</div><div class="notification-text">5 khách hàng mới đăng ký</div><div class="notification-time">2 giờ trước</div></div></a>
                     <div class="dropdown-divider"></div>
                     <a class="dropdown-item text-center text-primary" href="/admin/messages">Xem tất cả thông báo</a>
                 </div>
@@ -84,7 +84,7 @@
             </div>
 
             <div class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle d-flex align-items-center p-0" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <a class="nav-link dropdown-toggle d-flex align-items-center p-0" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                     @auth
                     <img src="https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name) }}&background=6366f1&color=fff" alt="Avatar" class="user-avatar me-2">
                     <span class="user-name d-none d-lg-inline">{{ Auth::user()->name }}</span>
@@ -140,7 +140,7 @@
             </div>
             <div class="modal-body">
                 <div class="search-suggestions" id="searchSuggestionsMobile">
-                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -246,11 +246,12 @@
         transition: background-color 0.2s ease;
     }
     .dropdown-item i {
-      color: var(--text-light);
-      transition: color 0.2s ease;
+        /* FIXED: Use a more neutral color that adapts to the theme */
+        color: var(--text-color);
+        transition: color 0.2s ease;
     }
     .dropdown-item:hover i {
-      color: var(--primary-color);
+        color: var(--primary-color);
     }
 
     /* Notification & Message Dropdowns */
@@ -327,6 +328,40 @@
         .user-name { display: none !important; }
         .notification-dropdown, .message-dropdown { width: 320px; }
     }
+
+    /* === NEW STYLES TO FIX NAVBAR ICONS === */
+
+    /* Ensure all main nav icons have correct color */
+    .navbar-nav .nav-link i,
+    .navbar-nav .btn-link i {
+        color: var(--text-color);
+    }
+    
+    /* Adjust 'Thêm mới' button for proper contrast */
+    .btn-outline-primary {
+        color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+    .btn-outline-primary:hover {
+        color: #fff;
+        background-color: var(--primary-color);
+    }
+
+    [data-bs-theme="dark"] .btn-outline-primary {
+        color: #fff;
+        border-color: #fff;
+    }
+    [data-bs-theme="dark"] .btn-outline-primary:hover {
+        color: var(--primary-color);
+        background-color: #fff;
+    }
+    
+    /* Override dark mode icon color for a more consistent look */
+    [data-bs-theme="dark"] .navbar-nav .nav-link i,
+    [data-bs-theme="dark"] .navbar-nav .btn-link i {
+        color: var(--text-light); /* Or white, depending on your preference */
+    }
+
 </style>
 
 

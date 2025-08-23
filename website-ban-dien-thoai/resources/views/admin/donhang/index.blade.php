@@ -21,7 +21,7 @@
     </div>
 </form>
 
-{{-- BỘ LỌC --}}
+{{-- BỘ LỌC TRẠNG THÁI --}}
 <div class="mb-3">
     <div class="btn-group" role="group">
         @php $filter = request('loc'); @endphp
@@ -35,7 +35,7 @@
     </div>
 </div>
 
-{{-- DANH SÁCH --}}
+{{-- DANH SÁCH ĐƠN HÀNG --}}
 <table class="table table-bordered table-hover align-middle">
     <thead class="table-light">
         <tr>
@@ -47,123 +47,47 @@
             <th width="350">Thao tác</th>
         </tr>
     </thead>
-    <tbody>
-        @foreach ($donHangs as $donHang)
-        <tr>
+    <tbody id="orders-table-body"> @foreach ($donHangs as $donHang)
+        <tr data-donhang-id="{{ $donHang->id }}">
             <td>{{ $donHang->ma_don_hang }}</td>
             <td>{{ $donHang->ten_nguoi_nhan }}</td>
             <td>{{ $donHang->thanh_toan_formatted }}</td>
-            <td>
-                <span class="badge bg-{{ $donHang->trang_thai_mau }}">
-                    {{ $donHang->trang_thai_text }}
-                </span>
-                @if ($donHang->hoanTra)
-                @php
-                $ht = $donHang->hoanTra;
-                $badge = match($ht->trang_thai) {
-                'cho_xu_ly', 'pending' => 'warning',
-                'dang_tra' => 'info text-dark',
-                'da_hoan_tra' => 'success',
-                'tu_choi' => 'danger',
-                default => 'secondary'
-                };
-                @endphp
-                <span class="badge bg-{{ $badge }} d-block mt-1">
-                    Hoàn trả: {{ strtoupper($ht->trang_thai) }}
-                </span>
-                @endif
-
-                @if ($donHang->so_lan_giao_that_bai > 0)
-                <small class="text-muted d-block">Giao thất bại: {{ $donHang->so_lan_giao_that_bai }} lần</small>
-                @endif
+            <td class="trang-thai-cell"> {{-- Sử dụng Blade Component để hiển thị trạng thái --}}
+                @include('components.donhang-status', [
+                'status' => $donHang->trang_thai,
+                'hoanTra' => $donHang->hoanTra, // Truyền đối tượng hoanTra nếu có
+                'soLanGiaoThatBai' => $donHang->so_lan_giao_that_bai // Truyền số lần giao thất bại
+                ])
             </td>
             <td>{{ $donHang->ngay_dat->format('d/m/Y H:i') }}</td>
-            <td>
-                <a href="{{ route('don-hang.show', $donHang->id) }}" class="btn btn-sm btn-info">Chi tiết</a>
-
-                @if ($donHang->trang_thai === 'pending')
-                <form action="{{ route('donhang.confirm', $donHang->id) }}" method="POST" style="display:inline;">
-                    @csrf
-                    <button class="btn btn-sm btn-success" onclick="return confirm('Xác nhận đơn hàng này?')">Xác nhận</button>
-                </form>
-                @endif
-
-                @if ($donHang->trang_thai === 'confirmed')
-                <form action="{{ route('donhang.giaohang', $donHang->id) }}" method="POST" style="display:inline;">
-                    @csrf
-                    <button class="btn btn-sm btn-warning" onclick="return confirm('Chuyển sang giao hàng?')">Giao hàng</button>
-                </form>
-                @endif
-
-                @if ($donHang->trang_thai === 'shipping')
-                <form action="{{ route('donhang.trahang', $donHang->id) }}" method="POST" style="display:inline;">
-                    @csrf
-                    <button class="btn btn-sm btn-secondary" onclick="return confirm('Xử lý giao hàng thất bại?')">Giao thất bại</button>
-                </form>
-                @endif
-
-                @if ($donHang->trang_thai === 'failed')
-                <form action="{{ route('donhang.nhanve', $donHang->id) }}" method="POST" style="display:inline;">
-                    @csrf
-                    <button class="btn btn-sm btn-dark" onclick="return confirm('Xác nhận nhận hàng về kho?')">Nhận về kho</button>
-                </form>
-                @endif
-
-                @if (in_array($donHang->trang_thai, ['pending', 'confirmed', 'failed']))
-                <form action="{{ route('donhang.huy', $donHang->id) }}" method="POST" style="display:inline;">
-                    @csrf
-                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Hủy đơn hàng này?')">Hủy đơn</button>
-                </form>
-                @endif
-
-                @if ($donHang->hoanTra && $donHang->hoanTra->trang_thai === 'cho_xu_ly')
-                @if (!$donHang->hoanTra->ly_do_tu_choi)
-                <button class="btn btn-sm btn-success btn-mo-modal-hoan-tien"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalHoanTien"
-                    data-id="{{ $donHang->id }}"
-                    data-ma="{{ $donHang->ma_don_hang }}"
-                    data-phuongthuc="{{ $donHang->hoanTra->phuong_thuc_hoan }}">
-                    ✔ Hoàn tiền
-                </button>
-
-                <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalTuChoi_{{ $donHang->id }}">
-                    ✖ Từ chối
-                </button>
-                @else
-                <span class="badge bg-danger d-block mt-1">Đã từ chối hoàn tiền</span>
-                <small class="text-muted">{{ Str::limit($donHang->hoanTra->ly_do_tu_choi, 500) }}</small>
-                @endif
-                @endif
-
-                @if (in_array($donHang->trang_thai, ['failed', 'returned', 'failed_returned']))
-                <form action="{{ route('don-hang.destroy', $donHang->id) }}" method="POST" style="display:inline;">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Xóa đơn hàng này?')">Xóa đơn</button>
-                </form>
-                @endif
+            <td class="thao-tac-cell"> {{-- Sử dụng Blade Component để hiển thị các nút thao tác --}}
+                @include('components.donhang-actions', ['donHang' => $donHang])
             </td>
         </tr>
         @endforeach
     </tbody>
 </table>
 
-{{ $donHangs->links() }}
+@if ($donHangs->isNotEmpty())
+<div class="mt-4 d-flex justify-content-center">
+    {{ $donHangs->withQueryString()->links('pagination::bootstrap-5') }}
+</div>
+@endif
 @endsection
 
 {{-- MODALS --}}
 @section('modals')
+{{-- Modal từ chối hoàn tiền (riêng lẻ cho từng đơn hàng) --}}
 @foreach ($donHangs as $donHang)
 @if ($donHang->hoanTra && $donHang->hoanTra->trang_thai === 'cho_xu_ly' && !$donHang->hoanTra->ly_do_tu_choi)
-<div class="modal fade" id="modalTuChoi_{{ $donHang->id }}" tabindex="-1">
+<div class="modal fade" id="modalTuChoi_{{ $donHang->id }}" tabindex="-1" aria-labelledby="modalTuChoiLabel_{{ $donHang->id }}" aria-hidden="true">
     <div class="modal-dialog">
         <form method="POST" action="{{ route('admin.hoantra.tuChoi', $donHang->id) }}">
             @csrf
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Từ chối hoàn tiền đơn #{{ $donHang->ma_don_hang }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title" id="modalTuChoiLabel_{{ $donHang->id }}">Từ chối hoàn tiền đơn #{{ $donHang->ma_don_hang }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <textarea name="ly_do_tu_choi" class="form-control" rows="4" required placeholder="Nhập lý do từ chối..."></textarea>
@@ -179,15 +103,17 @@
 @endif
 @endforeach
 
-<div class="modal fade" id="modalHoanTien" tabindex="-1">
+{{-- Modal hoàn tiền (chung) --}}
+<div class="modal fade" id="modalHoanTien" tabindex="-1" aria-labelledby="modalHoanTienLabel" aria-hidden="true">
     <div class="modal-dialog">
-        <form method="POST" action="{{ route('admin.hoantra.hoanTien.post', $donHang->id) }}" enctype="multipart/form-data">
+        {{-- Action của form này sẽ được cập nhật bằng JavaScript khi modal mở --}}
+        <form method="POST" action="" enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="don_hang_id" id="inputDonHangId">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Xác nhận hoàn tiền đơn <span id="donHangMaText"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title" id="modalHoanTienLabel">Xác nhận hoàn tiền đơn <span id="donHangMaText"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
@@ -208,28 +134,7 @@
                         <div class="form-text">Tải lên ảnh xác nhận giao dịch (PNG, JPG, JPEG, GIF, SVG, tối đa 2MB).</div>
                     </div>
                     {{-- Các trường địa chỉ sẽ được điều khiển bằng JS --}}
-                    <div id="addressFieldsContainer" style="display: none;">
-                        <div class="mb-3">
-                            <label for="so_nha_hoan_tra" class="form-label">Số nhà / địa chỉ</label>
-                            <input type="text" name="so_nha_hoan_tra" class="form-control">
-                        </div>
 
-                        <div class="mb-3">
-                            <label for="tinh_id_hoan_tra" class="form-label">Tỉnh / Thành phố</label>
-                            <select name="tinh_id_hoan_tra" id="tinh_id_hoan_tra" class="form-select">
-                                <option value="">-- Chọn tỉnh --</option>
-                                {{-- Options sẽ được load bằng JS --}}
-                            </select>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="phuong_xa_id_hoan_tra" class="form-label">Phường / Xã</label>
-                            <select name="phuong_xa_id_hoan_tra" id="phuong_xa_id_hoan_tra" class="form-select">
-                                <option value="">-- Chọn phường / xã --</option>
-                                {{-- Options sẽ được load bằng JS --}}
-                            </select>
-                        </div>
-                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-primary">Xác nhận hoàn tiền</button>
@@ -241,6 +146,8 @@
 </div>
 @endsection
 
+<script src="https://js.pusher.com/7.0/pusher.min.js"></script>
+@vite(['resources/css/app.css', 'resources/js/app.js'])
 @section('scripts')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css">
@@ -249,67 +156,10 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const modal = document.getElementById('modalHoanTien');
-        const addressFieldsContainer = modal.querySelector('#addressFieldsContainer');
-        const soNhaInput = modal.querySelector('input[name="so_nha_hoan_tra"]');
-        const tinhSelect = modal.querySelector('#tinh_id_hoan_tra');
-        const phuongXaSelect = modal.querySelector('#phuong_xa_id_hoan_tra');
+        const modalHoanTien = document.getElementById('modalHoanTien');
+        const formHoanTien = modalHoanTien.querySelector('form');
 
-        modal.addEventListener('show.bs.modal', function(event) {
-            const button = event.relatedTarget;
-            const id = button.getAttribute('data-id');
-            const ma = button.getAttribute('data-ma');
-            const phuongthuc = button.getAttribute('data-phuongthuc').toLowerCase();
-
-            modal.querySelector('#inputDonHangId').value = id;
-            modal.querySelector('#donHangMaText').innerText = "#" + ma;
-
-            const thoiDiemHoanContainer = modal.querySelector('#thoiDiemHoanContainer');
-            const thoiDiemHoanInput = thoiDiemHoanContainer.querySelector('input');
-
-            const billImageContainer = modal.querySelector('#billImageContainer');
-            const billImageInput = billImageContainer.querySelector('input');
-
-            // Hiển thị/ẩn "Thời điểm hoàn tiền"
-            if (phuongthuc === 'tiền mặt') {
-                thoiDiemHoanContainer.style.display = 'block';
-                thoiDiemHoanInput.required = true;
-            } else {
-                thoiDiemHoanContainer.style.display = 'none';
-                thoiDiemHoanInput.required = false;
-                thoiDiemHoanInput.value = '';
-            }
-
-            // Hiển thị/ẩn "Ảnh bill"
-            if (['momo', 'bank', 'vietcombank'].includes(phuongthuc)) {
-                billImageContainer.style.display = 'block';
-                billImageInput.required = true; // Ảnh bill là bắt buộc cho các phương thức này
-            } else {
-                billImageContainer.style.display = 'none';
-                billImageInput.required = false;
-                billImageInput.value = '';
-            }
-
-            // Hiển thị/ẩn các trường địa chỉ
-            if (phuongthuc === 'tiền mặt') {
-                addressFieldsContainer.style.display = 'block';
-                soNhaInput.required = true;
-                tinhSelect.required = true;
-                phuongXaSelect.required = true;
-                // Gọi hàm để tải lại danh sách tỉnh/thành phố khi modal mở
-                loadProvinces();
-            } else {
-                addressFieldsContainer.style.display = 'none';
-                soNhaInput.required = false;
-                tinhSelect.required = false;
-                phuongXaSelect.required = false;
-                // Reset giá trị và options khi ẩn
-                soNhaInput.value = '';
-                tinhSelect.innerHTML = '<option value="">-- Chọn tỉnh --</option>';
-                phuongXaSelect.innerHTML = '<option value="">-- Chọn phường / xã --</option>';
-            }
-        });
-
+        // Khởi tạo Flatpickr cho bộ lọc tháng/năm
         flatpickr("#filter-thang-nam", {
             dateFormat: "m-Y",
             plugins: [
@@ -322,43 +172,42 @@
             ]
         });
 
-        // Function để tải danh sách tỉnh/thành phố
-        function loadProvinces() {
-            tinhSelect.innerHTML = '<option value="">-- Đang tải --</option>';
-            fetch('/api/tinh-thanh')
-                .then(res => res.json())
-                .then(data => {
-                    tinhSelect.innerHTML = '<option value="">-- Chọn tỉnh --</option>';
-                    data.forEach(tinh => {
-                        const option = document.createElement('option');
-                        option.value = tinh.id;
-                        option.textContent = tinh.ten_tinh;
-                        tinhSelect.appendChild(option);
-                    });
-                })
-                .catch(error => console.error('Error loading provinces:', error));
-        }
+        // Event delegation cho nút "Hoàn tiền" (btn-mo-modal-hoan-tien)
+        document.addEventListener('click', function(event) {
+            // Kiểm tra xem phần tử được click có class 'btn-mo-modal-hoan-tien' hay không
+            if (event.target.classList.contains('btn-mo-modal-hoan-tien')) {
+                const button = event.target;
+                const id = button.getAttribute('data-id');
+                const ma = button.getAttribute('data-ma');
+                const phuongthuc = button.getAttribute('data-phuongthuc').toLowerCase();
 
-        // Khi tỉnh thay đổi → load phường xã
-        tinhSelect.addEventListener('change', function() {
-            const tinhId = this.value;
-            phuongXaSelect.innerHTML = '<option>-- Đang tải --</option>';
+                // Cập nhật action của form hoàn tiền
+                formHoanTien.action = `/admin/hoan-tra/hoan-tien/${id}`; // Đảm bảo route này tồn tại!
+                modalHoanTien.querySelector('#inputDonHangId').value = id;
+                modalHoanTien.querySelector('#donHangMaText').innerText = "#" + ma;
 
-            if (tinhId) {
-                fetch(`/api/phuong-xa?tinh_id=${tinhId}`)
-                    .then(res => res.json())
-                    .then(data => {
-                        phuongXaSelect.innerHTML = '<option value="">-- Chọn phường / xã --</option>';
-                        data.forEach(px => {
-                            const opt = document.createElement('option');
-                            opt.value = px.id;
-                            opt.textContent = px.ten_phuong_xa;
-                            phuongXaSelect.appendChild(opt);
-                        });
-                    })
-                    .catch(error => console.error('Error loading communes:', error));
-            } else {
-                phuongXaSelect.innerHTML = '<option value="">-- Chọn phường / xã --</option>';
+                const thoiDiemHoanContainer = modalHoanTien.querySelector('#thoiDiemHoanContainer');
+                const thoiDiemHoanInput = thoiDiemHoanContainer.querySelector('input');
+
+                const billImageContainer = modalHoanTien.querySelector('#billImageContainer');
+                const billImageInput = billImageContainer.querySelector('input');
+
+                // Hiển thị/ẩn "Thời điểm hoàn tiền"
+
+                // Hiển thị/ẩn "Ảnh bill"
+                if (['momo', 'bank', 'vietcombank', 'zalopay'].includes(phuongthuc)) {
+                    billImageContainer.style.display = 'block';
+                    billImageInput.required = true;
+                } else {
+                    billImageContainer.style.display = 'none';
+                    billImageInput.required = false;
+                    billImageInput.value = '';
+                }
+
+                // Hiển thị/ẩn các trường địa chỉ
+                // Kích hoạt modal
+                const bsModal = new bootstrap.Modal(modalHoanTien);
+                bsModal.show();
             }
         });
     });
