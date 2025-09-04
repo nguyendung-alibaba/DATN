@@ -44,14 +44,6 @@
                         <div class="nav-indicator"></div>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link @if(request()->is('admin') || request()->is('admin/dashboard')) active @endif"
-                        href="{{ route('thong-ke.index') ?? '/admin' }}">
-                        <i class="bi bi-speedometer2"></i>
-                        <span class="nav-text">Dashboard test</span>
-                        <div class="nav-indicator"></div>
-                    </a>
-                </li>
 
                 <!-- Divider -->
                 <li class="nav-divider">
@@ -71,7 +63,7 @@
                 <!-- Quản lý Danh mục -->
                 <li class="nav-item">
                     <a class="nav-link @if(request()->is('admin/danhmuc*')) active @endif"
-                        href="/admin/danhmuc">
+                        href="{{ route('categories.index') }}">
                         <i class="bi bi-tags"></i>
                         <span class="nav-text">Danh mục</span>
                         <div class="nav-indicator"></div>
@@ -102,9 +94,9 @@
                 <!-- Quản lý Khách hàng -->
                 <li class="nav-item">
                     <a class="nav-link @if(request()->is('admin/khachhang*')) active @endif"
-                        href="/admin/khachhang">
+                        href="{{ route('users.index') }}">
                         <i class="bi bi-people"></i>
-                        <span class="nav-text">Khách hàng</span>
+                        <span class="nav-text">Quản lý tài khoản</span>
                         <div class="nav-indicator"></div>
                     </a>
                 </li>
@@ -127,27 +119,36 @@
                 <!-- Quản lý Tài khoản -->
                 <li class="nav-item">
                     <a class="nav-link @if(request()->is('admin/taikhoan*')) active @endif"
-                        href="/admin/taikhoan">
+                        href="{{ route('account.index') }}">
                         <i class="bi bi-person-badge"></i>
                         <span class="nav-text">Tài khoản</span>
                         <div class="nav-indicator"></div>
                     </a>
                 </li>
+                <!-- Quản lý Đánh giá -->
+                <li class="nav-item">
+                    <a class="nav-link @if(request()->is('admin/danh-gia*')) active @endif"
+                        href="{{ route('admin.reviews.index') }}">
+                        <i class="bi bi-star"></i>
+                        <span class="nav-text">Đánh giá</span>
+                        <div class="nav-indicator"></div>
+                    </a>
+                </li>
 
                 <!-- Thống kê & Báo cáo -->
-                <li class="nav-item">
+                <!-- <li class="nav-item">
                     <a class="nav-link @if(request()->is('admin/baocao*')) active @endif"
                         href="/admin/baocao">
                         <i class="bi bi-bar-chart-line"></i>
                         <span class="nav-text">Báo cáo</span>
                         <div class="nav-indicator"></div>
                     </a>
-                </li>
+                </li> -->
 
                 <!-- Cài đặt -->
                 <li class="nav-item">
                     <a class="nav-link @if(request()->is('admin/caidat*')) active @endif"
-                        href="/admin/caidat">
+                        href="{{ route('settings.index') }}">
                         <i class="bi bi-gear"></i>
                         <span class="nav-text">Cài đặt</span>
                         <div class="nav-indicator"></div>

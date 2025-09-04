@@ -592,7 +592,7 @@
         }
     }
 </style>
-
+@vite(['resources/js/app.js']) 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const paymentOptions = document.querySelectorAll('.payment-option');

@@ -28,16 +28,19 @@ class AutoCompleteShippingOrders extends Command
      */
     public function handle()
     {
-        //
         $orders = DonHang::where('trang_thai', 'shipping')
-            ->where('ngay_giao_hang', '<', now()->subDays(5))
+            ->where('ngay_giao_hang', '<', now()->subDays(4))
             ->get();
+
+        Log::info('🔄 AutoCompleteShippingOrders running at ' . now());
+        Log::info('📦 Found ' . $orders->count() . ' shipping orders to complete');
 
         foreach ($orders as $order) {
             $order->update([
                 'trang_thai' => 'completed',
                 'ngay_hoan_thanh' => now()
             ]);
+            Log::info("✅ Đã hoàn thành đơn #{$order->id}");
         }
     }
 }

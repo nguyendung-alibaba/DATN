@@ -2,29 +2,31 @@ import axios from 'axios';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 
-// Cấu hình axios
+// Setup Axios
 window.axios = axios;
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
-// Cấu hình Pusher
+// Setup Pusher
 window.Pusher = Pusher;
 
-// Khởi tạo Echo với cấu hình nâng cao
+// Setup Echo
 window.Echo = new Echo({
     broadcaster: 'pusher',
-    key: import.meta.env.VITE_PUSHER_APP_KEY,
+    key: 'app-key',
     wsHost: window.location.hostname,
     wsPort: 6001,
-    wssPort: 6001, // Port cho kết nối bảo mật
-    forceTLS: false, // Chỉ đặt true nếu bạn dùng HTTPS
-    encrypted: true, // Mã hóa kết nối
+    forceTLS: false,
     disableStats: true,
-    cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER,
-    enabledTransports: ['ws', 'wss'], // Chỉ sử dụng WebSockets
-    authEndpoint: '/broadcasting/auth', // Endpoint xác thực
-    auth: {
-        headers: {
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-        }
-    }
+    encrypted: false,
+    cluster: 'mt1', // ✅ Bắt buộc có (dù dùng Soketi)
+    enabledTransports: ['ws', 'wss'],
+});
+
+// Optional: debug kết nối Pusher
+window.Echo.connector.pusher.connection.bind('state_change', (states) => {
+    console.log('📡 Pusher state changed:', states);
+});
+
+window.Echo.connector.pusher.connection.bind('error', (err) => {
+    console.error('❌ Pusher connection error:', err);
 });

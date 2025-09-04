@@ -19,7 +19,6 @@ class DashboardController extends Controller
         // Input type="date" gửi về định dạng YYYY-MM-DD
         $tuNgay = $request->input('tu_ngay');
         $denNgay = $request->input('den_ngay');
-
         $parsedTuNgay = null;
         $parsedDenNgay = null;
 
@@ -69,7 +68,7 @@ class DashboardController extends Controller
 
         // 6. Danh sách đơn hàng chi tiết (dựa trên các đơn hàng đã lọc)
         $donHangChiTiet = (clone $queryCompletedOrders)
-            ->select('ma_don_hang', 'thanh_toan', 'ngay_dat')
+            ->select('id','email','ma_don_hang', 'ten_nguoi_nhan' ,'thanh_toan', 'ngay_dat')
             ->orderByDesc('ngay_dat')
             ->get()
             ->map(function ($don) {
@@ -79,14 +78,20 @@ class DashboardController extends Controller
                 // Thêm try-catch như một lớp bảo vệ cuối cùng nếu có dữ liệu bị hỏng trong DB
                 try {
                     return [
+                        'id' => $don->id,
+                        'email' => $don->email,
                         'ma_don_hang' => $don->ma_don_hang,
+                        'ten_nguoi_nhan' => $don->ten_nguoi_nhan, // Thêm tên người nhận
                         'thanh_toan' => $don->thanh_toan,
-                        'ngay_dat' => $don->ngay_dat->format('d/m/Y H:i'),
+                        'ngay_dat' => $don->ngay_dat->format('d/m/Y H:i')
                     ];
                 } catch (\Exception $e) {
                     Log::error("Lỗi định dạng ngay_dat cho đơn hàng " . $don->ma_don_hang . ": " . $e->getMessage() . " - Giá trị gốc: " . (is_object($don->ngay_dat) ? $don->ngay_dat->toDateTimeString() : $don->ngay_dat));
                     return [
+                        'id' => $don->id,
                         'ma_don_hang' => $don->ma_don_hang,
+                        'ten_nguoi_nhan' => $don->ten_nguoi_nhan, // Thêm tên người nhận
+                        'email' => $don->email,
                         'thanh_toan' => $don->thanh_toan,
                         'ngay_dat' => 'Lỗi định dạng ngày', // Giá trị mặc định khi lỗi
                     ];
@@ -113,7 +118,7 @@ class DashboardController extends Controller
         $dataTopSp = $sanPhamBanChay->pluck('tong_ban');
 
         // 8. Sản phẩm sắp hết hàng (Không lọc theo ngày, vì là trạng thái tồn kho hiện tại)
-        $sapHetHang = SanPham::where('so_luong_ton', '<', 200)->where('so_luong_ton', '>', 0)->orderBy('so_luong_ton')->get();
+        $sapHetHang = SanPham::where('so_luong_ton', '<', 100)->where('so_luong_ton', '>', 0)->orderBy('so_luong_ton')->get();
 
         // 9. Sản phẩm đã hết hàng (Không lọc theo ngày)
         $hetHang = SanPham::where('so_luong_ton', '=', 0)->orderBy('so_luong_ton')->get();
@@ -178,5 +183,11 @@ class DashboardController extends Controller
         // Logic xuất báo cáo (ví dụ: Excel/PDF)
         // Bạn có thể tích hợp Laravel Excel tại đây
         return back()->with('success', 'Chức năng xuất báo cáo đang được phát triển!');
+    }
+    public function show($id)
+    {
+        // Hiển thị chi tiết dashboard cho một đơn hàng cụ thể
+        $donHang = DonHang::findOrFail($id);
+        return view('admin.donhang.show', compact('donHang'));
     }
 }

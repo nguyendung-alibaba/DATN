@@ -37,7 +37,6 @@ class DonHang extends Model
         'ngay_khieu_nai',
         'ngay_hoan_tien',
         'so_lan_giao_that_bai',
-
     ];
 
     protected $casts = [
@@ -66,78 +65,114 @@ class DonHang extends Model
         return $this->belongsTo(MaGiamGia::class, 'ma_giam_gia', 'ma_code');
     }
 
-    // === Scopes ===
+    public function hoanTra()
+    {
+        return $this->hasOne(HoanTraDonHang::class, 'don_hang_id');
+    }
+    public function tinhThanh()
+    {
+        return $this->belongsTo(TinhThanh::class, 'tinh_id');
+    }
+
+    public function phuongXa()
+    {
+        return $this->belongsTo(PhuongXa::class, 'phuong_xa_id');
+    }
+
+    // === Scopes (giữ nguyên) ===
     public function scopePending($query)
     {
         return $query->where('trang_thai', 'pending');
     }
-
     public function scopeConfirmed($query)
     {
         return $query->where('trang_thai', 'confirmed');
     }
-
     public function scopeCompleted($query)
     {
         return $query->where('trang_thai', 'completed');
     }
-
     public function scopeCancelled($query)
     {
         return $query->where('trang_thai', 'cancelled');
     }
-
     public function scopeByStatus($query, $status)
     {
         return $query->where('trang_thai', $status);
     }
-
     public function scopeByPaymentMethod($query, $method)
     {
         return $query->where('phuong_thuc_thanh_toan', $method);
     }
-
     public function scopeByDateRange($query, $startDate, $endDate)
     {
         return $query->whereBetween('ngay_dat', [$startDate, $endDate]);
     }
 
     // === Accessors ===
+    // Accessor cho trạng thái cơ bản của đơn hàng
     public function getTrangThaiTextAttribute()
     {
         return match ($this->trang_thai) {
-            'pending'          => 'Chờ xác nhận',
-            'confirmed'        => 'Đã xác nhận',
-            'shipping'         => 'Đang giao hàng',
-            'completed'        => 'Hoàn thành',
-            'cancelled'        => 'Đã hủy',
-            'failed'           => 'Giao thất bại',
-            'returned'         => 'Đã trả về kho',
-            'failed_returned'  => 'Đã nhận về kho',
-            'complaint'     => 'Khiếu nại / Trả hàng',
-            'refunded'      => 'Đã hoàn tiền',
-
-            default            => 'Không xác định',
+            'pending'           => 'Chờ xác nhận',
+            'confirmed'         => 'Đã xác nhận',
+            'shipping'          => 'Đang giao hàng',
+            'completed'         => 'Hoàn thành',
+            'cancelled'         => 'Đã hủy',
+            'failed'            => 'Giao thất bại',
+            'returned'          => 'Đã trả về kho',
+            'failed_returned'   => 'Đã nhận về kho',
+            'complaint'         => 'Khiếu nại / Trả hàng',
+            'refunded'          => 'Đã hoàn tiền',
+            default             => 'Không xác định',
         };
     }
-
+    // Accessor cho màu sắc trạng thái cơ bản của đơn hàng
     public function getTrangThaiMauAttribute()
     {
         return match ($this->trang_thai) {
-            'pending'          => 'warning',    // Vàng
-            'confirmed'        => 'info',       // Xanh dương nhạt
-            'shipping'         => 'primary',    // Xanh dương đậm
-            'completed'        => 'success',    // Xanh lá
-            'cancelled'        => 'danger',     // Đỏ
-            'failed'           => 'danger',     // Đỏ
-            'returned'         => 'dark',       // Đen/xám đậm
-            'failed_returned'  => 'secondary',  // Xám nhạt
-            'complaint'     => 'warning',    // Vàng
-            'refunded'      => 'success',    // Xanh lá
-            default            => 'secondary',  // Xám mặc định
+            'pending'           => 'warning',
+            'confirmed'         => 'info',
+            'shipping'          => 'primary',
+            'completed'         => 'success',
+            'cancelled'         => 'danger',
+            'failed'            => 'danger', // Failed order is typically red
+            'returned'          => 'dark',
+            'failed_returned'   => 'secondary',
+            'complaint'         => 'warning',
+            'refunded'          => 'success',
+            default             => 'secondary',
         };
     }
 
+    // --- Accessors MỚI để xử lý trạng thái tổng hợp ---
+    // Thêm vào model DonHang
+    public function getTrangThaiHienThiAttribute()
+    {
+        if ($this->relationLoaded('hoanTra') && $this->hoanTra) {
+            if ($this->hoanTra->trang_thai !== 'da_hoan_tra') {
+                return $this->trang_thai_text . ' (Yêu cầu hoàn trả)';
+            }
+            if ($this->hoanTra->trang_thai === 'da_hoan_tra') {
+                return 'Đã hoàn tiền';
+            }
+        }
+        return $this->trang_thai_text;
+    }
+
+    public function getTrangThaiHienThiMauAttribute()
+    {
+        if ($this->relationLoaded('hoanTra') && $this->hoanTra) {
+            if ($this->hoanTra->trang_thai !== 'da_hoan_tra') {
+                return $this->hoanTra->trang_thai_mau;
+            }
+            if ($this->hoanTra->trang_thai === 'da_hoan_tra') {
+                return 'success';
+            }
+        }
+        return $this->trang_thai_mau;
+    }
+    // --- Kết thúc Accessors mới ---
 
     public function getPhuongThucThanhToanTextAttribute()
     {
@@ -147,7 +182,6 @@ class DonHang extends Model
             'bank'        => 'Chuyển khoản ngân hàng',
             'credit_card' => 'Thẻ tín dụng'
         ];
-
         return $methodMap[$this->phuong_thuc_thanh_toan] ?? 'Không xác định';
     }
 
@@ -166,22 +200,19 @@ class DonHang extends Model
         return number_format($this->thanh_toan, 0, ',', '.') . '₫';
     }
 
-    // === Helpers ===
+    // === Helpers (giữ nguyên) ===
     public function canCancel()
     {
         return in_array($this->trang_thai, ['pending', 'confirmed']);
     }
-
     public function isCompleted()
     {
         return $this->trang_thai === 'completed';
     }
-
     public function isPending()
     {
         return $this->trang_thai === 'pending';
     }
-
     public function isConfirmed()
     {
         return $this->trang_thai === 'confirmed';
@@ -194,24 +225,8 @@ class DonHang extends Model
     {
         return $this->trang_thai === 'failed' && ($this->so_lan_giao_that_bai < 2);
     }
-
     public function canNhanVeKho()
     {
-        return $this->trang_thai === 'failed' && $this->so_lan_giao_that_bai >= 2;
-    }
-    // app/Models/DonHang.php
-
-    public function hoanTra()
-    {
-        return $this->hasOne(HoanTraDonHang::class, 'don_hang_id');
-    }
-    public function tinhThanh()
-    {
-        return $this->belongsTo(TinhThanh::class, 'tinh_id');
-    }
-
-    public function phuongXa()
-    {
-        return $this->belongsTo(PhuongXa::class, 'phuong_xa_id');
+        return $this->trang_thai === 'failed' && $this->so_lan_giao_that_bai == 2;
     }
 }

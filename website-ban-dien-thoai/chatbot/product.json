@@ -1,0 +1,84 @@
+{
+  "products": [
+    {
+      "name": "Iphone 15 Promax",
+      "description": "Trải nghiệm đỉnh cao với màn hình 6.7 inch sắc nét, pin 5000mAh bền bỉ, RAM 8GB mạnh mẽ, bộ nhớ 256GB thoải mái lưu trữ và camera 64MP siêu nét – lựa chọn hoàn hảo cho mọi tín đồ công nghệ.",
+      "url": "http://127.0.0.1:8000/client/products/iphone-15-promax-2"
+    },
+    {
+      "name": "OPPO FIND N5",
+      "description": "OPPO Find N5 – Đỉnh cao công nghệ gập với chip Snapdragon 8 Elite mạnh mẽ, tích hợp AI thông minh, pin Silicone-carbon 5600mAh siêu mỏng, camera sắc nét cho trải nghiệm quay chụp sống động, chân thực.",
+      "url": "http://127.0.0.1:8000/client/products/oppo-find-n5"
+    },
+    {
+      "name": "OPPO Reno14 F 5G",
+      "description": "OPPO Reno14 F 5G – Sức mạnh vượt trội từ Snapdragon 8 Elite, AI tối ưu hiệu năng, pin 5600mAh bền bỉ, camera chất lượng cao cho hình ảnh và video rực rỡ, sắc nét trong mọi khoảnh khắc.",
+      "url": "http://127.0.0.1:8000/client/products/oppo-reno14-f-5g"
+    },
+    {
+      "name": "Iphone 14 Pro Max",
+      "description": "iPhone 14 Pro Max – Đẳng cấp sang trọng, hiệu năng mạnh mẽ, pin bền bỉ, camera sắc nét, mang đến trải nghiệm mượt mà và hình ảnh sống động trong từng chi tiết.",
+      "url": "http://127.0.0.1:8000/client/products/iphone-14-pro-max"
+    },
+    {
+      "name": "Iphone 14",
+      "description": "iPhone 14 – Thiết kế tinh tế, hiệu năng vượt trội, pin lâu dài, camera chất lượng cao, đáp ứng mọi nhu cầu giải trí, làm việc và sáng tạo của bạn.",
+      "url": "http://127.0.0.1:8000/client/products/iphone-14"
+    },
+    {
+      "name": "Xiaomi 14 T",
+      "description": "Xiaomi 14 T – Sức mạnh từ Snapdragon 8 Gen 2, AI thông minh, pin 5600mAh siêu bền, camera sắc nét, mang đến trải nghiệm công nghệ hiện đại và tiện ích tối ưu.",
+      "url": "http://127.0.0.1:8000/client/products/xiaomi-14-t"
+    },
+    {
+      "name": "Xiaomi 15",
+      "description": "Xiaomi 15 – Hiệu năng mạnh mẽ, pin 5600mAh bền bỉ, camera chất lượng cao, thiết kế hiện đại, đáp ứng mọi nhu cầu giải trí và công việc của bạn.",
+      "url": "http://127.0.0.1:8000/client/products/xiaomi-15"
+    },
+    {
+      "name": "Xiaomi Note 14 Pro",
+      "description": "Xiaomi Note 14 Pro – Đột phá với chip Snapdragon 8 Gen 2, pin 5600mAh siêu bền, camera sắc nét, mang lại trải nghiệm mượt mà và hình ảnh sống động.",
+      "url": "http://127.0.0.1:8000/client/products/xiaomi-note-14-pro"
+    },
+    {
+      "name": "SamSung Galaxy S25 Edge",
+      "description": "SamSung Galaxy S25 Edge – Thiết kế sang trọng, chip Snapdragon 8 Elite mạnh mẽ, pin 5600mAh bền bỉ, camera sắc nét, mang đến trải nghiệm công nghệ đỉnh cao.",
+      "url": "http://127.0.0.1:8000/client/products/samsung-galaxy-s25-edge"
+    },
+    {
+      "name": "SamSung Galaxy S25 Plus",
+      "description": "SamSung Galaxy S25 Plus – Sức mạnh vượt trội, pin 5600mAh bền bỉ, camera chất lượng cao, thiết kế hiện đại, đáp ứng mọi nhu cầu giải trí và công việc.",
+      "url": "http://127.0.0.1:8000/client/products/samsung-galaxy-s25-plus"
+    },
+    {
+      "name": "SamSung Galaxy S25 Ultra",
+      "description": "SamSung Galaxy S25 Ultra – Đỉnh cao công nghệ với chip Snapdragon 8 Elite, pin 5600mAh siêu bền, camera sắc nét, mang lại trải nghiệm mượt mà và hình ảnh sống động.",
+      "url": "http://127.0.0.1:8000/client/products/samsung-galaxy-s25-ultra"
+    },
+    {
+      "name": "SamSung Galaxy Z Fold 6",
+      "description": "SamSung Galaxy Z Fold 6 – Công nghệ gập đột phá, chip Snapdragon 8 Elite mạnh mẽ, pin 5600mAh bền bỉ, camera sắc nét, mở ra trải nghiệm mới cho người dùng hiện đại.",
+      "url": "http://127.0.0.1:8000/client/products/samsung-galaxy-z-fold-6"
+    },
+    {
+      "name": "Iphone 14 Plus",
+      "description": "iPhone 14 Plus – Màn hình lớn, hiệu năng mạnh mẽ, pin bền bỉ, camera sắc nét, mang đến trải nghiệm giải trí và làm việc tuyệt vời.",
+      "url": "http://127.0.0.1:8000/client/products/iphone-14-plus"
+    },
+    {
+      "name": "Iphone 13",
+      "description": "iPhone 13 – Thiết kế trẻ trung, hiệu năng ổn định, pin lâu dài, camera chất lượng cao, phù hợp cho mọi nhu cầu sử dụng hàng ngày.",
+      "url": "http://127.0.0.1:8000/client/products/iphone-13"
+    },
+    {
+      "name": "Iphone 12",
+      "description": "iPhone 12 – Hiệu năng mạnh mẽ, thiết kế hiện đại, pin bền bỉ, camera sắc nét, đáp ứng mọi nhu cầu giải trí và công việc.",
+      "url": "http://127.0.0.1:8000/client/products/iphone-12"
+    },
+    {
+      "name": "Iphone 15 Promax",
+      "description": "iPhone 15 Promax – Siêu phẩm mới nhất với hiệu năng vượt trội, pin bền bỉ, camera siêu nét, thiết kế sang trọng, khẳng định đẳng cấp người dùng.",
+      "url": "http://127.0.0.1:8000/client/products/iphone-15-promax"
+    }
+  ]
+}

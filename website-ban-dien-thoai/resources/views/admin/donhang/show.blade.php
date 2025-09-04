@@ -428,12 +428,12 @@
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                             <span class="fw-semibold text-muted">Tổng tiền hàng:</span>
-                            <span class="fw-semibold">{{ number_format($donHang->tong_tien_hang) }}đ</span>
+                            <span class="fw-semibold">{{ number_format($donHang->tong_tien) }}đ</span>
                         </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <!-- <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                             <span class="fw-semibold text-muted">Phí vận chuyển:</span>
                             <span class="fw-semibold">{{ number_format($donHang->phi_van_chuyen) }}đ</span>
-                        </li>
+                        </li> -->
                         @if ($donHang->ma_giam_gia) {{-- Assuming you have a discount code field --}}
                         <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                             <span class="fw-semibold text-muted">Mã giảm giá ({{ $donHang->ma_giam_gia->ma ?? 'N/A' }}):</span>
@@ -442,7 +442,7 @@
                         @endif
                         <li class="list-group-item d-flex justify-content-between align-items-center px-0 pt-3 border-top mt-3">
                             <h5 class="mb-0 text-primary">Tổng cộng:</h5>
-                            <h4 class="mb-0 text-primary fw-bold">{{ number_format($donHang->tong_thanh_toan) }}đ</h4>
+                            <h4 class="mb-0 text-primary fw-bold">{{ number_format($donHang->thanh_toan) }}đ</h4>
                         </li>
                     </ul>
                 </div>

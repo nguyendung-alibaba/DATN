@@ -23,7 +23,7 @@
                     <th>Giá gốc</th>
                     <th>Giá bán</th>
                     <th>Tồn kho</th>
-                    <th>Biến thể</th>
+                    {{-- <th>Biến thể</th> --}}
                     <th>Hành động</th>
                 </tr>
             </thead>
@@ -44,12 +44,12 @@
                     <td>{{ number_format($sp->gia_goc) }}₫</td>
                     <td>{{ number_format($sp->gia_ban) }}₫</td>
                     <td class="text-center">{{ $sp->so_luong_ton }}</td>
-                    <td>
-                        <div style="max-height: 200px; overflow-y: auto;"> {{-- Increased max-height for variants section --}}
+                    {{-- <td>
+                        <div style="max-height: 200px; overflow-y: auto;">  -- Increased max-height for variants section --
                             <table class="table table-sm table-bordered mb-0">
                                 <thead class="table-secondary text-center">
                                     <tr>
-                                        <th>Ảnh</th> {{-- New column for variant thumbnail --}}
+                                        <th>Ảnh</th>  -- New column for variant thumbnail --
                                         <th>Màu</th>
                                         <th>Size</th>
                                         <th>Giá</th>
@@ -80,7 +80,7 @@
                                 </tbody>
                             </table>
                         </div>
-                    </td>
+                    </td> --}}
                     <td class="text-center">
                         <a href="{{ route('sanpham.show', $sp->product_id) }}" class="btn btn-info btn-sm mb-1">
                             <i class="bi bi-eye"></i>
@@ -88,12 +88,12 @@
                         <a href="{{ route('sanpham.edit', $sp->product_id) }}" class="btn btn-warning btn-sm mb-1">
                             <i class="bi bi-pencil-square"></i>
                         </a>
-                        <form action="{{ route('sanpham.destroy', $sp->product_id) }}" method="POST" style="display:inline-block;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa?')">
+                        {{-- <form action="{{ route('sanpham.destroy', $sp->product_id) }}" method="POST" style="display:inline-block;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa?')">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn btn-danger btn-sm">
                                 <i class="bi bi-trash"></i>
                             </button>
-                        </form>
+                        </form> --}}
                     </td>
                 </tr>
                 @endforeach

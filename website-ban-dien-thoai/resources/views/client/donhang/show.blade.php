@@ -4,7 +4,6 @@
 
 @section('content')
 <div class="container-fluid py-4">
-    <!-- Header Section -->
     <div class="row mb-4">
         <div class="col">
             <div class="d-flex align-items-center mb-3">
@@ -19,7 +18,6 @@
         </div>
     </div>
 
-    <!-- Success Message -->
     @if (session('success'))
     <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
         <i class="fas fa-check-circle me-2"></i>
@@ -29,9 +27,7 @@
     @endif
 
     <div class="row">
-        <!-- Left Column - Order Info -->
         <div class="col-lg-8">
-            <!-- Order Status Card -->
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-primary text-white">
                     <h5 class="card-title mb-0">
@@ -96,11 +92,38 @@
                             </div>
                         </div>
                         @endif
+                        @if($donHang->trang_thai == 'completed')
+                        @foreach($donHang->chiTiet as $item)
+                        <div class="border p-3 mt-3">
+                            <h5 style="color: rgb(13 110 253);">{{ $item->sanpham->ten_san_pham }}</h5>
+                            <form action="{{ route('reviews.store') }}" method="POST" enctype="multipart/form-data">
+                                @csrf
+                                <input type="hidden" name="product_id" value="{{ $item->sanpham->product_id }}">
+                                <input type="hidden" name="order_id" value="{{ $donHang->id }}">
+
+                                <label>Chọn số sao:</label>
+                                <select name="rating" class="form-control mb-2">
+                                    <option value="5">⭐⭐⭐⭐⭐</option>
+                                    <option value="4">⭐⭐⭐⭐</option>
+                                    <option value="3">⭐⭐⭐</option>
+                                    <option value="2">⭐⭐</option>
+                                    <option value="1">⭐</option>
+                                </select>
+
+                                <textarea name="comment" class="form-control mb-2" placeholder="Nhập bình luận..."></textarea>
+
+                                <label>Ảnh thực tế (tùy chọn):</label>
+                                <input type="file" name="images[]" class="form-control mb-2" multiple>
+
+                                <button type="submit" class="btn btn-primary">Gửi đánh giá</button>
+                            </form>
+                        </div>
+                        @endforeach
+                        @endif
                     </div>
                 </div>
             </div>
 
-            <!-- Return Request Alert -->
             @if ($donHang->hoanTra)
             <div class="card shadow-sm mb-4 border-warning">
                 <div class="card-header bg-warning text-dark">
@@ -184,7 +207,6 @@
             </div>
             @endif
 
-            <!-- Refund Information -->
             @if ($donHang->ngay_hoan_tien)
             <div class="card shadow-sm mb-4 border-info">
                 <div class="card-header bg-info text-white">
@@ -265,7 +287,6 @@
             </div>
             @endif
 
-            <!-- Rejection Alert -->
             @if ($donHang->hoanTra && $donHang->hoanTra->isRejected())
             <div class="card shadow-sm mb-4 border-danger">
                 <div class="card-header bg-danger text-white">
@@ -289,7 +310,6 @@
             </div>
             @endif
 
-            <!-- Products List -->
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-success text-white">
                     <h5 class="card-title mb-0">
@@ -298,7 +318,6 @@
                     </h5>
                 </div>
                 <div class="card-body p-0">
-                    <!-- Desktop View -->
                     <div class="table-responsive d-none d-lg-block">
                         <table class="table table-hover mb-0">
                             <thead class="bg-light">
@@ -352,7 +371,6 @@
                         </table>
                     </div>
 
-                    <!-- Mobile View -->
                     <div class="d-lg-none">
                         @foreach ($donHang->chiTiet as $ct)
                         <div class="p-3 {{ !$loop->last ? 'border-bottom' : '' }}">
@@ -401,9 +419,7 @@
             </div>
         </div>
 
-        <!-- Right Column - Summary & Actions -->
         <div class="col-lg-4">
-            <!-- Order Summary -->
             <div class="card shadow-sm mb-4 border-primary">
                 <div class="card-header bg-primary text-white">
                     <h5 class="card-title mb-0">
@@ -419,7 +435,6 @@
                 </div>
             </div>
 
-            <!-- Action Buttons -->
             <div class="card shadow-sm">
                 <div class="card-header bg-secondary text-white">
                     <h5 class="card-title mb-0">
@@ -470,7 +485,6 @@
                 </div>
             </div>
 
-            <!-- Order Progress (if applicable) -->
             @if(in_array($donHang->trang_thai, ['pending', 'confirmed', 'shipping', 'completed']))
             <div class="card shadow-sm mt-4">
                 <div class="card-header bg-info text-white">

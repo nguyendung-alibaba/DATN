@@ -9,6 +9,7 @@ use App\Models\Color;
 use App\Models\Size;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Log;
+use App\Models\Review;
 
 class ProductController extends Controller
 {
@@ -33,7 +34,7 @@ class ProductController extends Controller
         // Apply brand filter by product name
         if ($request->filled('brand')) {
             $brands = is_array($request->brand) ? $request->brand : [$request->brand];
-            $query->where(function($q) use ($brands) {
+            $query->where(function ($q) use ($brands) {
                 foreach ($brands as $brand) {
                     $q->orWhere('ten_san_pham', 'like', '%' . $brand . '%');
                 }
@@ -128,7 +129,7 @@ class ProductController extends Controller
 
     public function show($slug)
     {
-        $sanPham = SanPham::with(['variants.color', 'variants.size', 'images', 'cauHinh'])
+        $sanPham = SanPham::with(['variants.color', 'variants.size', 'images', 'cauHinh', 'reviews.user'])
             ->where('slug', $slug)
             ->firstOrFail();
 
@@ -138,6 +139,12 @@ class ProductController extends Controller
                 $images[] = $img->image_path;
             }
         }
+
+        $reviews = Review::with('user')
+        ->where('product_id', $sanPham->product_id)
+        ->where('status', 'approved')
+        ->latest()
+        ->get();
 
         $product = [
             'id' => $sanPham->product_id,
@@ -151,6 +158,7 @@ class ProductController extends Controller
             'description' => $sanPham->mo_ta_chi_tiet ?? 'Chưa có mô tả chi tiết cho sản phẩm này.',
             'variants' => $sanPham->variants,
             'cauHinh' => $sanPham->cauHinh,
+            'reviews' => $reviews,
         ];
 
         $relatedProducts = SanPham::with('images', 'cauHinh')
@@ -206,7 +214,7 @@ class ProductController extends Controller
         })->all();
 
 
-        return view('client.sanpham.show', compact('product', 'transformedRelatedProducts'));
+        return view('client.sanpham.show', compact('product', 'transformedRelatedProducts', 'reviews'));
     }
 
     /**
