@@ -1,13 +1,20 @@
 <?php
 
+use Illuminate\Support\Facades\Broadcast;
+
+use App\Events\NewChatMessage;
+// use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ClientAuthController;
+
 use App\Http\Controllers\SanPhamController;
 use App\Http\Controllers\VariantController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\DanhMucSanPhamController;
 use App\Http\Controllers\DonHangController;
 use App\Http\Controllers\MaGiamGiaController;
 use Illuminate\Http\Request;
@@ -18,23 +25,34 @@ use App\Http\Controllers\ThongKeController;
 use App\Http\Controllers\DiaChiController;
 use App\Http\Controllers\HoanTraDonHangController;
 
+
+
+Broadcast::routes();
+
 // ==================== TRANG CHỦ ====================
 Route::get('/',  function () {
     return view('welcome')->with('title', 'Trang chủ');
 })->name('home');
-
+Route::get('/client',  function () {
+    return view('client.profile')->with('title', 'Trang chủ');
+})->name('client.profile');
 // ==================== AUTH ====================
-Route::get('/login', [AuthController::class, 'login'])->name('login');
-Route::post('/login', [AuthController::class, 'postLogin'])->name('login.post');
-Route::get('/register', [AuthController::class, 'register'])->name('register');
-Route::post('/register', [AuthController::class, 'postRegister'])->name('register.post');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+Route::get('/login', [AuthController::class, 'login'])->name('login');
+    Route::post('/login', [AuthController::class, 'postLogin'])->name('login.post');
+    Route::get('/register', [AuthController::class, 'register'])->name('register');
+    Route::post('/register', [AuthController::class, 'postRegister'])->name('register.post');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // ==================== ADMIN (auth + role:admin) ====================
 Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('/thong-ke', [ThongKeController::class, 'index'])->name('thong-ke.index');
     Route::get('/thong-ke/export', [ThongKeController::class, 'export'])->name('thong-ke.export');
+    // routes/web.php
+    Route::resource('categories', DanhMucSanPhamController::class);
+
+    // dang ki dang nhap admin
+    
 
     Route::resource('sanpham', SanPhamController::class);
     Route::resource('don-hang', DonHangController::class);
@@ -98,6 +116,13 @@ Route::prefix('client')->middleware(['auth', 'role:client,admin'])->group(functi
     Route::get('/dashboard', function () {
         return redirect()->route('home');
     })->name('client.dashboard');
+
+
+    // dang ki dang nhap client 
+    Route::post('/dang-nhap', [ClientAuthController::class, 'login'])->name('client.login');
+    Route::post('/dang-ky', [ClientAuthController::class, 'register'])->name('client.register');
+    Route::post('/dang-xuat', [ClientAuthController::class, 'logout'])->name('client.logout');
+
     Route::resource('products', ProductController::class);
     // Route mở rộng cho trạng thái đơn hàng
     Route::post('don-hang/{id}/xac-nhan', [DonHangController::class, 'xacNhan'])->name('donhang.confirm');
@@ -113,7 +138,9 @@ Route::prefix('client')->middleware(['auth', 'role:client,admin'])->group(functi
     Route::post('don-hang/{id}/confirm-complete', [DonHangController::class, 'xacNhanHoanThanh'])->name('donhang.confirm-complete');
     Route::get('don-hang/{id}/khieu-nai', [DonHangController::class, 'formKhieuNai'])->name('donhang.khieunai');
     Route::post('don-hang/{id}/khieu-nai', [DonHangController::class, 'submitKhieuNai'])->name('donhang.khieunai.submit');
+    // 
 
+    Route::resource('dashboard', DashboardController::class)->only(['index', 'show']);
 
     // Route::resource('checkout', CheckoutController::class)->only(['show']);
 });
@@ -155,6 +182,22 @@ Route::get('/checkout/success/{order?}', [CheckoutController::class, 'paymentSuc
 // VNPay routes (không cần middleware vì VNPay sẽ redirect về)
 Route::get('/vnpay/return', [CheckoutController::class, 'vnpayReturn'])->name('vnpay.return');
 
+
+
+
 Route::get('/api/phuong-xa/{ma_tinh}', [DiaChiController::class, 'layPhuongXa']);
 Route::get('/client/dia-chi/them', [DiaChiController::class, 'formDiaChi'])->name('client.diachi.form');
 
+// routes/web.php
+Route::get('/admin/api/system-status', function () {
+    return response()->json(['status' => 'ok']);
+});
+// Route::get('/test-auth', function () {
+//     return auth()->check() ? 'Đã login: ' . auth()->user()->id : 'Chưa login';
+// });
+
+// chat bot 
+Route::post('/chatbot/message', [\App\Http\Controllers\ChatBotController::class, 'handle']);
+
+
+// chatbot realtime 

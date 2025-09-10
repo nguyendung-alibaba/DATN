@@ -381,6 +381,7 @@
 </style>
 
 {{-- Auto focus --}}
+@vite(['resources/js/app.js']) 
 @if (!$discountCode)
 <script>
     document.addEventListener('DOMContentLoaded', function() {

@@ -9,6 +9,7 @@ use App\Models\HoanTraDonHang;
 use App\Models\User;
 use App\Models\TinhThanh; // ✅ THÊM
 use App\Models\PhuongXa; // ✅ THÊM
+use App\Events\TrangThaiDonHangUpdated; // ✅ THÊM SỰ KIỆN
 
 class DonHangController extends Controller
 {
@@ -106,16 +107,21 @@ class DonHangController extends Controller
 
     public function show($id)
     {
-        $donHang = DonHang::where('user_id', Auth::id())
-            ->with('chiTiet')
-            ->findOrFail($id);
+        $donHang = DonHang::with('chiTiet')->findOrFail($id);
 
-        // load từng chi tiết thủ công để test
+        // Nếu không phải admin thì chỉ cho xem đơn hàng của chính mình
+        if (auth()->user()->role !== 'admin' && $donHang->user_id !== auth()->id()) {
+            abort(403, 'Bạn không có quyền xem đơn hàng này.');
+        }
+
+        // Load các mối quan hệ phụ
         foreach ($donHang->chiTiet as $ct) {
             $ct->load('variant.color', 'variant.size', 'sanPham');
         }
+
         return view('admin.donhang.show', compact('donHang'));
     }
+
 
     public function xacNhan($id)
     {
@@ -129,7 +135,8 @@ class DonHangController extends Controller
             'trang_thai' => 'confirmed',
             'ngay_xac_nhan' => now(),
         ]);
-
+        // Gửi sự kiện cập nhật trạng thái đơn hàng
+        event(new TrangThaiDonHangUpdated($donHang));
         return back()->with('success', 'Đã xác nhận đơn hàng.');
     }
 
@@ -145,6 +152,9 @@ class DonHangController extends Controller
             'trang_thai' => 'shipping',
             'ngay_giao_hang' => now(),
         ]);
+        // Gửi sự kiện cập nhật trạng thái đơn hàng
+        event(new TrangThaiDonHangUpdated($donHang));
+
 
         return back()->with('success', 'Đơn hàng đang được giao.');
     }
@@ -161,6 +171,8 @@ class DonHangController extends Controller
             'trang_thai' => 'completed',
             'ngay_hoan_thanh' => now(),
         ]);
+        // Gửi sự kiện cập nhật trạng thái đơn hàng
+        event(new TrangThaiDonHangUpdated($donHang));
 
         return back()->with('success', 'Đơn hàng đã hoàn thành.');
     }
@@ -185,6 +197,8 @@ class DonHangController extends Controller
         }
 
         $donHang->save();
+        // Gửi sự kiện cập nhật trạng thái đơn hàng
+        event(new TrangThaiDonHangUpdated($donHang));
 
         return back()->with('success', 'Xử lý trạng thái giao hàng thất bại thành công.');
     }
@@ -201,6 +215,8 @@ class DonHangController extends Controller
         }
 
         $donHang->update(['trang_thai' => 'cancelled']);
+        // Gửi sự kiện cập nhật trạng thái đơn hàng
+        event(new TrangThaiDonHangUpdated($donHang));
 
         return back()->with('success', 'Đã hủy đơn hàng.');
     }
@@ -216,6 +232,8 @@ class DonHangController extends Controller
             'trang_thai' => 'failed_returned',
             'updated_at' => now(),
         ]);
+        // Gửi sự kiện cập nhật trạng thái đơn hàng
+        event(new TrangThaiDonHangUpdated($donHang));
 
         return back()->with('success', 'Đơn hàng đã được chuyển về kho.');
     }
@@ -245,12 +263,15 @@ class DonHangController extends Controller
                 'so_lan_giao_that_bai' => $soLan,
             ]);
             // Tùy chọn: gọi hàm chuyển về kho ở đây
+            event(new TrangThaiDonHangUpdated($donHang));
             return back()->with('error', 'Đã quá 2 lần giao thất bại. Đơn hàng đã chuyển về kho.');
         }
 
         $donHang->update([
             'so_lan_giao_that_bai' => $soLan,
         ]);
+        // Gửi sự kiện cập nhật trạng thái đơn hàng
+        event(new TrangThaiDonHangUpdated($donHang));
 
         return back()->with('error', 'Đã ghi nhận giao hàng thất bại lần ' . $soLan);
     }
@@ -323,7 +344,7 @@ class DonHangController extends Controller
         }
 
 
-        $donHangs = $query->paginate(10);
+        $donHangs = $query->paginate(20);
         $users = User::whereIn('role', ['admin', 'client'])->get();
         return view('client.donhang.index', compact('donHangs', 'users'));
     }
@@ -353,6 +374,8 @@ class DonHangController extends Controller
             'trang_thai' => 'completed',
             'ngay_hoan_thanh' => now(),
         ]);
+        // Gửi sự kiện cập nhật trạng thái đơn hàng
+        event(new TrangThaiDonHangUpdated($donHang));
 
         return back()->with('success', 'Đã xác nhận đã nhận hàng.');
     }
@@ -366,7 +389,8 @@ class DonHangController extends Controller
         }
 
         $donHang->update(['trang_thai' => 'cancelled']);
-
+        // Gửi sự kiện cập nhật trạng thái đơn hàng
+        event(new TrangThaiDonHangUpdated($donHang));
         return back()->with('success', 'Đơn hàng đã được hủy.');
     }
     public function khieuNaiTraHangClient($id, Request $request)
@@ -380,6 +404,8 @@ class DonHangController extends Controller
             'ly_do_khieu_nai' => $request->ly_do ?? 'Không rõ',
             'ngay_khieu_nai' => now(),
         ]);
+        // Gửi sự kiện cập nhật trạng thái đơn hàng
+        event(new TrangThaiDonHangUpdated($donHang));
 
         return back()->with('success', 'Đã ghi nhận khiếu nại. Bộ phận hỗ trợ sẽ xử lý sớm nhất.');
     }
@@ -406,6 +432,8 @@ class DonHangController extends Controller
             'ngay_hoan_tra' => $request->thoi_gian_hoan ?? now(),
             'nguoi_hoan_id' => $request->nguoi_hoan_id,
         ]);
+        // Gửi sự kiện cập nhật trạng thái đơn hàng
+        event(new TrangThaiDonHangUpdated($donHang));
 
         return back()->with('success', 'Đã xử lý hoàn tiền thành công.');
     }
@@ -422,6 +450,8 @@ class DonHangController extends Controller
             'trang_thai' => 'rejected',
             'updated_at' => now()
         ]);
+        // Gửi sự kiện cập nhật trạng thái đơn hàng
+        event(new TrangThaiDonHangUpdated($donHang));
 
         return back()->with('success', 'Đã từ chối hoàn tiền đơn hàng #' . $donHang->ma_don_hang);
     }
@@ -437,6 +467,9 @@ class DonHangController extends Controller
                 'ngay_hoan_thanh' => now(),
             ]);
         }
+
+        // Gửi sự kiện cập nhật trạng thái đơn hàng
+        event(new TrangThaiDonHangUpdated($donHang));
 
         return redirect()->back()->with('success', 'Xác nhận hoàn thành thành công!');
     }
@@ -465,4 +498,6 @@ class DonHangController extends Controller
 
         return redirect()->route('client.donhang.show', $id)->with('success', 'Khiếu nại đã được gửi.');
     }
+    
+    
 }

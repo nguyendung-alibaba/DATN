@@ -5,13 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Fona - SmartPhone Pro - Điện thoại iPhone & Samsung mới nhất')</title>
-
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-    <!-- Bootstrap (tiện dùng các class như btn, container) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <!-- Animate.css cho hiệu ứng chữ -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
 
 
@@ -400,7 +398,7 @@
             transition: transform 2s ease;
         }
     </style>
-    @yield('styles') {{-- Để thêm CSS tùy chỉnh cho từng trang cụ thể nếu cần --}}
+    @yield('styles')
 </head>
 
 <body>
@@ -415,15 +413,7 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                {{-- form tìm kiếm sản phẩm type search --}}
-                <form action="{{ route('search') }}" method="GET" class="d-flex ms-3 position-relative">
-                    <input class="form-control me-2" type="search" id="search-input" name="query" placeholder="Tìm kiếm sản phẩm..." autocomplete="off">
-                    <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
-
-                    <!-- Gợi ý sản phẩm -->
-                    <div id="suggestions" class="list-group position-absolute z-3 w-100 shadow" style="top: 100%; display: none;"></div>
-                </form>
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
                         <a class="nav-link active" aria-current="page" href="{{ route('products.index') }}">Trang chủ</a>
                     </li>
@@ -436,26 +426,52 @@
                     <li class="nav-item">
                         <a class="nav-link" href="#contact">Liên hệ</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('client.donhang.index') }}">Đơn hàng của tôi</a>
+                    </li>
                 </ul>
-                <li><a href="{{ route('client.donhang.index') }}">Đơn hàng của tôi</a></li>
-                <div class="d-flex ms-lg-3">
-                    <button class="btn btn-outline-secondary me-2" type="button" data-bs-toggle="modal"
-                        data-bs-target="#authModal">
-                        <i class="bi bi-person-circle me-1"></i>Tài khoản
-                    </button>
-                    <a href="{{ route('cart.index') }}" class="btn btn-outline-secondary position-relative">
+                <form action="{{ route('search') }}" method="GET" class="d-flex mx-auto position-relative">
+                    <div class="input-group">
+                        <input class="form-control" type="search" id="search-input" name="query" placeholder="Tìm kiếm sản phẩm..." autocomplete="off">
+                        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+                    </div>
+                    <div id="suggestions" class="list-group position-absolute z-3 w-100 shadow" style="top: 100%; display: none;"></div>
+                </form>
+                <div class="d-flex ms-lg-3 mt-2 mt-lg-0 align-items-center">
+                    <a href="{{ route('cart.index') }}" class="btn btn-outline-secondary position-relative me-2">
                         <i class="bi bi-cart3"></i>
                         <span class="badge bg-danger rounded-pill position-absolute top-0 start-100 translate-middle">
-                            {{ $cartCount ?? 0 }} {{-- Sử dụng 0 nếu $cartCount không được định nghĩa --}}
+                            {{ $cartCount ?? 0 }}
                         </span>
                     </a>
+                    @if(Auth::check())
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="userMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                            Xin chào, {{ Auth::user()->name }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenuButton">
+                            <li>
+                                <form method="POST" action="{{ route('client.logout') }}" class="dropdown-item">
+                                    @csrf
+                                    <button type="submit" class="btn btn-link p-0 text-dark w-100 text-start">Đăng xuất</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                    @else
+                    <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#authModal">
+                        <i class="bi bi-person-circle me-1"></i>Tài khoản
+                    </button>
+                    @endif
                 </div>
             </div>
         </div>
+        @include('client.auth.modal')
     </nav>
 
+
     <main>
-        @yield('content') {{-- Đây là nơi nội dung chính của từng trang sẽ được đưa vào --}}
+        @yield('content')
     </main>
 
     <footer id="contact" class="footer">
@@ -504,147 +520,94 @@
         </div>
     </footer>
 
-    <div class="modal fade" id="authModal" tabindex="-1" aria-labelledby="authModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body px-4 pt-0">
-                    <ul class="nav nav-pills nav-justified mb-4" id="authTab" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link auth-tab active" id="login-tab" data-bs-toggle="pill"
-                                data-bs-target="#login" type="button" role="tab" aria-controls="login"
-                                aria-selected="true">Đăng nhập</button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link auth-tab" id="register-tab" data-bs-toggle="pill"
-                                data-bs-target="#register" type="button" role="tab" aria-controls="register"
-                                aria-selected="false">Đăng ký</button>
-                        </li>
-                    </ul>
-                    <div class="tab-content" id="authTabContent">
-                        <div class="tab-pane fade show active" id="login" role="tabpanel"
-                            aria-labelledby="login-tab">
-                            <h5 class="text-center mb-4 fw-bold">Đăng nhập vào tài khoản của bạn</h5>
-                            <form>
-                                <div class="mb-3">
-                                    <label for="loginEmail" class="form-label">Email</label>
-                                    <input type="email" class="form-control" id="loginEmail" placeholder="name@example.com">
-                                </div>
-                                <div class="mb-3">
-                                    <label for="loginPassword" class="form-label">Mật khẩu</label>
-                                    <input type="password" class="form-control" id="loginPassword"
-                                        placeholder="Mật khẩu của bạn">
-                                </div>
-                                <div class="d-flex justify-content-between mb-4">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" value="" id="rememberMe">
-                                        <label class="form-check-label" for="rememberMe">
-                                            Nhớ mật khẩu
-                                        </label>
-                                    </div>
-                                    <a href="#" class="text-decoration-none text-primary">Quên mật khẩu?</a>
-                                </div>
-                                <button type="submit" class="btn btn-gradient w-100 mb-3">Đăng nhập</button>
-                                <div class="text-center text-muted mb-3">Hoặc đăng nhập bằng</div>
-                                <div class="d-grid gap-2">
-                                    <button class="btn btn-outline-danger" type="button"><i
-                                            class="bi bi-google me-2"></i>Google</button>
-                                    <button class="btn btn-outline-primary" type="button"><i
-                                            class="bi bi-facebook me-2"></i>Facebook</button>
-                                </div>
-                            </form>
-                        </div>
-                        <div class="tab-pane fade" id="register" role="tabpanel" aria-labelledby="register-tab">
-                            <h5 class="text-center mb-4 fw-bold">Tạo tài khoản mới</h5>
-                            <form>
-                                <div class="mb-3">
-                                    <label for="registerName" class="form-label">Họ và tên</label>
-                                    <input type="text" class="form-control" id="registerName" placeholder="Nguyễn Văn A">
-                                </div>
-                                <div class="mb-3">
-                                    <label for="registerEmail" class="form-label">Email</label>
-                                    <input type="email" class="form-control" id="registerEmail" placeholder="name@example.com">
-                                </div>
-                                <div class="mb-3">
-                                    <label for="registerPassword" class="form-label">Mật khẩu</label>
-                                    <input type="password" class="form-control" id="registerPassword"
-                                        placeholder="Tối thiểu 6 ký tự">
-                                </div>
-                                <div class="mb-4">
-                                    <label for="confirmPassword" class="form-label">Xác nhận mật khẩu</label>
-                                    <input type="password" class="form-control" id="confirmPassword"
-                                        placeholder="Nhập lại mật khẩu">
-                                </div>
-                                <button type="submit" class="btn btn-gradient w-100 mb-3">Đăng ký</button>
-                                <div class="text-center text-muted mb-3">Hoặc đăng ký bằng</div>
-                                <div class="d-grid gap-2">
-                                    <button class="btn btn-outline-danger" type="button"><i
-                                            class="bi bi-google me-2"></i>Google</button>
-                                    <button class="btn btn-outline-primary" type="button"><i
-                                            class="bi bi-facebook me-2"></i>Facebook</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
+</body>
 
-    {{-- jQuery must be loaded before Bootstrap --}}
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    @yield('scripts') {{-- Để thêm JS tùy chỉnh cho từng trang cụ thể nếu cần --}}
-    <script>
-        const swiper = new Swiper(".mySwiper", {
-            loop: true,
-            speed: 1000,
-            autoplay: {
-                delay: 5000,
-                disableOnInteraction: false,
-            },
-            effect: "fade",
-            fadeEffect: {
-                crossFade: true
-            },
-            pagination: {
-                el: ".swiper-pagination",
-                clickable: true,
-            },
-            navigation: {
-                nextEl: ".swiper-button-next",
-                prevEl: ".swiper-button-prev",
-            },
+</html>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="https://js.pusher.com/7.0/pusher.min.js"></script>
+@stack('page_scripts')
+@yield('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Đăng nhập
+        document.querySelector('#loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+
+            const res = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': formData.get('_token'),
+                },
+                body: formData
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                location.reload();
+            } else {
+                alert(data.message || 'Đăng nhập thất bại');
+            }
         });
-    </script>
-    {{-- AJAX hiển thị sản phẩm trong tìm kiếm dạng box  --}}
-    <script>
-        $(document).ready(function() {
-            $('#search-input').on('input focus', function() {
-                const query = $(this).val();
-                if (query.length === 0) {
-                    $('#suggestions').hide();
-                    return;
+
+        // Đăng ký
+        document.querySelector('#registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+
+            const res = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': formData.get('_token'),
+                },
+                body: formData
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                location.reload();
+            } else {
+                if (data.errors) {
+                    const errors = Object.values(data.errors).flat().join("\n");
+                    alert(errors);
+                } else {
+                    alert('Đăng ký thất bại');
                 }
+            }
+        });
+    });
+</script>
 
-                $.ajax({
-                    url: "{{ route('search.autocomplete') }}",
-                    type: "GET",
-                    data: {
-                        term: query
-                    },
-                    success: function(products) {
-                        let html = '';
 
-                        if (products.length > 0) {
-                            html += '<div class="list-group-item fw-bold text-secondary">Sản phẩm gợi ý</div>';
-                            // lặp các sản phẩm ra box
-                            products.forEach(product => {
-                                html += `
+<script>
+    $(document).ready(function() {
+        $('#search-input').on('input focus', function() {
+            const query = $(this).val();
+            if (query.length === 0) {
+                $('#suggestions').hide();
+                return;
+            }
+
+            $.ajax({
+                url: "{{ route('search.autocomplete') }}",
+                type: "GET",
+                data: {
+                    term: query
+                },
+                success: function(products) {
+                    let html = '';
+
+                    if (products.length > 0) {
+                        html += '<div class="list-group-item fw-bold text-secondary">Sản phẩm gợi ý</div>';
+                        products.forEach(product => {
+                            html += `
                                 <a href="/client/products/${product.slug}" class="list-group-item list-group-item-action d-flex align-items-center">
                                     <img src="/storage/${product.image}" alt="${product.ten_san_pham}" style="width: 50px; height: 50px; object-fit: cover;" class="me-2">
                                     <div>
@@ -653,26 +616,59 @@
                                     </div>
                                 </a>
                             `;
-                            });
+                        });
 
-                        } else {
-                            html = '<div class="list-group-item text-muted">Không tìm thấy sản phẩm nào.</div>';
-                        }
-
-                        $('#suggestions').html(html).show();
+                    } else {
+                        html = '<div class="list-group-item text-muted">Không tìm thấy sản phẩm nào.</div>';
                     }
-                });
-            });
 
-            // Ẩn khi click ra ngoài
-            $(document).on('click', function(e) {
-                if (!$(e.target).closest('#search-input, #suggestions').length) {
-                    $('#suggestions').hide();
+                    $('#suggestions').html(html).show();
                 }
             });
         });
-    </script>
 
-</body>
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('#search-input, #suggestions').length) {
+                $('#suggestions').hide();
+            }
+        });
+    });
+</script>
+<script>
+    function appendMessage(content, from = 'user') {
+        const chatContent = document.getElementById('chat-content');
+        const div = document.createElement('div');
+        div.textContent = content;
+        div.style.margin = '5px 0';
+        div.style.textAlign = from === 'user' ? 'right' : 'left';
+        chatContent.appendChild(div);
+        chatContent.scrollTop = chatContent.scrollHeight;
+    }
 
-</html>
+    function sendMessage() {
+        const input = document.getElementById('chat-input');
+        const message = input.value.trim();
+        if (!message) return;
+
+        appendMessage(message, 'user');
+        input.value = '';
+
+        fetch('/chatbot/message', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({
+                    message
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                appendMessage(data.reply, 'bot');
+            })
+            .catch(() => {
+                appendMessage('Đã có lỗi xảy ra.', 'bot');
+            });
+    }
+</script>

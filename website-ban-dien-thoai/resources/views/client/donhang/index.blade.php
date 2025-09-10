@@ -4,7 +4,6 @@
 
 @section('content')
 <div class="container-fluid py-4">
-    <!-- Header Section -->
     <div class="row align-items-center mb-4">
         <div class="col">
             <h2 class="mb-0 fw-bold text-dark">
@@ -15,7 +14,6 @@
         </div>
     </div>
 
-    <!-- Advanced Filter Section -->
     <div class="card shadow-sm mb-4">
         <div class="card-body">
             <h6 class="card-title mb-3">
@@ -63,7 +61,6 @@
         </div>
     </div>
 
-    <!-- Status Filter Tabs -->
     <div class="card shadow-sm mb-4">
         <div class="card-body py-3">
             <div class="d-flex flex-wrap gap-2">
@@ -102,7 +99,6 @@
         </div>
     </div>
 
-    <!-- Success Message -->
     @if (session('success'))
     <div class="alert alert-success alert-dismissible fade show" role="alert">
         <i class="fas fa-check-circle me-2"></i>
@@ -111,7 +107,6 @@
     </div>
     @endif
 
-    <!-- Orders List -->
     @if ($donHangs->isEmpty())
     <div class="card shadow-sm">
         <div class="card-body text-center py-5">
@@ -127,7 +122,6 @@
         </div>
     </div>
     @else
-    <!-- Desktop View -->
     <div class="d-none d-lg-block">
         <div class="card shadow-sm">
             <div class="table-responsive">
@@ -142,9 +136,9 @@
                             <th class="border-0 fw-semibold">Thao tác</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="client-orders-table-body">
                         @foreach ($donHangs as $donHang)
-                        <tr class="align-middle">
+                        <tr class="align-middle" data-donhang-id="{{ $donHang->id }}">
                             <td>
                                 <span class="badge bg-light text-dark fw-semibold">
                                     {{ $donHang->ma_don_hang }}
@@ -191,74 +185,14 @@
                             <td>
                                 <span class="fw-bold text-primary">{{ $donHang->thanh_toan_formatted }}</span>
                             </td>
-                            <td>
-                                <span class="badge bg-{{ $donHang->trang_thai_mau }} rounded-pill">
-                                    {{ $donHang->trang_thai_text }}
-                                </span>
-                                @if ($donHang->hoanTra)
-                                @switch($donHang->hoanTra->trang_thai)
-                                @case('cho_xu_ly')
-                                <span class="badge bg-secondary rounded-pill d-block mt-1">Chờ xử lý hoàn trả</span>
-                                @break
-                                @case('dang_tra')
-                                <span class="badge bg-info rounded-pill d-block mt-1">Đang hoàn trả</span>
-                                @break
-                                @case('da_hoan_tra')
-                                <span class="badge bg-success rounded-pill d-block mt-1">Hoàn trả thành công</span>
-                                @break
-                                @case('tu_choi')
-                                <span class="badge bg-danger rounded-pill d-block mt-1">Hoàn trả bị từ chối</span>
-                                @break
-                                @endswitch
-                                @endif
+                            <td class="trang-thai-cell">
+                                @include('components.client-donhang-status', [
+                                'status' => $donHang,
+                                'hoanTra' => $donHang->hoanTra
+                                ])
                             </td>
-                            <td>
-                                <div class="btn-group-vertical btn-group-sm" role="group">
-                                    <a href="{{ route('client.donhang.show', $donHang->id) }}"
-                                        class="btn btn-outline-info btn-sm mb-1">
-                                        <i class="fas fa-eye me-1"></i>
-                                        Chi tiết
-                                    </a>
-
-                                    @if ($donHang->trang_thai === 'shipping')
-                                    <form action="{{ route('client.donhang.nhanhang', $donHang->id) }}" method="POST" class="d-inline">
-                                        @csrf
-                                        <button class="btn btn-success btn-sm mb-1 w-100"
-                                            onclick="return confirm('Xác nhận đã nhận hàng?')">
-                                            <i class="fas fa-check me-1"></i>
-                                            Đã nhận hàng
-                                        </button>
-                                    </form>
-                                    @endif
-
-                                    @if ($donHang->trang_thai === 'completed' && !$donHang->hoanTra)
-                                    <a href="{{ route('donhang.khieunai', $donHang->id) }}"
-                                        class="btn btn-warning btn-sm mb-1">
-                                        <i class="fas fa-exclamation-triangle me-1"></i>
-                                        Khiếu nại / Trả hàng
-                                    </a>
-                                    @endif
-
-                                    @if ($donHang->hoanTra && $donHang->hoanTra->trang_thai === 'tu_choi')
-                                    <button class="btn btn-outline-danger btn-sm mb-1"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#modalTuChoi{{ $donHang->id }}">
-                                        <i class="fas fa-info-circle me-1"></i>
-                                        Xem lý do
-                                    </button>
-                                    @endif
-
-                                    @if ($donHang->trang_thai === 'pending')
-                                    <form action="{{ route('donhang.huy', $donHang->id) }}" method="POST" class="d-inline">
-                                        @csrf
-                                        <button class="btn btn-outline-danger btn-sm mb-1 w-100"
-                                            onclick="return confirm('Bạn có chắc muốn hủy đơn này?')">
-                                            <i class="fas fa-times me-1"></i>
-                                            Hủy đơn
-                                        </button>
-                                    </form>
-                                    @endif
-                                </div>
+                            <td class="thao-tac-cell">
+                                @include('components.client-donhang-actions', ['donHang' => $donHang])
                             </td>
                         </tr>
                         @endforeach
@@ -268,18 +202,19 @@
         </div>
     </div>
 
-    <!-- Mobile View -->
-    <div class="d-lg-none">
+    <div class="d-lg-none" id="client-orders-mobile-container">
         @foreach ($donHangs as $donHang)
-        <div class="card shadow-sm mb-3">
+        <div class="card shadow-sm mb-3" data-donhang-id="{{ $donHang->id }}">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span class="badge bg-light text-dark fw-semibold">{{ $donHang->ma_don_hang }}</span>
-                <span class="badge bg-{{ $donHang->trang_thai_mau }} rounded-pill">
-                    {{ $donHang->trang_thai_text }}
-                </span>
+                <div class="trang-thai-cell">
+                    @include('components.client-donhang-status', [
+                    'status' => $donHang,
+                    'hoanTra' => $donHang->hoanTra
+                    ])
+                </div>
             </div>
             <div class="card-body">
-                <!-- Products -->
                 @foreach ($donHang->chiTiet as $item)
                 <div class="d-flex align-items-center {{ !$loop->last ? 'mb-3 pb-3 border-bottom' : '' }}">
                     @if($item->sanPham && $item->sanPham->image)
@@ -310,7 +245,6 @@
                 </div>
                 @endforeach
 
-                <!-- Order Info -->
                 <div class="row mt-3">
                     <div class="col-6">
                         <small class="text-muted">Ngày đặt:</small>
@@ -322,79 +256,14 @@
                     </div>
                 </div>
 
-                <!-- Return Status -->
-                @if ($donHang->hoanTra)
-                <div class="mt-2">
-                    @switch($donHang->hoanTra->trang_thai)
-                    @case('cho_xu_ly')
-                    <span class="badge bg-secondary rounded-pill">Chờ xử lý hoàn trả</span>
-                    @break
-                    @case('dang_tra')
-                    <span class="badge bg-info rounded-pill">Đang hoàn trả</span>
-                    @break
-                    @case('da_hoan_tra')
-                    <span class="badge bg-success rounded-pill">Hoàn trả thành công</span>
-                    @break
-                    @case('tu_choi')
-                    <span class="badge bg-danger rounded-pill">Hoàn trả bị từ chối</span>
-                    @break
-                    @endswitch
-                </div>
-                @endif
-
-                <!-- Action Buttons -->
-                <div class="d-flex flex-wrap gap-2 mt-3">
-                    <a href="{{ route('client.donhang.show', $donHang->id) }}"
-                        class="btn btn-outline-info btn-sm">
-                        <i class="fas fa-eye me-1"></i>
-                        Chi tiết
-                    </a>
-
-                    @if ($donHang->trang_thai === 'shipping')
-                    <form action="{{ route('client.donhang.nhanhang', $donHang->id) }}" method="POST" class="d-inline">
-                        @csrf
-                        <button class="btn btn-success btn-sm"
-                            onclick="return confirm('Xác nhận đã nhận hàng?')">
-                            <i class="fas fa-check me-1"></i>
-                            Đã nhận hàng
-                        </button>
-                    </form>
-                    @endif
-
-                    @if ($donHang->trang_thai === 'completed' && !$donHang->hoanTra)
-                    <a href="{{ route('donhang.khieunai', $donHang->id) }}"
-                        class="btn btn-warning btn-sm">
-                        <i class="fas fa-exclamation-triangle me-1"></i>
-                        Khiếu nại / Trả hàng
-                    </a>
-                    @endif
-
-                    @if ($donHang->hoanTra && $donHang->hoanTra->trang_thai === 'tu_choi')
-                    <button class="btn btn-outline-danger btn-sm"
-                        data-bs-toggle="modal"
-                        data-bs-target="#modalTuChoi{{ $donHang->id }}">
-                        <i class="fas fa-info-circle me-1"></i>
-                        Xem lý do
-                    </button>
-                    @endif
-
-                    @if ($donHang->trang_thai === 'pending')
-                    <form action="{{ route('donhang.huy', $donHang->id) }}" method="POST" class="d-inline">
-                        @csrf
-                        <button class="btn btn-outline-danger btn-sm"
-                            onclick="return confirm('Bạn có chắc muốn hủy đơn này?')">
-                            <i class="fas fa-times me-1"></i>
-                            Hủy đơn
-                        </button>
-                    </form>
-                    @endif
+                <div class="d-flex flex-wrap gap-2 mt-3 thao-tac-cell">
+                    @include('components.client-donhang-actions', ['donHang' => $donHang])
                 </div>
             </div>
         </div>
         @endforeach
     </div>
 
-    <!-- Pagination -->
     @if ($donHangs->isNotEmpty())
     <div class="mt-4 d-flex justify-content-center">
         {{ $donHangs->withQueryString()->links('pagination::bootstrap-5') }}
@@ -403,7 +272,6 @@
     @endif
 </div>
 
-<!-- Modals for Return Rejection Reasons -->
 @foreach ($donHangs as $donHang)
 @if ($donHang->hoanTra && $donHang->hoanTra->trang_thai === 'tu_choi')
 <div class="modal fade" id="modalTuChoi{{ $donHang->id }}" tabindex="-1" aria-hidden="true">
@@ -430,7 +298,6 @@
 </div>
 @endif
 @endforeach
-
 @endsection
 
 @section('scripts')
@@ -503,6 +370,7 @@
     }
 </style>
 
+@vite(['resources/js/app.js']) 
 <script>
     flatpickr("#filter-thang-nam", {
         locale: "vn",
@@ -529,6 +397,11 @@
                 }
             }, 5000);
         });
+
+        // -------------------------------------------------------------
+        // Logic xử lý realtime UI cho Client (sử dụng Echo/Pusher)
+        // -------------------------------------------------------------
+
     });
 </script>
 @endsection

@@ -44,14 +44,6 @@
                         <div class="nav-indicator"></div>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link @if(request()->is('admin') || request()->is('admin/dashboard')) active @endif"
-                        href="{{ route('thong-ke.index') ?? '/admin' }}">
-                        <i class="bi bi-speedometer2"></i>
-                        <span class="nav-text">Dashboard test</span>
-                        <div class="nav-indicator"></div>
-                    </a>
-                </li>
 
                 <!-- Divider -->
                 <li class="nav-divider">
@@ -71,7 +63,7 @@
                 <!-- Quản lý Danh mục -->
                 <li class="nav-item">
                     <a class="nav-link @if(request()->is('admin/danhmuc*')) active @endif"
-                        href="/admin/danhmuc">
+                        href="{{ route('categories.index') }}">
                         <i class="bi bi-tags"></i>
                         <span class="nav-text">Danh mục</span>
                         <div class="nav-indicator"></div>

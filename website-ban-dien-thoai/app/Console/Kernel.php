@@ -18,7 +18,7 @@ class Kernel extends ConsoleKernel
         $schedule->call(function () {
             \Log::info('✅ Laravel scheduler đã chạy lúc: ' . now());
         })->everyMinute(); // 👈 Quan trọng: phải có để test
-        $schedule->command(AutoCompleteShippingOrders::class)->daily(); // 👈 Tự động hoàn thành đơn hàng đã giao sau 5 ngày
+        $schedule->command(AutoCompleteShippingOrders::class)->dailyAt('17:00'); // 👈 Tự động hoàn thành đơn hàng đã giao sau 5 ngày
     }
 
     protected function commands(): void

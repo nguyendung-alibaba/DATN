@@ -288,6 +288,19 @@
                 </div>
             </div>
             @endif
+            <div class="card shadow-sm mb-4">
+    <div class="card-header bg-info text-white">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-user me-2"></i>
+            Thông tin người nhận
+        </h5>
+    </div>
+<div class="card-body">
+    <div><strong>Họ tên:</strong> {{ $donHang->ten_nguoi_nhan ?? 'Chưa cập nhật' }}</div>
+    <div><strong>Số điện thoại:</strong> {{ $donHang->so_dien_thoai ?? 'Chưa cập nhật' }}</div>
+    <div><strong>Email:</strong> {{ $donHang->email ?? 'Chưa cập nhật' }}</div>
+</div>
+</div>
 
             <!-- Products List -->
             <div class="card shadow-sm mb-4">
@@ -299,58 +312,57 @@
                 </div>
                 <div class="card-body p-0">
                     <!-- Desktop View -->
-                    <div class="table-responsive d-none d-lg-block">
-                        <table class="table table-hover mb-0">
-                            <thead class="bg-light">
-                                <tr>
-                                    <th class="border-0 fw-semibold">Sản phẩm</th>
-                                    <th class="border-0 fw-semibold">Biến thể</th>
-                                    <th class="border-0 fw-semibold text-center">Số lượng</th>
-                                    <th class="border-0 fw-semibold text-end">Đơn giá</th>
-                                    <th class="border-0 fw-semibold text-end">Thành tiền</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($donHang->chiTiet as $ct)
-                                <tr>
-                                    <td class="py-3">
-                                        <div class="d-flex align-items-center">
-                                            @if ($ct->sanPham && $ct->sanPham->image)
-                                            <img src="{{ asset('storage/' . $ct->sanPham->image) }}"
-                                                alt="{{ $ct->sanPham->ten_san_pham }}"
-                                                class="me-3 rounded"
-                                                style="width: 60px; height: 60px; object-fit: cover;">
-                                            @else
-                                            <img src="https://placehold.co/60x60/e9ecef/6c757d?text=No+Image"
-                                                alt="No Image"
-                                                class="me-3 rounded"
-                                                style="width: 60px; height: 60px; object-fit: cover;">
-                                            @endif
-                                            <div>
-                                                <h6 class="mb-0 fw-semibold">{{ $ct->sanPham->ten_san_pham ?? 'Sản phẩm không tồn tại' }}</h6>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="py-3">
-                                        @if ($ct->variant)
-                                        <div class="d-flex flex-column gap-1">
-                                            <span class="badge bg-secondary">{{ $ct->variant->color->name ?? 'Không xác định' }}</span>
-                                            <span class="badge bg-info">{{ $ct->variant->size->name ?? 'Không xác định' }}</span>
-                                        </div>
-                                        @else
-                                        <em class="text-muted">Không có biến thể</em>
-                                        @endif
-                                    </td>
-                                    <td class="py-3 text-center">
-                                        <span class="badge bg-light text-dark fs-6">{{ $ct->so_luong }}</span>
-                                    </td>
-                                    <td class="py-3 text-end fw-semibold">{{ number_format($ct->don_gia) }}đ</td>
-                                    <td class="py-3 text-end fw-bold text-primary">{{ number_format($ct->thanh_tien) }}đ</td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+<table class="table table-hover mb-0">
+    <thead class="bg-light">
+        <tr>
+            <th class="border-0 fw-semibold">Sản phẩm</th>
+            <th class="border-0 fw-semibold text-center">Số lượng</th>
+            <th class="border-0 fw-semibold text-end">Đơn giá</th>
+            <th class="border-0 fw-semibold text-end">Thành tiền</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach ($donHang->chiTiet as $ct)
+        @php
+            $soTienGiam = $ct->voucher ? ($ct->don_gia * $ct->so_luong * $ct->voucher->phan_tram_giam / 100) : 0;
+            $thanhTien = $ct->don_gia * $ct->so_luong - $soTienGiam;
+        @endphp
+        <tr>
+            <td class="py-3">
+                <div class="d-flex align-items-center">
+                    @if ($ct->sanPham && $ct->sanPham->image)
+                    <img src="{{ asset('storage/' . $ct->sanPham->image) }}"
+                        alt="{{ $ct->sanPham->ten_san_pham }}"
+                        class="me-3 rounded"
+                        style="width: 60px; height: 60px; object-fit: cover;">
+                    @else
+                    <img src="https://placehold.co/60x60/e9ecef/6c757d?text=No+Image"
+                        alt="No Image"
+                        class="me-3 rounded"
+                        style="width: 60px; height: 60px; object-fit: cover;">
+                    @endif
+                    <div>
+                        <h6 class="mb-0 fw-semibold">{{ $ct->sanPham->ten_san_pham ?? 'Sản phẩm không tồn tại' }}</h6>
                     </div>
+                </div>
+            </td>
+            <td class="py-3 text-center">
+                <span class="badge bg-light text-dark fs-6">{{ $ct->so_luong }}</span>
+            </td>
+            <td class="py-3 text-end fw-semibold">{{ number_format($ct->don_gia) }}đ</td>
+            
+            @if ($donHang->giam_gia > 0)
+    <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded mb-2">
+        <span class="text-muted">Giảm giá đã áp dụng:</span>
+        <span class="fw-bold text-success">-{{ number_format($donHang->giam_gia) }}đ</span>
+    </div>
+@endif
+            <td class="py-3 text-end fw-bold text-primary">{{ $donHang->thanh_toan_formatted }}</td>
+            
+        </tr>
+        @endforeach
+    </tbody>
+</table>
 
                     <!-- Mobile View -->
                     <div class="d-lg-none">

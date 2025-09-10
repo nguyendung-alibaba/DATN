@@ -8,6 +8,7 @@ use App\Models\TinhThanh; // ✅ THÊM
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use App\Events\TrangThaiDonHangUpdated; // ✅ THÊM SỰ KIỆN
 
 class HoanTraDonHangController extends Controller
 {
@@ -82,6 +83,8 @@ class HoanTraDonHangController extends Controller
             'hinh_anh_minh_chung' => json_encode($imagePaths),
             'ngay_yeu_cau' => now(),
         ]);
+        // Gửi sự kiện cập nhật trạng thái đơn hàng
+        event(new TrangThaiDonHangUpdated($donHang));
 
         return back()->with('success', 'Đã gửi yêu cầu hoàn trả. Vui lòng chờ xác nhận từ quản trị viên.');
     }
@@ -106,83 +109,85 @@ class HoanTraDonHangController extends Controller
             'ly_do_tu_choi' => $request->ly_do_tu_choi,
             'ngay_cap_nhat' => now(),
         ]);
-
+        // Cập nhật sự kiện
+        event(new TrangThaiDonHangUpdated($donHang));
         return back()->with('success', 'Đã từ chối hoàn tiền đơn hàng.');
     }
 
     /**
      * Quản trị viên xử lý hoàn tiền thành công
      */
-public function hoanTien(Request $request)
-{
-    // Lấy thông tin đơn hàng và yêu cầu hoàn trả
-    $donHang = DonHang::with('hoanTra')->findOrFail($request->don_hang_id);
+    public function hoanTien(Request $request)
+    {
+        // Lấy thông tin đơn hàng và yêu cầu hoàn trả
+        $donHang = DonHang::with('hoanTra')->findOrFail($request->don_hang_id);
 
-    // Xác định phương thức hoàn trả để đặt luật validation phù hợp
-    $isCashRefund = ($donHang->hoanTra && $donHang->hoanTra->phuong_thuc_hoan === 'tiền mặt');
+        // Xác định phương thức hoàn trả để đặt luật validation phù hợp
+        $isCashRefund = ($donHang->hoanTra && $donHang->hoanTra->phuong_thuc_hoan === 'tiền mặt');
 
-    $rules = [
-        'don_hang_id' => 'required|exists:don_hang,id',
-        'nguoi_hoan_id' => 'required|exists:users,id',
-        'thoi_gian_hoan' => 'nullable|date',
-        'hinh_anh_bill' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-    ];
+        $rules = [
+            'don_hang_id' => 'required|exists:don_hang,id',
+            'nguoi_hoan_id' => 'required|exists:users,id',
+            'thoi_gian_hoan' => 'nullable|date',
+            'hinh_anh_bill' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+        ];
 
-    // Thêm validation cho địa chỉ nếu là hoàn tiền mặt
-    if ($isCashRefund) {
-        $rules['so_nha_hoan_tra'] = 'required|string|max:255';
-        // SỬA TÊN BẢNG TẠI ĐÂY: 'tinh' thành 'tinh_thanh'
-        $rules['tinh_id_hoan_tra'] = 'required|exists:tinh_thanh,id';
-        // Đảm bảo tên bảng là 'phuong_xa' nếu đúng
-        $rules['phuong_xa_id_hoan_tra'] = 'required|exists:phuong_xa,id';
-    } else {
-        // Nếu không phải tiền mặt, đảm bảo các trường địa chỉ không được gửi hoặc rỗng
-        $rules['so_nha_hoan_tra'] = 'nullable|string|max:255';
-        $rules['tinh_id_hoan_tra'] = 'nullable|exists:tinh_thanh,id'; // Cập nhật cả ở đây
-        $rules['phuong_xa_id_hoan_tra'] = 'nullable|exists:phuong_xa,id';
+        // Thêm validation cho địa chỉ nếu là hoàn tiền mặt
+        if ($isCashRefund) {
+            $rules['so_nha_hoan_tra'] = 'required|string|max:255';
+            // SỬA TÊN BẢNG TẠI ĐÂY: 'tinh' thành 'tinh_thanh'
+            $rules['tinh_id_hoan_tra'] = 'required|exists:tinh_thanh,id';
+            // Đảm bảo tên bảng là 'phuong_xa' nếu đúng
+            $rules['phuong_xa_id_hoan_tra'] = 'required|exists:phuong_xa,id';
+        } else {
+            // Nếu không phải tiền mặt, đảm bảo các trường địa chỉ không được gửi hoặc rỗng
+            $rules['so_nha_hoan_tra'] = 'nullable|string|max:255';
+            $rules['tinh_id_hoan_tra'] = 'nullable|exists:tinh_thanh,id'; // Cập nhật cả ở đây
+            $rules['phuong_xa_id_hoan_tra'] = 'nullable|exists:phuong_xa,id';
+        }
+
+        $request->validate($rules);
+
+        if (!$donHang->hoanTra || $donHang->hoanTra->trang_thai !== 'cho_xu_ly') {
+            return back()->with('error', 'Không thể hoàn tiền. Yêu cầu không hợp lệ hoặc đã xử lý.');
+        }
+
+        $imageBillPath = null;
+        if ($request->hasFile('hinh_anh_bill')) {
+            $imageBillPath = $request->file('hinh_anh_bill')->store('refund_bills', 'public');
+        }
+
+        // Cập nhật trạng thái đơn hàng
+        $donHang->update([
+            'trang_thai' => 'refunded',
+            'ngay_hoan_tien' => $request->thoi_gian_hoan ?? now(),
+        ]);
+
+        // Dữ liệu chung để cập nhật HoanTra
+        $hoanTraData = [
+            'trang_thai' => 'da_hoan_tra',
+            'ngay_hoan_tra' => $request->thoi_gian_hoan ?? now(),
+            'nguoi_hoan_id' => $request->nguoi_hoan_id,
+            'ngay_cap_nhat' => now(),
+            'hinh_anh_bill' => $imageBillPath,
+        ];
+
+        // Thêm thông tin địa chỉ nếu là hoàn tiền mặt
+        if ($isCashRefund) {
+            $hoanTraData['so_nha_hoan_tra'] = $request->so_nha_hoan_tra;
+            $hoanTraData['tinh_id_hoan_tra'] = $request->tinh_id_hoan_tra;
+            $hoanTraData['phuong_xa_id_hoan_tra'] = $request->phuong_xa_id_hoan_tra;
+        } else {
+            // Đảm bảo các trường địa chỉ được đặt thành NULL nếu không phải hoàn tiền mặt
+            $hoanTraData['so_nha_hoan_tra'] = null;
+            $hoanTraData['tinh_id_hoan_tra'] = null;
+            $hoanTraData['phuong_xa_id_hoan_tra'] = null;
+        }
+
+
+        $donHang->hoanTra()->update($hoanTraData);
+        event(new TrangThaiDonHangUpdated($donHang));
+
+        return back()->with('success', 'Đã xử lý hoàn tiền thành công.');
     }
-
-    $request->validate($rules);
-
-    if (!$donHang->hoanTra || $donHang->hoanTra->trang_thai !== 'cho_xu_ly') {
-        return back()->with('error', 'Không thể hoàn tiền. Yêu cầu không hợp lệ hoặc đã xử lý.');
-    }
-
-    $imageBillPath = null;
-    if ($request->hasFile('hinh_anh_bill')) {
-        $imageBillPath = $request->file('hinh_anh_bill')->store('refund_bills', 'public');
-    }
-
-    // Cập nhật trạng thái đơn hàng
-    $donHang->update([
-        'trang_thai' => 'refunded',
-        'ngay_hoan_tien' => $request->thoi_gian_hoan ?? now(),
-    ]);
-
-    // Dữ liệu chung để cập nhật HoanTra
-    $hoanTraData = [
-        'trang_thai' => 'da_hoan_tra',
-        'ngay_hoan_tra' => $request->thoi_gian_hoan ?? now(),
-        'nguoi_hoan_id' => $request->nguoi_hoan_id,
-        'ngay_cap_nhat' => now(),
-        'hinh_anh_bill' => $imageBillPath,
-    ];
-
-    // Thêm thông tin địa chỉ nếu là hoàn tiền mặt
-    if ($isCashRefund) {
-        $hoanTraData['so_nha_hoan_tra'] = $request->so_nha_hoan_tra;
-        $hoanTraData['tinh_id_hoan_tra'] = $request->tinh_id_hoan_tra;
-        $hoanTraData['phuong_xa_id_hoan_tra'] = $request->phuong_xa_id_hoan_tra;
-    } else {
-        // Đảm bảo các trường địa chỉ được đặt thành NULL nếu không phải hoàn tiền mặt
-        $hoanTraData['so_nha_hoan_tra'] = null;
-        $hoanTraData['tinh_id_hoan_tra'] = null;
-        $hoanTraData['phuong_xa_id_hoan_tra'] = null;
-    }
-
-
-    $donHang->hoanTra()->update($hoanTraData);
-
-    return back()->with('success', 'Đã xử lý hoàn tiền thành công.');
-}
 }

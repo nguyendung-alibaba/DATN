@@ -126,13 +126,13 @@
                                 </div>
 
                                 {{-- Tiền mặt --}}
-                                <div class="col-md-4">
+                                <!-- <div class="col-md-4">
                                     <input type="radio" class="btn-check" name="loai_hoan_tien" id="cash" value="cash" {{ old('loai_hoan_tien') == 'cash' ? 'checked' : '' }}>
                                     <label class="btn btn-outline-primary w-100 py-3 border-2 rounded-3" for="cash">
                                         <i class="bi bi-cash-stack fs-4 d-block mb-2"></i>
                                         <span class="fw-semibold">Tiền mặt</span>
                                     </label>
-                                </div>
+                                </div> -->
                             </div>
                              @error('loai_hoan_tien')
                                 <div class="text-danger mt-2 small">{{ $message }}</div>

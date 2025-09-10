@@ -595,16 +595,24 @@
                     <thead>
                         <tr>
                             <th>Mã đơn</th>
+                            <th>Người nhận</th>
                             <th>Ngày đặt</th>
                             <th>Tổng tiền</th>
+                            <th>Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($donHangChiTiet as $don) {{-- Dùng $donHangChiTiet từ DashboardController --}}
                         <tr>
                             <td>{{ $don['ma_don_hang'] }}</td>
+                            <td>{{ $don['ten_nguoi_nhan'].' - '.$don['email'] }}</td>
                             <td>{{ $don['ngay_dat'] }}</td>
                             <td>{{ number_format($don['thanh_toan']) }}₫</td> {{-- Sửa thành thanh_toan --}}
+                            <td>
+                                <a href="{{ route('dashboard.show', $don['id']) }}" class="btn btn-info btn-sm">
+                                    <i class="fas fa-eye"></i> Xem chi tiết
+                                </a>
+                            </td>
                         </tr>
                         @empty
                         <tr>
@@ -881,7 +889,8 @@
     // --- Biểu đồ top sản phẩm bán chạy ---
     const ctxTopSanPham = document.getElementById('topSanPhamChart').getContext('2d');
     const labelsTopSp = @json($labelsTopSp);
-    const dataTopSp = @json($dataTopSp);
+    const dataTopSp = @json($dataTopSp).map(Number); // Chuyển đổi dữ liệu sang kiểu số
+    console.log(labelsTopSp, dataTopSp); // Kiểm tra dữ liệu
 
     const topSanPhamChart = new Chart(ctxTopSanPham, {
         type: 'doughnut',
