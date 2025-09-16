@@ -14,6 +14,7 @@ class DonHangController extends Controller
     public function index(Request $request)
     {
         $query = DonHang::with('hoanTra')->latest();
+        $trangthai2 = HoanTraDonHang::with('trang_thai')->latest();
         if ($request->filled('ma_don')) {
             $query->where('ma_don_hang', 'like', '%' . $request->ma_don . '%');
         }
@@ -33,23 +34,53 @@ class DonHangController extends Controller
                 case 'cho_xu_ly':
                     $query->whereIn('trang_thai', ['pending', 'confirmed']);
                     break;
+
                 case 'dang_giao':
                     $query->where('trang_thai', 'shipping');
                     break;
+
                 case 'hoan_thanh':
                     $query->where('trang_thai', 'completed');
                     break;
+
                 case 'huy':
-                    $query->whereIn('trang_thai', ['cancelled', 'failed']);
+                    $query->where(function ($q) {
+                        $q->whereIn('trang_thai', ['cancelled', 'failed'])
+                            ->orWhereHas('hoanTra', function ($q2) {
+                                $q2->where('trang_thai', 'da_hoan_tra');
+                            });
+                    });
                     break;
+
                 case 'hoan_tra':
                     $query->whereHas('hoanTra', function ($q) {
                         $q->where('trang_thai', 'cho_xu_ly');
                     });
                     break;
+
                 case 'da_hoan':
                     $query->whereHas('hoanTra', function ($q) {
                         $q->where('trang_thai', 'da_hoan_tra');
+                    });
+                    break;
+            }
+        }
+
+        if ($trang_thai = $request->trang_thai) {
+            switch ($trang_thai) {
+                case 'cho_lay_hang':
+                    $query->where('trang_thai', 'pending');
+                    break;
+                case 'da_xu_ly':
+                    $query->where('trang_thai', 'completed');
+                    break;
+                case 'van_chuyen':
+                    $query->where('trang_thai', 'shipping');
+                    break;
+                case 'tra_hoan':
+                    // SỬA ĐOẠN NÀY
+                    $query->whereHas('hoanTra', function ($q) {
+                        $q->whereIn('trang_thai', ['cho_xu_ly', 'da_hoan_tra', 'tu_choi']);
                     });
                     break;
             }
@@ -217,7 +248,12 @@ class DonHangController extends Controller
 
     public function clientIndex(Request $request)
     {
-        $query = DonHang::with('hoanTra')
+        $query = DonHang::with([
+            'hoanTra',
+            'chiTiet.sanPham',          // Thêm dòng này
+            'chiTiet.variant.color',    // Thêm dòng này
+            'chiTiet.variant.size'      // Thêm dòng này
+        ])
             ->where('user_id', Auth::id())
             ->latest();
 
@@ -226,20 +262,38 @@ class DonHangController extends Controller
                 case 'cho_xu_ly':
                     $query->whereIn('trang_thai', ['pending', 'confirmed']);
                     break;
+
                 case 'dang_giao':
                     $query->where('trang_thai', 'shipping');
                     break;
+
                 case 'hoan_thanh':
                     $query->where('trang_thai', 'completed');
                     break;
+
                 case 'huy':
-                    $query->whereIn('trang_thai', ['cancelled', 'failed']);
+                    $query->where(function ($q) {
+                        $q->whereIn('trang_thai', ['cancelled', 'failed'])
+                            ->orWhereHas('hoanTra', function ($q2) {
+                                $q2->where('trang_thai', 'da_hoan_tra');
+                            });
+                    });
                     break;
+
                 case 'hoan_tra':
-                    $query->whereHas('hoanTra');
+                    $query->whereHas('hoanTra', function ($q) {
+                        $q->where('trang_thai', 'cho_xu_ly');
+                    });
+                    break;
+
+                case 'da_hoan':
+                    $query->whereHas('hoanTra', function ($q) {
+                        $q->where('trang_thai', 'da_hoan_tra');
+                    });
                     break;
             }
         }
+
         // Lọc theo mã đơn hàng
         if ($request->filled('ma_don')) {
             $query->where('ma_don_hang', 'like', '%' . $request->ma_don . '%');

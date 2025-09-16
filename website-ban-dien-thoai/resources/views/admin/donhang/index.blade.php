@@ -144,7 +144,7 @@
                 </button>
                 @else
                 <span class="badge bg-danger d-block mt-1">Đã từ chối hoàn tiền</span>
-                <small class="text-muted">{{ Str::limit($donHang->hoanTra->ly_do_tu_choi, 50) }}</small>
+                <small class="text-muted">{{ Str::limit($donHang->hoanTra->ly_do_tu_choi, 500) }}</small>
                 @endif
                 @endif
             </td>

@@ -13,6 +13,7 @@ use App\Http\Controllers\MaGiamGiaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use App\Http\Controllers\DashboardController;
 
 // ==================== TRANG CHỦ ====================
 Route::get('/',  function () {
@@ -28,14 +29,12 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // ==================== ADMIN (auth + role:admin) ====================
 Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('admin.dashboard')->with('title', 'Dashboard');
-    })->name('admin.dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
 
     Route::resource('sanpham', SanPhamController::class);
     Route::resource('don-hang', DonHangController::class);
     Route::post('/don-hang/{id}/xac-nhan', [DonHangController::class, 'xacNhan'])->name('donhang.confirm');
-    
+
     Route::resource('ma-giam-gia', MaGiamGiaController::class);
     Route::resource('variant', VariantController::class);
 
@@ -94,19 +93,19 @@ Route::prefix('client')->middleware(['auth', 'role:client,admin'])->group(functi
     })->name('client.dashboard');
     Route::resource('products', ProductController::class);
     // Route mở rộng cho trạng thái đơn hàng
-Route::post('don-hang/{id}/xac-nhan', [DonHangController::class, 'xacNhan'])->name('donhang.confirm');
-Route::post('don-hang/{id}/huy', [DonHangController::class, 'huyDon'])->name('donhang.huy');
-Route::post('don-hang/{id}/giao-hang', [DonHangController::class, 'giaoHang'])->name('donhang.giaohang');
- Route::post('don-hang/{id}/nhan-hang', [DonHangController::class, 'hoanThanhClient'])->name('client.donhang.nhanhang');
-Route::post('don-hang/{id}/hoan-thanh', [DonHangController::class, 'hoanThanh'])->name('donhang.hoanthanh');
-Route::post('don-hang/{id}/giao-that-bai', [DonHangController::class, 'giaoThatBai'])->name('donhang.thatbai');
-Route::post('don-hang/{id}/nhanve', [DonHangController::class, 'nhanVeKho'])->name('donhang.nhanve');
+    Route::post('don-hang/{id}/xac-nhan', [DonHangController::class, 'xacNhan'])->name('donhang.confirm');
+    Route::post('don-hang/{id}/huy', [DonHangController::class, 'huyDon'])->name('donhang.huy');
+    Route::post('don-hang/{id}/giao-hang', [DonHangController::class, 'giaoHang'])->name('donhang.giaohang');
+    Route::post('don-hang/{id}/nhan-hang', [DonHangController::class, 'hoanThanhClient'])->name('client.donhang.nhanhang');
+    Route::post('don-hang/{id}/hoan-thanh', [DonHangController::class, 'hoanThanh'])->name('donhang.hoanthanh');
+    Route::post('don-hang/{id}/giao-that-bai', [DonHangController::class, 'giaoThatBai'])->name('donhang.thatbai');
+    Route::post('don-hang/{id}/nhanve', [DonHangController::class, 'nhanVeKho'])->name('donhang.nhanve');
 
-Route::post('don-hang/{id}/tra-hang', [DonHangController::class, 'traHang'])->name('donhang.trahang');
-// web.php
-Route::post('don-hang/{id}/confirm-complete', [DonHangController::class, 'xacNhanHoanThanh'])->name('donhang.confirm-complete');
-Route::get('don-hang/{id}/khieu-nai', [DonHangController::class, 'formKhieuNai'])->name('donhang.khieunai');
-Route::post('don-hang/{id}/khieu-nai', [DonHangController::class, 'submitKhieuNai'])->name('donhang.khieunai.submit');
+    Route::post('don-hang/{id}/tra-hang', [DonHangController::class, 'traHang'])->name('donhang.trahang');
+    // web.php
+    Route::post('don-hang/{id}/confirm-complete', [DonHangController::class, 'xacNhanHoanThanh'])->name('donhang.confirm-complete');
+    Route::get('don-hang/{id}/khieu-nai', [DonHangController::class, 'formKhieuNai'])->name('donhang.khieunai');
+    Route::post('don-hang/{id}/khieu-nai', [DonHangController::class, 'submitKhieuNai'])->name('donhang.khieunai.submit');
 
 
     // Route::resource('checkout', CheckoutController::class)->only(['show']);
@@ -127,6 +126,10 @@ Route::delete('/cart-clear', [CartController::class, 'clear'])->name('cart.clear
 
 // ==================== SEARCH ====================
 Route::get('/search', [SearchController::class, 'index'])->name('search');
+
+// hiển thị các sản phẩm gợi ý ở ô tìm kiếm
+Route::get('/autocomplete', [SearchController::class, 'autocomplete'])->name('search.autocomplete');
+
 // Route::post('/checkout/apply-discount', [CheckoutController::class, 'applyDiscount'])->name('checkout.applyDiscount');
 Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
 Route::post('/checkout/apply-discount', [CheckoutController::class, 'applyDiscount'])->name('checkout.applyDiscount');

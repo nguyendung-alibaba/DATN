@@ -402,12 +402,22 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
+                <form action="{{ route('search') }}" method="GET" class="d-flex ms-3 position-relative">
+                    <input class="form-control me-2" type="search" id="search-input" name="query" placeholder="Tìm kiếm sản phẩm..." aria-label="Search" autocomplete="off">
+                    <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+                
+                    <!-- Dropdown gợi ý -->
+                    <div id="suggestions" class="list-group position-absolute z-3 w-100" style="top: 100%; display: none;"></div>
+                </form>                
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
                         <a class="nav-link active" aria-current="page" href="{{ route('products.index') }}">Trang chủ</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#products">Sản phẩm</a>
+                        <a href="{{ route('products.index') }}" class="nav-link">
+                            <i class="bi bi-phone"></i>
+                            <span>Sản phẩm</span>
+                        </a>                        
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="#features">Ưu điểm</a>
@@ -415,7 +425,7 @@
                     <li class="nav-item">
                         <a class="nav-link" href="#contact">Liên hệ</a>
                     </li>
-                </ul>
+                </ul>                             
                 <li><a href="{{ route('client.donhang.index') }}">Đơn hàng của tôi</a></li>
                 <div class="d-flex ms-lg-3">
                     <button class="btn btn-outline-secondary me-2" type="button" data-bs-toggle="modal"
@@ -598,6 +608,39 @@
             },
         });
     </script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+    $(document).ready(function() {
+        $('#search-input').on('keyup', function() {
+            let query = $(this).val();
+    
+            if (query.length > 1) {
+                $.ajax({
+                    url: '{{ route("search.autocomplete") }}',
+                    method: 'GET',
+                    data: { term: query },
+                    success: function(data) {
+                        let html = '';
+                        data.forEach(product => {
+                            html += `<a href="/san-pham/${product.slug}" class="list-group-item list-group-item-action">${product.ten_san_pham}</a>`;
+                        });
+                        $('#suggestions').html(html).show();
+                    }
+                });
+            } else {
+                $('#suggestions').hide();
+            }
+        });
+    
+        // Click ra ngoài sẽ ẩn gợi ý
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('#search-input, #suggestions').length) {
+                $('#suggestions').hide();
+            }
+        });
+    });
+    </script>
+    
 </body>
 
 </html>
