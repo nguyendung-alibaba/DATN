@@ -16,15 +16,66 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Models\CauHinhSanPham;
-
+use Illuminate\Validation\Rule;
 
 class SanPhamController extends Controller
 {
-    public function index()
-    {
-        $sanphams = SanPham::with(['danhMuc', 'thuongHieu', 'variants.color', 'variants.size'])->latest()->get();
-        return view('admin.sanpham.index', compact('sanphams'));
+    public function index(Request $request)
+{
+
+     $validated = $request->validate([
+    'gia_min' => 'nullable|numeric|min:0',
+    'gia_max' => 'nullable|numeric|min:0|gte:gia_min',
+    // 'brand_id' => 'nullable|exists:ten_thuong_hieu,brand_id'
+], [
+    'gia_min.min' => 'Giá tối thiểu phải lớn hơn hoặc bằng 0.',
+    'gia_max.min' => 'Giá tối đa phải lớn hơn hoặc bằng 0.',
+    'gia_max.gte' => 'Giá tối đa phải lớn hơn hoặc bằng giá tối thiểu.',
+    'brand_id.exists' => 'Thương hiệu không hợp lệ.'
+]);
+
+    $query = SanPham::with(['danhMuc', 'thuongHieu', 'variants.color', 'variants.size']);
+
+    // Lọc theo thương hiệu
+    if ($request->filled('brand_id')) {
+        $query->where('brand_id', $request->brand_id);
     }
+
+    // Lọc theo giá
+    if ($request->filled('gia_min')) {
+        $query->where('gia_ban', '>=', $request->gia_min);
+    }
+
+    if ($request->filled('gia_max')) {
+        $query->where('gia_ban', '<=', $request->gia_max);
+    }
+
+    if ($request->filled('sort')) {
+    switch ($request->sort) {
+        case 'price_asc':
+            $query->orderBy('gia_ban', 'asc');
+            break;
+        case 'price_desc':
+            $query->orderBy('gia_ban', 'desc');
+            break;
+        case 'newest':
+            $query->orderBy('created_at', 'desc');
+            break;
+        case 'oldest':
+            $query->orderBy('created_at', 'asc');
+            break;
+    }
+} else {
+    $query->latest(); // mặc định
+}
+
+    // Lấy danh sách thương hiệu để hiển thị trong form lọc
+    $thuonghieus = \App\Models\ThuongHieu::all();
+
+    $sanphams = $query->latest()->paginate(10);
+
+    return view('admin.sanpham.index', compact('sanphams', 'thuonghieus'));
+}
 
     public function create()
     {
@@ -61,7 +112,6 @@ class SanPhamController extends Controller
                 'dung_luong_pin' => $request->input('dung_luong_pin'),
                 'he_dieu_hanh'   => $request->input('he_dieu_hanh'),
             ]);
-
 
             // Thêm ảnh phụ
             if ($request->hasFile('extra_images')) {
@@ -248,7 +298,20 @@ class SanPhamController extends Controller
             'rom'            => 'nullable|string|max:255',
             'dung_luong_pin' => 'nullable|string|max:255',
             'he_dieu_hanh'   => 'nullable|string|max:255',
-            'variants' => 'nullable|array',
+            'variants' => [
+                'nullable',
+                'array',
+                // Sử dụng một closure để kiểm tra trùng lặp màu sắc
+                function ($attribute, $value, $fail) {
+                    if (is_array($value)) {
+                        $colorIds = array_column($value, 'color_id');
+                        $uniqueColorIds = array_unique($colorIds);
+                        if (count($colorIds) !== count($uniqueColorIds)) {
+                            $fail('Không thể có hai biến thể cùng màu sắc.');
+                        }
+                    }
+                }
+            ],
             'variants.*.id' => 'nullable|integer|exists:variants,id',
             'variants.*.color_id' => 'required_with:variants|integer|exists:colors,id',
             'variants.*.size_id' => 'required_with:variants|integer|exists:sizes,id',
