@@ -12,18 +12,27 @@ class DanhMucSanPham extends Model
     public $incrementing = true; // nếu khóa chính là auto increment
     protected $keyType = 'int'; // nếu id là số nguyên
 
-    public $timestamps = false;
+    // public $timestamps = false;
+    
+    protected $fillable = [
+        'ten_danh_muc',
+        'mo_ta',
+        'created_at',
+        'updated_at',
+    ];
 
 
     public function sanPhams()
     {
         return $this->hasMany(SanPham::class, 'category_id');
     }
-
-    public function scopeSearch($query, $search)
-    {
-        if ($search) {
-            return $query->where('ten_danh_muc', 'like', "%$search%");
-        }
-    }
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
 }

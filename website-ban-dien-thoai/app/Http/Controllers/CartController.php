@@ -26,6 +26,27 @@ class CartController extends Controller
     }
 
     /**
+     * Lấy tồn kho khả dụng theo sản phẩm hoặc biến thể.
+     * Đổi tên cột nếu DB của mày khác (vd: quantity/so_luong_ton).
+     */
+    // protected function getAvailableStock(SanPham $product, ?Variant $variant = null): int
+    // {
+    //     if ($variant) {
+    //         return (int) ($variant->quantity ?? $variant->so_luong_ton ?? 0);
+    //     }
+    //     return (int) ($product->so_luong_ton ?? 0);
+    // }
+
+    protected function getAvailableStock(SanPham $product, ?Variant $variant = null): int
+    {
+        if ($variant) {
+            return (int) ($variant->quantity ?? 0); // luôn lấy kho của variant nếu có
+        }
+        return (int) ($product->so_luong_ton ?? 0);
+    }
+
+
+    /**
      * Hiển thị giỏ hàng
      */
     public function index(Request $request)
@@ -46,7 +67,7 @@ class CartController extends Controller
     /**
      * Thêm sản phẩm vào giỏ
      */
-public function store(Request $request)
+    public function store(Request $request)
     {
         $request->validate([
             'product_id' => 'required|exists:san_pham,product_id', // Kiểm tra lại tên bảng: 'san_phams' hay 'san_pham'?
@@ -77,7 +98,7 @@ public function store(Request $request)
                 // có thể báo lỗi hoặc quyết định không thêm dưới dạng biến thể.
                 // Hiện tại, chúng ta sẽ báo lỗi để đảm bảo tính đúng đắn.
                 return back()->withErrors(['variant_id' => 'Biến thể không hợp lệ hoặc không thuộc sản phẩm này.'])
-                             ->withInput(); // Giữ lại dữ liệu đã nhập
+                    ->withInput(); // Giữ lại dữ liệu đã nhập
             }
             // Lấy giá từ biến thể. Đảm bảo tên cột `price` (hoặc `gia_ban`) khớp với database của bạn.
             $donGia = $variant->price ?? $product->gia_ban;
@@ -92,6 +113,16 @@ public function store(Request $request)
             ->where('product_id', $productId)
             ->where('variant_id', $variantId) // KHẮC PHỤC CHÍNH Ở ĐÂY: Sử dụng $variantId để tìm đúng mục
             ->first();
+
+        // kiểm tra số lượng tồn kho khi thêm sản phẩm vào giỏ
+        $requestedQty = (int) $request->quantity;
+        $currentQtyInCart = $item ? (int) $item->so_luong : 0;
+        $targetQty = $currentQtyInCart + $requestedQty;
+
+        $available = $this->getAvailableStock($product, $variant ?? null);
+        if ($targetQty > $available) {
+            return back()->with('error', 'Sản phẩm chỉ còn ' . $available . ' trong kho. Bạn đã có ' . $currentQtyInCart . ' trong giỏ.');
+        }
 
         if ($item) {
             $item->so_luong += $request->quantity;
@@ -128,6 +159,16 @@ public function store(Request $request)
         $item = ChiTietGioHang::where('cart_id', $cart->cart_id)
             ->where('cart_item_id', $id)
             ->firstOrFail();
+
+        // // kiểm tra tồn kho khi user cập nhật số lượng trực tiếp trong giỏ hàng
+        // $item->load(['product', 'variant']);
+        // $product = $item->product;
+        // $variant = $item->variant;
+
+        // $available = $this->getAvailableStock($product, $variant);
+        // if ((int) $request->so_luong > $available) {
+        //     return back()->with('error', 'Sản phẩm "' . ($product->ten_san_pham ?? 'Sản phẩm') . '" chỉ còn ' . $available . ' trong kho.');
+        // }
 
         $item->so_luong = $request->so_luong;
         $item->updated_at = now();
@@ -173,13 +214,42 @@ public function store(Request $request)
 
         $cart = $this->getOrCreateCart();
 
+        // kiểm tra hàng tồn kho
+        // Tải sẵn tất cả item có trong giỏ + quan hệ để check tồn kho một lần
+        $cartItems = ChiTietGioHang::where('cart_id', $cart->cart_id)
+            ->with(['product', 'variant']) // cần để biết tồn kho theo product/variant
+            ->get()
+            ->keyBy('cart_item_id');
+
+        // Vòng 1: kiểm tra tất cả trước, nếu có cái nào vượt tồn kho thì dừng ngay
+        foreach ($request->quantities as $cartItemId => $quantity) {
+            $item = $cartItems->get($cartItemId);
+            if (!$item) continue; // bỏ qua id không hợp lệ (giữ hành vi cũ)
+
+            $product = $item->product;
+            $variant = $item->variant;
+
+            // dùng helper đã thêm ở trên class:
+            // getAvailableStock(SanPham $product, ?Variant $variant = null)
+            $available = $this->getAvailableStock($product, $variant);
+
+            // thông báo và chỉnh lại số lượng 
+            if ((int)$quantity > $available) {
+                $item->so_luong = $available;
+                $item->save();
+                return back()->with('error', 'Sản phẩm "' . $product->ten_san_pham . '" chỉ còn ' . $available . ' trong kho. Hệ thống đã tự động chỉnh số lượng.');
+            }
+        }
+
+        // lưu sau khi đã kiểm tra    
+        // Vòng 2: tất cả đều hợp lệ -> tiến hành lưu
         foreach ($request->quantities as $cartItemId => $quantity) {
             $item = ChiTietGioHang::where('cart_id', $cart->cart_id)
                 ->where('cart_item_id', $cartItemId)
                 ->first();
 
             if ($item) {
-                $item->so_luong = $quantity;
+                $item->so_luong = (int) $quantity;
                 $item->updated_at = now();
                 $item->save();
             }

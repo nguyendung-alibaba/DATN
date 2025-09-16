@@ -91,37 +91,42 @@
                 <div class="col-lg-4">
                     @if (!$discountCode)
                     <div class="card discount-card shadow-sm mb-4">
-                        <div class="card-header bg-gradient-primary text-white">
-                            <h6 class="mb-0">
-                                <i class="fas fa-percent me-2"></i>
-                                Mã giảm giá
-                            </h6>
+                    <div class="card-header bg-gradient-primary text-white">
+                        <h6 class="mb-0">
+                        <i class="fas fa-percent me-2"></i> Mã giảm giá
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        {{-- THÊM id cho form để JS submit lại khi chọn từ modal --}}
+                        <form id="discount-form" action="{{ route('checkout.applyDiscount') }}" method="POST">
+                        @csrf
+                        <div class="mb-3">
+                            <label for="discount_code" class="form-label fw-semibold">Nhập mã giảm giá</label>
+                            <div class="input-group discount-input">
+                            <span class="input-group-text">
+                                <i class="fas fa-tag"></i>
+                            </span>
+                            <input type="text" name="discount_code" id="discount_code"
+                                    class="form-control"
+                                    value="{{ old('discount_code') }}"
+                                    placeholder="VD: SALE20, FREESHIP..." required>
+
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-check me-1"></i>Áp dụng
+                            </button>
+
+                            {{-- NÚT MỚI: mở danh sách voucher khả dụng --}}
+                            <button class="btn btn-outline-secondary" type="button" id="openVoucherBtn">
+                                Chọn voucher
+                                <span class="badge bg-info ms-1" id="voucherCount" style="display:none"></span>
+                            </button>
+                            </div>
                         </div>
-                        <div class="card-body">
-                            <form action="{{ route('checkout.applyDiscount') }}" method="POST">
-                                @csrf
-                                <div class="mb-3">
-                                    <label for="discount_code" class="form-label fw-semibold">Nhập mã giảm giá</label>
-                                    <div class="input-group discount-input">
-                                        <span class="input-group-text">
-                                            <i class="fas fa-tag"></i>
-                                        </span>
-                                        <input type="text"
-                                            name="discount_code"
-                                            id="discount_code"
-                                            class="form-control"
-                                            value="{{ old('discount_code') }}"
-                                            placeholder="VD: SALE20, FREESHIP..."
-                                            required>
-                                        <button class="btn btn-primary" type="submit">
-                                            <i class="fas fa-check me-1"></i>Áp dụng
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
+                        </form>
+                    </div>
                     </div>
                     @endif
+
 
                     <div class="card summary-card shadow">
                         <div class="card-header bg-light">
@@ -201,6 +206,25 @@
         </div>
     </div>
 </div>
+{{-- Modal: Danh sách voucher khả dụng --}}
+<div class="modal fade" id="voucherModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title"><i class="fas fa-ticket-alt me-2 text-primary"></i>Voucher khả dụng</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div id="voucherLoading" class="p-4 text-muted">Đang tải voucher...</div>
+          <div id="voucherEmpty" class="p-4 text-muted" style="display:none;">Chưa có voucher phù hợp với giỏ hàng hiện tại.</div>
+          <div id="voucherList" class="list-group list-group-flush" style="max-height:60vh; overflow:auto;"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
 <style>
     .checkout-header {
@@ -378,9 +402,49 @@
             font-size: 0.75rem;
         }
     }
+        /* Thẻ voucher */
+        #voucherList .list-group-item {
+            border: 1px solid #ffcc80; /* viền cam nhạt */
+            background-color: #fff8f0; /* nền cam rất nhạt */
+            border-radius: 8px;
+            margin: 6px 12px;
+            padding: 12px;
+        }
+
+        /* Hover */
+        #voucherList .list-group-item:hover {
+            background-color: #fff3e0;
+        }
+
+        /* Tiêu đề voucher */
+        #voucherList .voucher-title {
+            font-weight: 600;
+            color: #000; /* chữ đen */
+        }
+
+        /* Ngày hết hạn */
+        #voucherList .voucher-expiry {
+            color: red;
+            font-weight: 500;
+        }
+
+        /* Nút Đồng Ý */
+        #voucherList .btn-apply {
+            background-color: #ff5722; /* cam đậm */
+            border-color: #ff5722;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+        #voucherList .btn-apply:hover {
+            background-color: #e64a19;
+            border-color: #e64a19;
+        }
 </style>
 
+
 {{-- Auto focus --}}
+@vite(['resources/js/app.js']) 
 @if (!$discountCode)
 <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -390,5 +454,124 @@
         }
     });
 </script>
+ {{-- fetch danh sách voucher --}}
+ <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const cartEl = document.getElementById('cartData');
+      const cartTotal  = Number(cartEl?.dataset.cartTotal || 0);
+      const productIds = JSON.parse(cartEl?.dataset.productIds || '[]');
+    
+      const voucherBtn   = document.getElementById('openVoucherBtn');
+      const voucherCount = document.getElementById('voucherCount');
+      const voucherModalEl = document.getElementById('voucherModal');
+      const voucherModal = new bootstrap.Modal(voucherModalEl);
+    
+      const listEl    = document.getElementById('voucherList');
+      const loadingEl = document.getElementById('voucherLoading');
+      const emptyEl   = document.getElementById('voucherEmpty');
+    
+      let cached = null; // cache tạm cho phiên trang
+    
+      // Helper: gọi API
+      async function fetchApplicable() {
+        if (cached) return cached;
+        const params = new URLSearchParams({ cart_total: cartTotal });
+        for (const id of productIds) params.append('product_ids[]', id);
+        const res = await fetch(`/vouchers/applicable?${params.toString()}`, { headers: { Accept: 'application/json' }});
+        const json = await res.json();
+        cached = (json && json.data) ? json.data : [];
+        return cached;
+      }
+    
+      // Render voucher items
+      function render(list) {
+  listEl.innerHTML = '';
+  list.forEach(v => {
+    const li = document.createElement('div');
+    li.className = 'list-group-item border-0 mb-2 p-0'; // bỏ border mặc định
+
+    li.innerHTML = `
+      <div class="card shadow-sm border-warning">
+        <div class="card-body p-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="voucher-title"">
+                ${v.code} — ${v.title ?? ''}
+              </div>
+              <div class="small text-muted">
+                ${v.discount_type === 'percent'
+                  ? `Giảm ${v.discount_value}%`
+                  : `Giảm ${Number(v.discount_value).toLocaleString('vi-VN')}₫`}
+                ${v.max_discount ? ` (tối đa ${Number(v.max_discount).toLocaleString('vi-VN')}₫)` : ''}
+                • ĐH tối thiểu: ${v.min_order_value ? Number(v.min_order_value).toLocaleString('vi-VN')+'₫' : 'không'}
+                ${v.expires_at ? ` • <span class="voucher-expiry"">HSD: ${v.expires_at}</span>` : ''}
+              </div>
+            </div>
+            <button  class="btn btn-sm btn-apply"">
+              Đồng Ý
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    li.querySelector('button').addEventListener('click', () => applyVoucher(v.code));
+    listEl.appendChild(li);
+  });
+}
+    
+      // Áp dụng: điền vào input + submit form hiện có 
+      function applyVoucher(code){
+        const inp = document.getElementById('discount_code');
+        const form = document.getElementById('discount-form');
+        if (!inp || !form) return;
+        inp.value = code;
+        voucherModal.hide();
+        form.submit();
+      }
+    
+      // Mở modal
+      voucherBtn?.addEventListener('click', async () => {
+        loadingEl.style.display = 'block';
+        emptyEl.style.display = 'none';
+        listEl.innerHTML = '';
+        voucherModal.show();
+    
+        try {
+          const list = await fetchApplicable();
+          if (!list.length) {
+            loadingEl.style.display = 'none';
+            emptyEl.style.display = 'block';
+            return;
+          }
+          loadingEl.style.display = 'none';
+          render(list);
+        } catch (e) {
+          loadingEl.textContent = 'Lỗi tải voucher.';
+          console.error(e);
+        }
+      });
+    
+      // Tự đếm số voucher gắn lên badge trên nút
+      (async () => {
+        try {
+          const list = await fetchApplicable();
+          if (list.length && voucherCount) {
+            voucherCount.textContent = list.length;
+            voucherCount.style.display = 'inline-block';
+          }
+        } catch {}
+      })();
+    });
+    </script>
+    
+
+{{-- Data cho JS: tổng tiền & danh sách product_id trong giỏ --}}
+@php
+    $productIds = $gioHang ? $gioHang->chiTiet->pluck('san_pham_id')->toArray() : [];
+@endphp
+<div id="cartData"
+     data-cart-total="{{ (int) $tongTien }}"
+     data-product-ids='@json($productIds)'>
+</div>
 @endif
 @endsection

@@ -10,10 +10,10 @@
     </div>
 
     @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
     @endif
 
     <div class="card shadow mb-4">
@@ -38,80 +38,81 @@
                     </thead>
                     <tbody>
                         @forelse($vouchers as $v)
-                            @php
-                                $now = \Carbon\Carbon::now();
-                                $ketThuc = \Carbon\Carbon::parse($v->ngay_ket_thuc);
-                                $isExpired = $ketThuc->isPast();
-                                $isExpiringSoon = !$isExpired && $ketThuc->diffInDays($now) <= 3;
+                        @php
+                        $now = \Carbon\Carbon::now();
+                        $ketThuc = \Carbon\Carbon::parse($v->ngay_ket_thuc);
+                        $isExpired = $ketThuc->isPast();
+                        $isExpiringSoon = !$isExpired && $ketThuc->diffInDays($now) <= 3;
                             @endphp
                             <tr>
-                                <td>{{ $v->voucher_id }}</td>
-                                <td><span class="badge bg-info text-dark">{{ $v->ma_code }}</span></td>
-                                <td>{{ $v->ten_voucher }}</td>
-                                <td>
-                                    @if ($v->loai_giam_gia == 'percentage')
-                                        <span class="badge bg-primary">Phần trăm (%)</span>
-                                    @else
-                                        <span class="badge bg-success">Giảm cố định (VNĐ)</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    @if ($v->loai_giam_gia == 'percentage')
-                                        {{ $v->gia_tri_giam_gia }}%
-                                        @if ($v->gia_tri_giam_toi_da)
-                                            <br><small class="text-muted">(Tối đa {{ number_format($v->gia_tri_giam_toi_da, 0, ',', '.') }}đ)</small>
-                                        @endif
-                                    @else
-                                        {{ number_format($v->gia_tri_giam_gia, 0, ',', '.') }}đ
-                                    @endif
-                                </td>
-                                <td>
-                                    {{ \Carbon\Carbon::parse($v->ngay_bat_dau)->format('d/m/Y H:i') }} - <br>
-                                    {{ \Carbon\Carbon::parse($v->ngay_ket_thuc)->format('d/m/Y H:i') }}
-                                </td>
-                                <td>
-                                    @if ($v->so_luong_da_dung > $v->so_luong_gioi_han)
-                                        <span class="text-danger fw-bold">{{ $v->so_luong_da_dung }} / {{ $v->so_luong_gioi_han }}</span>
-                                    @else
-                                        {{ $v->so_luong_da_dung }} / {{ $v->so_luong_gioi_han }}
-                                    @endif
-                                </td>
-                                <td>
-                                    @if ($v->trang_thai == 'active')
-                                        @if ($isExpired)
-                                            <span class="badge bg-danger">Hết hạn</span>
-                                        @elseif ($isExpiringSoon)
-                                            <span class="badge bg-warning text-dark">Sắp hết hạn</span>
-                                        @else
-                                            <span class="badge bg-success">Kích hoạt</span>
-                                        @endif
-                                    @else
-                                        <span class="badge bg-secondary">Tạm ngưng</span>
-                                    @endif
-                                </td>
-                                <td class="text-center">
-                                    <div class="btn-group" role="group" aria-label="Thao tác">
-                                        <a href="{{ route('ma-giam-gia.show', $v->voucher_id) }}" class="btn btn-info btn-sm" data-bs-toggle="tooltip" data-bs-placement="top" title="Xem chi tiết">
-                                            <i class="bi bi-eye"></i>
-                                        </a>
-                                        <a href="{{ route('ma-giam-gia.edit', $v->voucher_id) }}" class="btn btn-warning btn-sm" data-bs-toggle="tooltip" data-bs-placement="top" title="Chỉnh sửa">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </a>
-                                        <form method="POST" action="{{ route('ma-giam-gia.destroy', $v->voucher_id) }}" onsubmit="return confirm('Bạn có chắc chắn muốn xóa mã giảm giá này không?');" class="d-inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm" data-bs-toggle="tooltip" data-bs-placement="top" title="Xóa">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
+                            <td>{{ $v->voucher_id }}</td>
+                            <td><span class="badge bg-info text-dark">{{ $v->ma_code }}</span></td>
+                            <td>{{ $v->ten_voucher }}</td>
+                            <td>
+                                @if ($v->loai_giam_gia == 'percentage')
+                                <span class="badge bg-primary">Phần trăm (%)</span>
+                                @else
+                                <span class="badge bg-success">Giảm cố định (VNĐ)</span>
+                                @endif
+                            </td>
+                            <td>
+                                @if ($v->loai_giam_gia == 'percentage')
+                                {{ rtrim(rtrim(number_format($v->gia_tri_giam_gia, 2, '.', ''), '0'), '.') }}%
+                                @if ($v->gia_tri_giam_toi_da)
+                                <br>
+                                <small class="text-muted">(Tối đa {{ number_format($v->gia_tri_giam_toi_da, 0, ',', '.') }}đ)</small>
+                                @endif
+                                @else
+                                {{ number_format($v->gia_tri_giam_gia, 0, ',', '.') }}đ
+                                @endif
+                            </td>
+                            <td>
+                                {{ \Carbon\Carbon::parse($v->ngay_bat_dau)->format('d/m/Y H:i') }} - <br>
+                                {{ \Carbon\Carbon::parse($v->ngay_ket_thuc)->format('d/m/Y H:i') }}
+                            </td>
+                            <td>
+                                @if ($v->so_luong_da_dung > $v->so_luong_gioi_han)
+                                <span class="text-danger fw-bold">{{ $v->so_luong_da_dung }} / {{ $v->so_luong_gioi_han }}</span>
+                                @else
+                                {{ $v->so_luong_da_dung }} / {{ $v->so_luong_gioi_han }}
+                                @endif
+                            </td>
+                            <td>
+                                @if ($v->trang_thai == 'active')
+                                @if ($isExpired)
+                                <span class="badge bg-danger">Hết hạn</span>
+                                @elseif ($isExpiringSoon)
+                                <span class="badge bg-warning text-dark">Sắp hết hạn</span>
+                                @else
+                                <span class="badge bg-success">Kích hoạt</span>
+                                @endif
+                                @else
+                                <span class="badge bg-secondary">Tạm ngưng</span>
+                                @endif
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group" role="group" aria-label="Thao tác">
+                                    <a href="{{ route('ma-giam-gia.show', $v->voucher_id) }}" class="btn btn-info btn-sm" data-bs-toggle="tooltip" data-bs-placement="top" title="Xem chi tiết">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ route('ma-giam-gia.edit', $v->voucher_id) }}" class="btn btn-warning btn-sm" data-bs-toggle="tooltip" data-bs-placement="top" title="Chỉnh sửa">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <form method="POST" action="{{ route('ma-giam-gia.destroy', $v->voucher_id) }}" onsubmit="return confirm('Bạn có chắc chắn muốn xóa mã giảm giá này không?');" class="d-inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm" data-bs-toggle="tooltip" data-bs-placement="top" title="Xóa">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
                             </tr>
-                        @empty
+                            @empty
                             <tr>
                                 <td colspan="9" class="text-center">Không có mã giảm giá nào.</td>
                             </tr>
-                        @endforelse
+                            @endforelse
                     </tbody>
                 </table>
             </div>
@@ -127,7 +128,7 @@
 <script>
     // Khởi tạo tooltips của Bootstrap
     var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    var tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl)
     });
 </script>

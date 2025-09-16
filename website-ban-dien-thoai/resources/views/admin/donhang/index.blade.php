@@ -2,318 +2,214 @@
 
 @section('title', 'Danh sách đơn hàng')
 
-@section('css')
-<style>
-/* Custom Delete Popup Styles */
-.delete-popup-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    z-index: 10000;
-    display: none;
-    justify-content: center;
-    align-items: center;
-    animation: fadeIn 0.3s ease;
-}
-
-.delete-popup-overlay.show {
-    display: flex;
-}
-
-.delete-popup {
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    max-width: 450px;
-    width: 90%;
-    max-height: 90vh;
-    overflow: hidden;
-    animation: slideIn 0.3s ease;
-}
-
-.delete-popup-header {
-    padding: 1.5rem;
-    border-bottom: 1px solid #e2e8f0;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-}
-
-.delete-popup-header i {
-    font-size: 1.5rem;
-}
-
-.delete-popup-header h4 {
-    margin: 0;
-    color: #1e293b;
-    font-weight: 600;
-}
-
-.delete-popup-body {
-    padding: 1.5rem;
-}
-
-.warning-message {
-    background: #fef3cd;
-    border: 1px solid #fecba1;
-    color: #856404;
-    padding: 0.75rem;
-    border-radius: 6px;
-    margin-bottom: 1rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.delete-popup-body p {
-    margin-bottom: 1rem;
-    color: #374151;
-}
-
-.order-info {
-    background: #f8fafc;
-    padding: 1rem;
-    border-radius: 8px;
-    border-left: 4px solid #6366f1;
-}
-
-.order-info p {
-    margin-bottom: 0.5rem;
-}
-
-.order-info p:last-child {
-    margin-bottom: 0;
-}
-
-.delete-popup-footer {
-    padding: 1rem 1.5rem;
-    border-top: 1px solid #e2e8f0;
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.75rem;
-}
-
-.btn-cancel, .btn-delete {
-    padding: 0.5rem 1rem;
-    border: none;
-    border-radius: 6px;
-    font-weight: 500;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    transition: all 0.2s ease;
-}
-
-.btn-cancel {
-    background: #6b7280;
-    color: white;
-}
-
-.btn-cancel:hover {
-    background: #4b5563;
-}
-
-.btn-delete {
-    background: #dc2626;
-    color: white;
-}
-
-.btn-delete:hover {
-    background: #b91c1c;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-@keyframes slideIn {
-    from { 
-        opacity: 0;
-        transform: translateY(-20px) scale(0.95);
-    }
-    to { 
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-</style>
-@endsection
-
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="m-0">Danh sách đơn hàng</h2>
-    {{-- <a href="{{ route('sanpham.create') }}" class="btn btn-success">
-        <i class="bi bi-plus-circle"></i> Thêm sản phẩm
-    </a> --}}
-</div>
+<h3>Danh sách đơn hàng</h3>
 
-<div class="content-card">
-    <div class="content-card-body table-responsive">
-        <table class="table table-bordered align-middle table-hover">
-            <thead class="table-light text-center">
-                <tr>
-                    <th>ID</th>
-                    <th>Mã đơn hàng</th>
-                    <th>Người đặt</th>
-                    <th>Người nhận</th>
-                    <th>Ngày đặt</th>
-                    <th>Trạng thái</th>
-                    <th>Tổng tiền</th>
-                    <th>Phương thức thanh toán</th>
-                    <th>Ghi chú</th>
-                    <th>Hành động</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($orders as $order)
-                <tr>
-                    <td class="text-center">{{ $loop->iteration + ($orders->currentPage() - 1) * $orders->perPage() }}</td>
-                    <td>{{ $order->ma_don_hang }}</td>
-                    <td>{{ $order->user->name }}</td>
-                    <td>{{ $order->ten_nguoi_nhan }}</td>
-                    <td>{{ $order->ngay_dat }}</td>
-                    <td>
-                        <span class="badge bg-{{ $order->trang_thai == 'pending' ? 'warning' : 
-                            ($order->trang_thai == 'confirmed' ? 'info' : 
-                            ($order->trang_thai == 'processing' ? 'primary' : 
-                            ($order->trang_thai == 'shipping' ? 'secondary' : 
-                            ($order->trang_thai == 'delivered' ? 'success' : 
-                            ($order->trang_thai == 'completed' ? 'success' : 
-                            ($order->trang_thai == 'cancelled' ? 'danger' : 
-                            ($order->trang_thai == 'failed' ? 'danger' : 'secondary'))))))) }}">
-                            {{ $order->trang_thai_text }}
-                        </span>
-                    </td>
-                    <td>{{ number_format($order->tong_tien) }} VNĐ</td>
-                    <td>{{ $order->phuong_thuc_thanh_toan }}</td>
-                    <td>{{ $order->ghi_chu }}</td>
-                    <td class="text-center">
-                        <a href="{{ route('donhang.show', $order->id) }}" class="btn btn-info btn-sm me-1" title="Xem chi tiết">
-                            <i class="bi bi-eye"></i>
-                        </a>
-                        <a href="{{ route('donhang.edit', $order->id) }}" class="btn btn-warning btn-sm me-1" title="Chỉnh sửa">
-                            <i class="bi bi-pencil-square"></i>
-                        </a>
-                        <button type="button" class="btn btn-danger btn-sm" title="Xóa" 
-                                onclick="confirmDelete('{{ $order->id }}', '{{ $order->ma_don_hang }}', '{{ $order->ten_nguoi_nhan }}')">
-                            <i class="bi bi-trash"></i>
-                        </button>
-                    </td>           
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-        {{ $orders->links('pagination::bootstrap-5') }}
+{{-- FORM LỌC --}}
+<form method="GET" class="row mb-4 g-2 align-items-end">
+    <div class="col-md-4">
+        <input type="text" name="ma_don" class="form-control" placeholder="Nhập mã đơn hàng..." value="{{ request('ma_don') }}">
+    </div>
+    <div class="col-md-3">
+        <input type="text" name="thang_nam" class="form-control" id="filter-thang-nam" placeholder="Chọn tháng..." value="{{ request('thang_nam') }}">
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-secondary w-100">Lọc</button>
+    </div>
+    <div class="col-md-3">
+        <a href="{{ route('don-hang.index') }}" class="btn btn-outline-danger w-100">Đặt lại</a>
+    </div>
+</form>
+
+{{-- BỘ LỌC TRẠNG THÁI --}}
+<div class="mb-3">
+    <div class="btn-group" role="group">
+        @php $filter = request('loc'); @endphp
+        <a href="{{ route('don-hang.index') }}" class="btn btn-sm {{ !$filter ? 'btn-primary' : 'btn-outline-primary' }}">Tất cả</a>
+        <a href="{{ route('don-hang.index', ['loc' => 'cho_xu_ly']) }}" class="btn btn-sm {{ $filter === 'cho_xu_ly' ? 'btn-primary' : 'btn-outline-primary' }}">Chờ xử lý</a>
+        <a href="{{ route('don-hang.index', ['loc' => 'dang_giao']) }}" class="btn btn-sm {{ $filter === 'dang_giao' ? 'btn-primary' : 'btn-outline-primary' }}">Đang giao</a>
+        <a href="{{ route('don-hang.index', ['loc' => 'hoan_thanh']) }}" class="btn btn-sm {{ $filter === 'hoan_thanh' ? 'btn-primary' : 'btn-outline-primary' }}">Hoàn thành</a>
+        <a href="{{ route('don-hang.index', ['loc' => 'huy']) }}" class="btn btn-sm {{ $filter === 'huy' ? 'btn-primary' : 'btn-outline-primary' }}">Đã hủy / Thất bại</a>
+        <a href="{{ route('don-hang.index', ['loc' => 'hoan_tra']) }}" class="btn btn-sm {{ $filter === 'hoan_tra' ? 'btn-warning text-dark' : 'btn-outline-warning' }}">Yêu cầu hoàn trả</a>
+        <a href="{{ route('don-hang.index', ['loc' => 'da_hoan']) }}" class="btn btn-sm {{ $filter === 'da_hoan' ? 'btn-success' : 'btn-outline-success' }}">Đã hoàn tiền</a>
     </div>
 </div>
 
-<!-- Custom Delete Popup -->
-<div id="deletePopup" class="delete-popup-overlay">
-    <div class="delete-popup">
-        <div class="delete-popup-header">
-            <i class="bi bi-exclamation-triangle text-danger"></i>
-            <h4>Xác nhận xóa đơn hàng</h4>
-        </div>
-        <div class="delete-popup-body">
-            <div class="warning-message">
-                <i class="bi bi-info-circle"></i>
-                <strong>Cảnh báo:</strong> Hành động này không thể hoàn tác!
+{{-- DANH SÁCH ĐƠN HÀNG --}}
+<table class="table table-bordered table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Mã ĐH</th>
+            <th>Người nhận</th>
+            <th>Tổng tiền</th>
+            <th>Trạng thái</th>
+            <th>Ngày đặt</th>
+            <th width="350">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody id="orders-table-body"> @foreach ($donHangs as $donHang)
+        <tr data-donhang-id="{{ $donHang->id }}">
+            <td>{{ $donHang->ma_don_hang }}</td>
+            <td>{{ $donHang->ten_nguoi_nhan }}</td>
+            <td>{{ $donHang->thanh_toan_formatted }}</td>
+            <td class="trang-thai-cell"> {{-- Sử dụng Blade Component để hiển thị trạng thái --}}
+                @include('components.donhang-status', [
+                'status' => $donHang->trang_thai,
+                'hoanTra' => $donHang->hoanTra, // Truyền đối tượng hoanTra nếu có
+                'soLanGiaoThatBai' => $donHang->so_lan_giao_that_bai // Truyền số lần giao thất bại
+                ])
+            </td>
+            <td>{{ $donHang->ngay_dat->format('d/m/Y H:i') }}</td>
+            <td class="thao-tac-cell"> {{-- Sử dụng Blade Component để hiển thị các nút thao tác --}}
+                @include('components.donhang-actions', ['donHang' => $donHang])
+            </td>
+        </tr>
+        @endforeach
+    </tbody>
+</table>
+
+@if ($donHangs->isNotEmpty())
+<div class="mt-4 d-flex justify-content-center">
+    {{ $donHangs->withQueryString()->links('pagination::bootstrap-5') }}
+</div>
+@endif
+@endsection
+
+{{-- MODALS --}}
+@section('modals')
+{{-- Modal từ chối hoàn tiền (riêng lẻ cho từng đơn hàng) --}}
+@foreach ($donHangs as $donHang)
+@if ($donHang->hoanTra && $donHang->hoanTra->trang_thai === 'cho_xu_ly' && !$donHang->hoanTra->ly_do_tu_choi)
+<div class="modal fade" id="modalTuChoi_{{ $donHang->id }}" tabindex="-1" aria-labelledby="modalTuChoiLabel_{{ $donHang->id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ route('admin.hoantra.tuChoi', $donHang->id) }}">
+            @csrf
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTuChoiLabel_{{ $donHang->id }}">Từ chối hoàn tiền đơn #{{ $donHang->ma_don_hang }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <textarea name="ly_do_tu_choi" class="form-control" rows="4" required placeholder="Nhập lý do từ chối..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">Xác nhận từ chối</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                </div>
             </div>
-            <p>Bạn có chắc chắn muốn xóa đơn hàng này?</p>
-            <div class="order-info">
-                <p><strong>Mã đơn hàng:</strong> <span id="popup-order-code"></span></p>
-                <p><strong>Khách hàng:</strong> <span id="popup-customer-name"></span></p>
+        </form>
+    </div>
+</div>
+@endif
+@endforeach
+
+{{-- Modal hoàn tiền (chung) --}}
+<div class="modal fade" id="modalHoanTien" tabindex="-1" aria-labelledby="modalHoanTienLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        {{-- Action của form này sẽ được cập nhật bằng JavaScript khi modal mở --}}
+        <form method="POST" action="" enctype="multipart/form-data">
+            @csrf
+            <input type="hidden" name="don_hang_id" id="inputDonHangId">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalHoanTienLabel">Xác nhận hoàn tiền đơn <span id="donHangMaText"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label>Người hoàn tiền</label>
+                        <select name="nguoi_hoan_id" class="form-select" required>
+                            @foreach ($users as $user)
+                            <option value="{{ $user->id }}">{{ $user->name }} ({{ $user->email }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3" id="thoiDiemHoanContainer" style="display: none;">
+                        <label>Thời điểm hoàn tiền</label>
+                        <input type="datetime-local" name="thoi_gian_hoan" class="form-control">
+                    </div>
+                    <div class="mb-3" id="billImageContainer" style="display: none;">
+                        <label for="billImage" class="form-label">Ảnh bill (biên lai) hoàn tiền</label>
+                        <input type="file" class="form-control" id="billImage" name="hinh_anh_bill">
+                        <div class="form-text">Tải lên ảnh xác nhận giao dịch (PNG, JPG, JPEG, GIF, SVG, tối đa 2MB).</div>
+                    </div>
+                    {{-- Các trường địa chỉ sẽ được điều khiển bằng JS --}}
+
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Xác nhận hoàn tiền</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                </div>
             </div>
-        </div>
-        <div class="delete-popup-footer">
-            <button type="button" class="btn-cancel" onclick="closeDeletePopup()">
-                <i class="bi bi-x-circle"></i> Hủy
-            </button>
-            <button type="button" class="btn-delete" onclick="executeDelete()">
-                <i class="bi bi-trash"></i> Xác nhận xóa
-            </button>
-        </div>
+        </form>
     </div>
 </div>
 @endsection
 
-@section('js')
+<script src="https://js.pusher.com/7.0/pusher.min.js"></script>
+@vite(['resources/css/app.css', 'resources/js/app.js'])
+@section('scripts')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/index.js"></script>
+
 <script>
-let currentOrderId = null;
+    document.addEventListener('DOMContentLoaded', function() {
+        const modalHoanTien = document.getElementById('modalHoanTien');
+        const formHoanTien = modalHoanTien.querySelector('form');
 
-function confirmDelete(orderId, orderCode, customerName) {
-    currentOrderId = orderId;
-    
-    // Update popup content
-    document.getElementById('popup-order-code').textContent = orderCode;
-    document.getElementById('popup-customer-name').textContent = customerName;
-    
-    // Show popup
-    const popup = document.getElementById('deletePopup');
-    popup.classList.add('show');
-    
-    // Prevent body scroll
-    document.body.style.overflow = 'hidden';
-}
+        // Khởi tạo Flatpickr cho bộ lọc tháng/năm
+        flatpickr("#filter-thang-nam", {
+            dateFormat: "m-Y",
+            plugins: [
+                new monthSelectPlugin({
+                    shorthand: true,
+                    dateFormat: "m-Y",
+                    altFormat: "F Y",
+                    theme: "light"
+                })
+            ]
+        });
 
-function closeDeletePopup() {
-    const popup = document.getElementById('deletePopup');
-    popup.classList.remove('show');
-    
-    // Restore body scroll
-    document.body.style.overflow = '';
-    
-    // Clear current order id
-    currentOrderId = null;
-}
+        // Event delegation cho nút "Hoàn tiền" (btn-mo-modal-hoan-tien)
+        document.addEventListener('click', function(event) {
+            // Kiểm tra xem phần tử được click có class 'btn-mo-modal-hoan-tien' hay không
+            if (event.target.classList.contains('btn-mo-modal-hoan-tien')) {
+                const button = event.target;
+                const id = button.getAttribute('data-id');
+                const ma = button.getAttribute('data-ma');
+                const phuongthuc = button.getAttribute('data-phuongthuc').toLowerCase();
 
-function executeDelete() {
-    if (!currentOrderId) {
-        console.error('No order ID to delete');
-        return;
-    }
-    
-    // Create and submit form
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = '{{ route("donhang.destroy", ":id") }}'.replace(':id', currentOrderId);
-    
-    // Add CSRF token
-    const csrfToken = document.createElement('input');
-    csrfToken.type = 'hidden';
-    csrfToken.name = '_token';
-    csrfToken.value = '{{ csrf_token() }}';
-    form.appendChild(csrfToken);
-    
-    // Add method field
-    const methodField = document.createElement('input');
-    methodField.type = 'hidden';
-    methodField.name = '_method';
-    methodField.value = 'DELETE';
-    form.appendChild(methodField);
-    
-    // Add to body and submit
-    document.body.appendChild(form);
-    form.submit();
-}
+                // Cập nhật action của form hoàn tiền
+                formHoanTien.action = `/admin/hoan-tra/hoan-tien/${id}`; // Đảm bảo route này tồn tại!
+                modalHoanTien.querySelector('#inputDonHangId').value = id;
+                modalHoanTien.querySelector('#donHangMaText').innerText = "#" + ma;
 
-// Close popup when clicking outside
-document.getElementById('deletePopup').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeDeletePopup();
-    }
-});
+                const thoiDiemHoanContainer = modalHoanTien.querySelector('#thoiDiemHoanContainer');
+                const thoiDiemHoanInput = thoiDiemHoanContainer.querySelector('input');
 
-// Close popup with Escape key
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        closeDeletePopup();
-    }
-});
+                const billImageContainer = modalHoanTien.querySelector('#billImageContainer');
+                const billImageInput = billImageContainer.querySelector('input');
+
+                // Hiển thị/ẩn "Thời điểm hoàn tiền"
+
+                // Hiển thị/ẩn "Ảnh bill"
+                if (['momo', 'bank', 'vietcombank', 'zalopay'].includes(phuongthuc)) {
+                    billImageContainer.style.display = 'block';
+                    billImageInput.required = true;
+                } else {
+                    billImageContainer.style.display = 'none';
+                    billImageInput.required = false;
+                    billImageInput.value = '';
+                }
+
+                // Hiển thị/ẩn các trường địa chỉ
+                // Kích hoạt modal
+                const bsModal = new bootstrap.Modal(modalHoanTien);
+                bsModal.show();
+            }
+        });
+    });
 </script>
 @endsection

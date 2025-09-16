@@ -18,24 +18,24 @@
 
             {{-- Hiển thị lỗi --}}
             @if ($errors->any())
-                <div class="alert alert-danger alert-dismissible fade show custom-alert" role="alert">
-                    <i class="fas fa-exclamation-circle me-2"></i>
-                    <ul class="mb-0">
-                        @foreach ($errors->all() as $err)
-                            <li>{{ $err }}</li>
-                        @endforeach
-                    </ul>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
+            <div class="alert alert-danger alert-dismissible fade show custom-alert" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $err)
+                    <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
             @endif
 
             {{-- Hiển thị thông báo thành công --}}
             @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show custom-alert" role="alert">
-                    <i class="fas fa-check-circle me-2"></i>
-                    {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
+            <div class="alert alert-success alert-dismissible fade show custom-alert" role="alert">
+                <i class="fas fa-check-circle me-2"></i>
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
             @endif
 
             <div class="row">
@@ -49,69 +49,69 @@
                         </div>
                         <div class="card-body p-0">
                             @if ($gioHang && $gioHang->chiTiet->count() > 0)
-                                <div class="table-responsive">
-                                    <table class="table table-hover mb-0 modern-table">
-                                        <thead class="table-light">
-                                            <tr>
-                                                <th class="border-0 ps-4">Sản phẩm</th>
-                                                <th class="border-0 text-center">Biến thể</th>
-                                                <th class="border-0 text-center">Giá</th>
-                                                <th class="border-0 text-center">Số lượng</th>
-                                                <th class="border-0 text-end pe-4">Thành tiền</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach ($gioHang->chiTiet as $ct)
-                                                <tr class="product-row">
-                                                    <td class="ps-4 py-3">
-                                                        <div class="product-info d-flex align-items-center">
-                                                            @if($ct->sanPham->image)
-                                                                <img src="{{ asset('storage/' . $ct->sanPham->image) }}"
-                                                                     alt="{{ $ct->sanPham->ten_san_pham }}"
-                                                                     class="product-thumb me-3">
-                                                            @endif
-                                                            <div>
-                                                                <h6 class="mb-0 fw-semibold">{{ $ct->sanPham->ten_san_pham ?? 'Không xác định' }}</h6>
-                                                                <small class="text-muted">SKU: #{{ $ct->sanPham->product_id }}</small>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                    <td class="text-center py-3">
-                                                        @if($ct->variant)
-                                                            <div class="variant-info">
-                                                                @if($ct->variant->color)
-                                                                    <span class="badge bg-secondary me-1">{{ $ct->variant->color->name }}</span>
-                                                                @endif
-                                                                @if($ct->variant->size)
-                                                                    <span class="badge bg-info">{{ $ct->variant->size->name }}</span>
-                                                                @endif
-                                                            </div>
-                                                        @else
-                                                            <span class="text-muted">Mặc định</span>
-                                                        @endif
-                                                    </td>
-                                                    <td class="text-center py-3">
-                                                        <span class="price-text">{{ number_format($ct->don_gia) }}₫</span>
-                                                    </td>
-                                                    <td class="text-center py-3">
-                                                        <span class="quantity-badge">{{ $ct->so_luong }}</span>
-                                                    </td>
-                                                    <td class="text-end pe-4 py-3">
-                                                        <span class="total-price fw-bold">{{ number_format($ct->don_gia * $ct->so_luong) }}₫</span>
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0 modern-table">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="border-0 ps-4">Sản phẩm</th>
+                                            <th class="border-0 text-center">Biến thể</th>
+                                            <th class="border-0 text-center">Giá</th>
+                                            <th class="border-0 text-center">Số lượng</th>
+                                            <th class="border-0 text-end pe-4">Thành tiền</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($gioHang->chiTiet as $ct)
+                                        <tr class="product-row">
+                                            <td class="ps-4 py-3">
+                                                <div class="product-info d-flex align-items-center">
+                                                    @if($ct->sanPham->image)
+                                                    <img src="{{ asset('storage/' . $ct->sanPham->image) }}"
+                                                        alt="{{ $ct->sanPham->ten_san_pham }}"
+                                                        class="product-thumb me-3">
+                                                    @endif
+                                                    <div>
+                                                        <h6 class="mb-0 fw-semibold">{{ $ct->sanPham->ten_san_pham ?? 'Không xác định' }}</h6>
+                                                        <small class="text-muted">SKU: #{{ $ct->sanPham->product_id }}</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-center py-3">
+                                                @if($ct->variant)
+                                                <div class="variant-info">
+                                                    @if($ct->variant->color)
+                                                    <span class="badge bg-secondary me-1">{{ $ct->variant->color->name }}</span>
+                                                    @endif
+                                                    @if($ct->variant->size)
+                                                    <span class="badge bg-info">{{ $ct->variant->size->name }}</span>
+                                                    @endif
+                                                </div>
+                                                @else
+                                                <span class="text-muted">Mặc định</span>
+                                                @endif
+                                            </td>
+                                            <td class="text-center py-3">
+                                                <span class="price-text">{{ number_format($ct->don_gia) }}₫</span>
+                                            </td>
+                                            <td class="text-center py-3">
+                                                <span class="quantity-badge">{{ $ct->so_luong }}</span>
+                                            </td>
+                                            <td class="text-end pe-4 py-3">
+                                                <span class="total-price fw-bold">{{ number_format($ct->don_gia * $ct->so_luong) }}₫</span>
+                                            </td>
+                                        </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
                             @else
-                                <div class="empty-cart text-center py-5">
-                                    <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
-                                    <h5 class="text-muted">Không có sản phẩm nào trong giỏ hàng</h5>
-                                    <a href="{{ route('home') }}" class="btn btn-primary mt-2">
-                                        <i class="fas fa-arrow-left me-2"></i>Tiếp tục mua sắm
-                                    </a>
-                                </div>
+                            <div class="empty-cart text-center py-5">
+                                <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                                <h5 class="text-muted">Không có sản phẩm nào trong giỏ hàng</h5>
+                                <a href="{{ route('home') }}" class="btn btn-primary mt-2">
+                                    <i class="fas fa-arrow-left me-2"></i>Tiếp tục mua sắm
+                                </a>
+                            </div>
                             @endif
                         </div>
                         <div class="card-footer bg-light">
@@ -120,10 +120,10 @@
                                 <span class="fw-semibold text-dark">{{ number_format($tongTien) }}₫</span>
                             </div>
                             @if ($giamGia > 0)
-                                <div class="d-flex justify-content-between align-items-center py-2">
-                                    <span class="text-muted">Giảm giá:</span>
-                                    <span class="fw-semibold text-danger">-{{ number_format($giamGia) }}₫</span>
-                                </div>
+                            <div class="d-flex justify-content-between align-items-center py-2">
+                                <span class="text-muted">Giảm giá:</span>
+                                <span class="fw-semibold text-danger">-{{ number_format($giamGia) }}₫</span>
+                            </div>
                             @endif
                             <div class="d-flex justify-content-between align-items-center py-2">
                                 <span class="text-muted">Phí vận chuyển:</span>
@@ -138,7 +138,6 @@
                     </div>
                 </div>
 
-               
                 <div class="col-lg-5 mb-4">
                     <div class="card shipping-payment-card shadow">
                         <div class="card-header bg-success text-white">
@@ -148,7 +147,7 @@
                             </h5>
                         </div>
                         <div class="card-body">
-                            <form action="{{ route('checkout.process') }}" method="POST" id="paymentForm">
+                            <form action="{{ route('checkout.process') }}" method="POST" id="paymentForm" novalidate>
                                 @csrf
 
                                 <div class="mb-4">
@@ -156,55 +155,82 @@
                                         <i class="fas fa-user-circle me-2"></i>Thông tin người nhận
                                     </h6>
 
+                                   {{-- Tên người nhận --}}
                                     <div class="mb-3">
                                         <label for="ten_nguoi_nhan" class="form-label fw-semibold">Tên người nhận <span class="text-danger">*</span></label>
                                         <div class="input-group">
-                                            <span class="input-group-text"><i class="fas fa-user"></i></span>
-                                            <input type="text" name="ten_nguoi_nhan" id="ten_nguoi_nhan" class="form-control" required value="{{ old('ten_nguoi_nhan', Auth::user()->name) }}">
+                                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                        <input type="text" id="ten_nguoi_nhan" name="ten_nguoi_nhan"
+                                                value="{{ old('ten_nguoi_nhan', Auth::user()->name) }}"
+                                                class="form-control @error('ten_nguoi_nhan') is-invalid @enderror" required placeholder="Vui lòng nhập tên">
+                                                
                                         </div>
+                                        @error('ten_nguoi_nhan')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <div class="mb-3">
                                         <label for="email" class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
                                         <div class="input-group">
                                             <span class="input-group-text"><i class="fas fa-envelope"></i></span>
-                                            <input type="email" name="email" id="email" class="form-control" required value="{{ old('email', Auth::user()->email) }}">
+                                            <input type="email" name="email" id="email" class="form-control" required value="{{ old('email', Auth::user()->email) }}" placeholder="Vui lòng nhập Email">
                                         </div>
+                                        @error('email')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <div class="mb-3">
                                         <label for="so_dien_thoai" class="form-label fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
                                         <div class="input-group">
                                             <span class="input-group-text"><i class="fas fa-phone"></i></span>
-                                            <input type="tel" name="so_dien_thoai" id="so_dien_thoai" class="form-control" required value="{{ old('so_dien_thoai') }}" pattern="[0-9]{10,11}" placeholder="0123456789">
+                                            <input type="text" name="so_dien_thoai" id="so_dien_thoai" class="form-control" required value="{{ old('so_dien_thoai') }}"  placeholder="0123456789">
                                         </div>
+                                        @error('so_dien_thoai')
+                                           <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
-                                      {{-- sửa phần địa chỉ tự động hiện tỉnh, phường xã--}}
-                                      <div class="mb-3">
-                                        <label for="tinh" class="form-label fw-semibold">Tỉnh/Thành phố <span class="text-danger">*</span></label>
-                                        <select name="tinh" id="tinh" class="form-select" required>
+                                    <!-- Số nhà / Tên đường -->
+                                    <div class="mb-3">
+                                        <label for="so_nha" class="form-label fw-semibold">Số nhà, tên đường <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fas fa-home"></i></span>
+                                            <input type="text" name="so_nha" id="so_nha" class="form-control" required
+                                                placeholder="Số nhà, tên đường" value="{{ old('so_nha') }}">
+                                        </div>
+                                        @error('so_nha')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Tỉnh / Thành phố -->
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Tỉnh / Thành phố <span class="text-danger">*</span></label>
+                                        <select name="tinh_id" id="tinh" class="form-select" required>
                                             <option value="">-- Chọn tỉnh/thành --</option>
-                                            @foreach ($tinhThanhs as $tinh)
-                                                <option value="{{ $tinh->id }}">{{ $tinh->ten_tinh }}</option>
+                                            @foreach($dsTinhThanh as $tinh)
+                                            <option value="{{ $tinh->id }}">{{ $tinh->ten_tinh }}</option>
                                             @endforeach
                                         </select>
+                                        @error('tinh_id')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
                                     </div>
-                                    
+
+                                    <!-- Phường / Xã -->
                                     <div class="mb-3">
-                                        <label for="phuong" class="form-label fw-semibold">Phường/Xã <span class="text-danger">*</span></label>
-                                        <select name="phuong" id="phuong" class="form-select" required>
+                                        <label class="form-label fw-semibold">Phường / Xã <span class="text-danger">*</span></label>
+                                        <select name="phuong_xa_id" id="phuong_xa" class="form-select" required disabled>
                                             <option value="">-- Chọn phường/xã --</option>
                                         </select>
+                                        @error('phuong_xa_id')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
                                     </div>
-                                    
-                                    <div class="mb-3">
-                                        <label for="dia_chi" class="form-label fw-semibold">Địa chỉ cụ thể <span class="text-danger">*</span></label>
-                                        <div class="input-group">
-                                            <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
-                                            <textarea name="dia_chi" id="dia_chi" rows="2" class="form-control" required placeholder="Số nhà, tên đường">{{ old('dia_chi') }}</textarea>
-                                        </div>
-                                    </div>                                    
+
+
                                 </div>
 
                                 <div class="mb-4">
@@ -231,7 +257,7 @@
                                         <label class="form-check-label d-flex align-items-center w-100" for="vnpay">
                                             <div class="vnpay-logo me-3">
                                                 <img src="https://vnpay.vn/s1/statics.vnpay.vn/2023/9/06ncktiwd6dc1694418196384.png"
-                                                     alt="VNPay" class="vnpay-img">
+                                                    alt="VNPay" class="vnpay-img">
                                             </div>
                                             <div class="flex-grow-1">
                                                 <strong class="d-block">Thanh toán VNPay</strong>
@@ -533,9 +559,11 @@
             text-align: center;
             padding: 1.8rem;
         }
+
         .checkout-icon {
             margin: 0 auto 1rem;
         }
+
         .product-thumb {
             width: 40px;
             height: 40px;
@@ -546,95 +574,111 @@
         .container-fluid {
             padding: 0 1rem;
         }
+
         .modern-table {
             font-size: 0.8rem;
         }
+
         .modern-table th,
         .modern-table td {
             padding: 0.6rem !important;
         }
+
         .quantity-badge {
             padding: 3px 10px;
             font-size: 0.7rem;
         }
+
         .card-header {
             padding: 1rem;
             font-size: 1rem;
         }
+
         .confirm-order-btn,
         .back-to-cart-btn {
             font-size: 0.95rem;
             padding: 0.8rem 1.5rem;
         }
+
         .payment-option {
             padding: 1rem !important;
         }
+
         .vnpay-logo {
             width: 40px;
             height: 40px;
         }
+
         .vnpay-img {
             width: 30px;
         }
     }
 </style>
-
+@vite(['resources/js/app.js']) 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const paymentOptions = document.querySelectorAll('.payment-option');
-    const confirmBtn = document.querySelector('.confirm-order-btn .btn-text');
+    document.addEventListener('DOMContentLoaded', function() {
+        const paymentOptions = document.querySelectorAll('.payment-option');
+        const confirmBtn = document.querySelector('.confirm-order-btn .btn-text');
 
-    paymentOptions.forEach(option => {
-        option.addEventListener('click', function() {
-            paymentOptions.forEach(opt => opt.classList.remove('selected'));
-            this.classList.add('selected');
-            const paymentMethod = this.dataset.payment;
-            if (paymentMethod === 'vnpay') {
-                confirmBtn.textContent = 'Thanh toán VNPay';
-            } else {
-                confirmBtn.textContent = 'Xác nhận đặt hàng';
-            }
+        paymentOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                paymentOptions.forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                const paymentMethod = this.dataset.payment;
+                if (paymentMethod === 'vnpay') {
+                    confirmBtn.textContent = 'Thanh toán VNPay';
+                } else {
+                    confirmBtn.textContent = 'Xác nhận đặt hàng';
+                }
+            });
+        });
+
+        const checkedOption = document.querySelector('input[name="phuong_thuc"]:checked');
+        if (checkedOption) {
+            const parentOption = checkedOption.closest('.payment-option');
+            parentOption.classList.add('selected');
+        }
+
+        const form = document.getElementById('paymentForm');
+        form.addEventListener('submit', function(e) {
+            const input = document.getElementById('so_dien_thoai');
+            if (!input) return;
+
+            // chuẩn hoá +84, bỏ khoảng trắng, dấu chấm/gạch
+            let v = input.value || '';
+            v = v.replace(/[^\d+]/g, '');
+            if (v.startsWith('+84')) v = '0' + v.slice(3);
+            v = v.replace(/\D/g, '');
+            input.value = v;
         });
     });
+    document.addEventListener('DOMContentLoaded', function() {
+        const tinhSelect = document.getElementById('tinh');
+        const xaSelect = document.getElementById('phuong_xa');
 
-    const checkedOption = document.querySelector('input[name="phuong_thuc"]:checked');
-    if (checkedOption) {
-        const parentOption = checkedOption.closest('.payment-option');
-        parentOption.classList.add('selected');
-    }
+        tinhSelect.addEventListener('change', function() {
+            const tinhId = this.value;
+            xaSelect.innerHTML = '<option value="">-- Đang tải phường/xã... --</option>';
+            xaSelect.disabled = true;
 
-    const form = document.getElementById('paymentForm');
-    form.addEventListener('submit', function(e) {
-        const phone = document.getElementById('so_dien_thoai').value;
-        const phoneRegex = /^[0-9]{10,11}$/;
-        if (!phoneRegex.test(phone)) {
-            e.preventDefault();
-            alert('Số điện thoại không hợp lệ. Vui lòng nhập 10-11 chữ số.');
-            return false;
-        }
-    });
-});
-</script>
-  
- {{-- sử lý địa chỉ nhận hàng  --}}
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script>
-    $('#tinh').on('change', function () {
-        const tinhId = $(this).val();
-        $('#phuong').html('<option>Đang tải...</option>');
+            if (!tinhId) return;
 
-        if (tinhId) {
-            $.get('/get-phuong-xa/' + tinhId, function (data) {
-                let html = '<option value="">-- Chọn phường/xã --</option>';
-                data.forEach(item => {
-                    html += `<option value="${item.id}">${item.ten_phuong_xa}</option>`;
+            fetch(`/api/phuong-xa?tinh_id=${tinhId}`)
+                .then(res => res.json())
+                .then(data => {
+                    xaSelect.innerHTML = '<option value="">-- Chọn phường/xã --</option>';
+                    data.forEach(xa => {
+                        const opt = document.createElement('option');
+                        opt.value = xa.id;
+                        opt.textContent = xa.ten_phuong_xa;
+                        xaSelect.appendChild(opt);
+                    });
+                    xaSelect.disabled = false;
+                })
+                .catch(() => {
+                    xaSelect.innerHTML = '<option value="">-- Lỗi tải dữ liệu --</option>';
                 });
-                $('#phuong').html(html);
-            });
-        } else {
-            $('#phuong').html('<option value="">-- Chọn phường/xã --</option>');
-        }
+        });
     });
 </script>
-
 @endsection

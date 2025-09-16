@@ -1,0 +1,8 @@
+STT	Tác vụ cần bật	Lệnh
+1	Laravel web server	php artisan serve (nếu cần)
+2	Laravel queue worker	php artisan queue:work
+3	Soketi (realtime server) cd D:\docker-soketi	docker compose up -d (nếu Docker)
+4	Vite / npm dev frontend	npm run dev hoặc vite
+
+chay chatbot: cd chatbot
+              node index.js

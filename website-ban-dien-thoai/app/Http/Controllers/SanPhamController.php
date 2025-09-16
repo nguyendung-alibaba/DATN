@@ -15,6 +15,8 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Models\CauHinhSanPham;
+use Illuminate\Validation\Rule;
 
 class SanPhamController extends Controller
 {
@@ -49,6 +51,16 @@ class SanPhamController extends Controller
             $sanpham = SanPham::create($productData);
 
             $this->syncVariants($request, $sanpham);
+            $sanpham->cauHinh()->create([
+                'man_hinh'       => $request->input('man_hinh'),
+                'camera_sau'     => $request->input('camera_sau'),
+                'camera_truoc'   => $request->input('camera_truoc'),
+                'chip'           => $request->input('chip'),
+                'ram'            => $request->input('ram'),
+                'rom'            => $request->input('rom'),
+                'dung_luong_pin' => $request->input('dung_luong_pin'),
+                'he_dieu_hanh'   => $request->input('he_dieu_hanh'),
+            ]);
 
             // Thêm ảnh phụ
             if ($request->hasFile('extra_images')) {
@@ -102,6 +114,20 @@ class SanPhamController extends Controller
                 $productData['image'] = $this->handleImageUpload($request->file('image'), 'products', $sanpham->image);
             }
             $sanpham->update($productData);
+            $sanpham->cauHinh()->updateOrCreate(
+                ['product_id' => $sanpham->product_id],
+                [
+                    'man_hinh'       => $request->input('man_hinh'),
+                    'camera_sau'     => $request->input('camera_sau'),
+                    'camera_truoc'   => $request->input('camera_truoc'),
+                    'chip'           => $request->input('chip'),
+                    'ram'            => $request->input('ram'),
+                    'rom'            => $request->input('rom'),
+                    'dung_luong_pin' => $request->input('dung_luong_pin'),
+                    'he_dieu_hanh'   => $request->input('he_dieu_hanh'),
+                ]
+            );
+
             $this->syncVariants($request, $sanpham);
 
             // Xóa ảnh phụ cũ
@@ -213,7 +239,28 @@ class SanPhamController extends Controller
             'is_featured' => 'nullable|boolean',
             'is_bestseller' => 'nullable|boolean',
             'trang_thai' => 'required|boolean',
-            'variants' => 'nullable|array',
+            'man_hinh'       => 'nullable|string|max:255',
+            'camera_sau'     => 'nullable|string|max:255',
+            'camera_truoc'   => 'nullable|string|max:255',
+            'chip'           => 'nullable|string|max:255',
+            'ram'            => 'nullable|string|max:255',
+            'rom'            => 'nullable|string|max:255',
+            'dung_luong_pin' => 'nullable|string|max:255',
+            'he_dieu_hanh'   => 'nullable|string|max:255',
+            'variants' => [
+                'nullable',
+                'array',
+                // Sử dụng một closure để kiểm tra trùng lặp màu sắc
+                function ($attribute, $value, $fail) {
+                    if (is_array($value)) {
+                        $colorIds = array_column($value, 'color_id');
+                        $uniqueColorIds = array_unique($colorIds);
+                        if (count($colorIds) !== count($uniqueColorIds)) {
+                            $fail('Không thể có hai biến thể cùng màu sắc.');
+                        }
+                    }
+                }
+            ],
             'variants.*.id' => 'nullable|integer|exists:variants,id',
             'variants.*.color_id' => 'required_with:variants|integer|exists:colors,id',
             'variants.*.size_id' => 'required_with:variants|integer|exists:sizes,id',
